@@ -61,10 +61,10 @@
     "vitest": "^5.1.2"
   },
   "lint-staged": {
-    "*.{ts,tsx,js}": [
+    "*.{ts,tsx,js,jsx,mjs,cjs}": [
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{scss,css,json,md,html}": "prettier --write"
+    "!(*.{ts,tsx,js,jsx,mjs,cjs})": "prettier --write --ignore-unknown"
   }
 }
