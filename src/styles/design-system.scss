@@ -1,0 +1,118 @@
+// Design tokens. Components must use these custom properties, never raw values.
+
+@mixin dark-tokens {
+  --color-bg: #1c1a1a;
+  --color-bg-gradient: linear-gradient(
+    325deg,
+    rgb(193 193 193 / 0%) -8%,
+    rgb(193 193 193 / 4%) 110%
+  );
+  --color-surface: #232020;
+  --color-surface-raised: #2c2929;
+  --color-surface-hover: #383434;
+  --color-text: #f4f4f4;
+  --color-text-muted: #b3b3b3;
+  --color-border: rgb(255 255 255 / 12%);
+  --color-accent: #0ce288;
+  --color-accent-strong: #3df0a5;
+  --color-accent-text: #3df0a5;
+  --color-on-accent: #04170c;
+  --color-accent-soft: rgb(12 226 136 / 14%);
+  --color-danger: #ff7a7a;
+  --color-success: #3df0a5;
+  --color-sun: #ffc83d;
+  --color-cloud: #8e9aa6;
+  --color-rain: #5aa9ff;
+  --gradient-text: linear-gradient(167deg, #3df0a5 15%, #0ce288 98%);
+  --shadow-card: 0 16px 48px rgb(0 0 0 / 45%);
+  --shadow-soft: 0 0 24px rgb(0 0 0 / 35%);
+}
+
+:root {
+  // Brand
+  --gradient-brand: linear-gradient(167deg, #0ce288 15%, #00a85a 98%);
+  // Darker in light mode so large gradient text keeps >= 3:1 contrast on white.
+  --gradient-text: linear-gradient(167deg, #00a85a 15%, #006b26 98%);
+
+  // Colors (light)
+  --color-bg: #fff;
+  --color-bg-gradient: linear-gradient(322deg, rgb(0 213 75 / 0%) -5%, rgb(0 213 75 / 4%) 103%);
+  --color-surface: #fff;
+  --color-surface-raised: #f6fbf8;
+  --color-surface-hover: #eaf6ef;
+  --color-text: #2b2b2b;
+  --color-text-muted: #5c5c5c;
+  --color-border: #dde5e0;
+  --color-accent: #00d54b;
+  --color-accent-strong: #00b33f;
+  // Darker shade so accent-coloured text passes WCAG AA (4.5:1) on white.
+  --color-accent-text: #007a2b;
+  --color-on-accent: #04170c;
+  --color-accent-soft: rgb(0 213 75 / 10%);
+  --color-danger: #c53030;
+  --color-success: #007a2b;
+  --color-sun: #f5a400;
+  --color-cloud: #8796a5;
+  --color-rain: #2f80ed;
+  --shadow-card: 0 16px 48px rgb(4 49 20 / 8%);
+  --shadow-soft: 0 0 24px rgb(4 49 20 / 8%);
+
+  // Typography
+  --font-display: 'Prosto One', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 3rem;
+  --font-size-hero: clamp(3rem, 10vw, 4.5rem);
+  --line-height-tight: 1.2;
+  --line-height-body: 1.6;
+
+  // Spacing (8-point grid, with a 4px half-step)
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+
+  // Shape
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  // Layout
+  --container-max: 1280px;
+  --header-height: 64px;
+
+  // Motion
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  // Focus
+  --focus-ring: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-accent-strong);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
+
+  color-scheme: dark;
+}
+
+// No-JS fallback: follow the OS when the theme script hasn't set data-theme.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include dark-tokens;
+
+    color-scheme: dark;
+  }
+}

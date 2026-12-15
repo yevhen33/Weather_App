@@ -1,0 +1,58 @@
+import type { ReactElement, ReactNode } from 'react';
+import { render, type RenderResult } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+interface RenderOptions {
+  route?: string;
+  /** Route pattern the element is mounted at, e.g. "/search/:id". */
+  path?: string;
+}
+
+export function createTestQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } }
+  });
+}
+
+export function renderWithProviders(
+  ui: ReactElement,
+  { route = '/', path }: RenderOptions = {}
+): RenderResult & { queryClient: QueryClient } {
+  const queryClient = createTestQueryClient();
+  const wrap = (children: ReactNode) => (
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+    </QueryClientProvider>
+  );
+  const content = path ? (
+    <Routes>
+      <Route path={path} element={ui} />
+      <Route path="*" element={<p>Navigated away</p>} />
+    </Routes>
+  ) : (
+    ui
+  );
+  return { ...render(wrap(content)), queryClient };
+}
+
+export function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
+/** Routes mocked fetch calls by URL substring; unmatched URLs fail the test loudly. */
+export function mockFetch(routes: Record<string, () => Response | Promise<Response>>) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const url = input.toString();
+    const match = Object.keys(routes).find(key => url.includes(key));
+    if (!match) throw new Error(`Unexpected fetch: ${url}`);
+    const handler = routes[match];
+    if (!handler) throw new Error(`No handler for ${match}`);
+    return handler();
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}

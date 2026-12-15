@@ -1,0 +1,34 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { AppRoutes } from './AppRoutes';
+import { renderWithProviders } from '../test/utils';
+
+describe('AppRoutes', () => {
+  it('renders the 404 page for unknown routes', async () => {
+    renderWithProviders(<AppRoutes />, { route: '/nope' });
+    expect(await screen.findByRole('heading', { name: 'Error 404' })).toBeInTheDocument();
+  });
+
+  it('navigates between pages and marks the active link', async () => {
+    renderWithProviders(<AppRoutes />, { route: '/about' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'About the app' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Contacts' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /ready for criticism/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Contacts' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('has a skip link to the main content', async () => {
+    renderWithProviders(<AppRoutes />, { route: '/search' });
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute('href', '#main');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+  });
+});

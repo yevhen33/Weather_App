@@ -1,0 +1,90 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  getForecast,
+  getPlaceById,
+  MIN_SEARCH_LENGTH,
+  reverseGeocode,
+  searchPlaces
+} from '../api/openMeteo';
+import type { Place } from '../api/types';
+import { getCurrentCoordinates } from '../lib/geolocation';
+
+const FIVE_MINUTES = 5 * 60 * 1000;
+
+export const DEFAULT_PLACE: Place = {
+  id: 703448,
+  name: 'Kyiv',
+  region: 'Kyiv City',
+  country: 'Ukraine',
+  timezone: 'Europe/Kyiv',
+  latitude: 50.45466,
+  longitude: 30.5238
+};
+
+export interface CurrentPlace {
+  place: Place;
+  /** Why we fell back to DEFAULT_PLACE; undefined when the user's location was used. */
+  fallbackReason?: string;
+}
+
+export function useCurrentPlace() {
+  return useQuery({
+    queryKey: ['current-place'],
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async ({ signal }): Promise<CurrentPlace> => {
+      let coords;
+      try {
+        coords = await getCurrentCoordinates();
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : 'Your location is unavailable.';
+        return { place: DEFAULT_PLACE, fallbackReason: reason };
+      }
+
+      try {
+        return { place: await reverseGeocode(coords.latitude, coords.longitude, signal) };
+      } catch (error) {
+        // A cancelled query must not be cached as a successful "Your location" result.
+        if (signal.aborted) throw error;
+        // The forecast only needs coordinates, so a failed name lookup is not fatal.
+        console.warn('Reverse geocoding failed', error);
+        return { place: { name: 'Your location', ...coords } };
+      }
+    }
+  });
+}
+
+export function useForecast(place: Place | undefined, days: number) {
+  return useQuery({
+    queryKey: ['forecast', place?.latitude, place?.longitude, days],
+    enabled: place !== undefined,
+    staleTime: FIVE_MINUTES,
+    queryFn: ({ signal }) => {
+      if (!place) throw new Error('Place is required');
+      return getForecast(place.latitude, place.longitude, days, signal);
+    }
+  });
+}
+
+export function usePlace(id: number | undefined) {
+  return useQuery({
+    queryKey: ['place', id],
+    enabled: id !== undefined,
+    staleTime: Infinity,
+    queryFn: ({ signal }) => {
+      if (id === undefined) throw new Error('Place id is required');
+      return getPlaceById(id, signal);
+    }
+  });
+}
+
+export function usePlaceSearch(query: string) {
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: ['place-search', trimmed.toLowerCase()],
+    enabled: trimmed.length >= MIN_SEARCH_LENGTH,
+    staleTime: FIVE_MINUTES,
+    placeholderData: keepPreviousData,
+    queryFn: ({ signal }) => searchPlaces(trimmed, signal)
+  });
+}

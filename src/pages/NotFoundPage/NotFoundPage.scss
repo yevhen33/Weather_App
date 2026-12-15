@@ -1,0 +1,16 @@
+.not-found {
+  justify-items: center;
+  text-align: center;
+
+  &__image {
+    width: min(256px, 70vw);
+    height: auto;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+}

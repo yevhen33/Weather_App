@@ -1,0 +1,90 @@
+import {
+  formatDayLabel,
+  formatNumber,
+  formatPercent,
+  formatPlaceSubtitle,
+  formatShortDate,
+  formatTemperature,
+  formatTime,
+  windDirectionLabel
+} from './format';
+
+describe('formatDayLabel', () => {
+  it('labels the first two days as Today and Tomorrow', () => {
+    expect(formatDayLabel('2026-12-15', 0)).toBe('Today');
+    expect(formatDayLabel('2026-12-16', 1)).toBe('Tomorrow');
+  });
+
+  it('uses the short weekday for later days, independent of the viewer time zone', () => {
+    // 2026-12-17 is a Thursday.
+    expect(formatDayLabel('2026-12-17', 2)).toBe('Thu');
+  });
+});
+
+describe('formatShortDate', () => {
+  it('formats a plain ISO date', () => {
+    expect(formatShortDate('2026-12-15')).toBe('Dec 15');
+  });
+});
+
+describe('formatTime', () => {
+  it('extracts HH:MM from a local ISO date-time', () => {
+    expect(formatTime('2026-12-15T07:51')).toBe('07:51');
+  });
+
+  it('returns a dash for empty values', () => {
+    expect(formatTime('')).toBe('—');
+  });
+});
+
+describe('formatTemperature', () => {
+  it.each([
+    [21.6, '22°'],
+    [-2.4, '-2°'],
+    [-0.4, '0°'],
+    [0, '0°']
+  ])('formats %s as %s', (input, expected) => {
+    expect(formatTemperature(input)).toBe(expected);
+  });
+});
+
+describe('formatPercent / formatNumber', () => {
+  it('renders missing values as a dash', () => {
+    expect(formatTemperature(null)).toBe('—');
+    expect(formatNumber(null)).toBe('—');
+    expect(windDirectionLabel(null)).toBe('');
+  });
+
+  it('handles missing percentages', () => {
+    expect(formatPercent(null)).toBe('—');
+    expect(formatPercent(44.6)).toBe('45%');
+  });
+
+  it('trims trailing zeros', () => {
+    expect(formatNumber(2)).toBe('2');
+    expect(formatNumber(2.47)).toBe('2.5');
+  });
+});
+
+describe('windDirectionLabel', () => {
+  it.each([
+    [0, 'N'],
+    [360, 'N'],
+    [45, 'NE'],
+    [180, 'S'],
+    [289, 'WNW'],
+    [-90, 'W']
+  ])('maps %s° to %s', (degrees, expected) => {
+    expect(windDirectionLabel(degrees)).toBe(expected);
+  });
+});
+
+describe('formatPlaceSubtitle', () => {
+  it('joins the defined parts', () => {
+    expect(formatPlaceSubtitle({ region: 'Kyiv City', country: 'Ukraine' })).toBe(
+      'Kyiv City, Ukraine'
+    );
+    expect(formatPlaceSubtitle({ country: 'Ukraine' })).toBe('Ukraine');
+    expect(formatPlaceSubtitle({})).toBe('');
+  });
+});

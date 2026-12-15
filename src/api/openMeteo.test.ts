@@ -1,0 +1,139 @@
+import { HttpError } from './http';
+import { getForecast, getPlaceById, reverseGeocode, searchPlaces, toForecast } from './openMeteo';
+import { jsonResponse, mockFetch } from '../test/utils';
+import { kyivResult, lvivResult, makeForecastResponse } from '../test/fixtures';
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('searchPlaces', () => {
+  it('does not call the API for queries shorter than 2 characters', async () => {
+    const fetchMock = mockFetch({});
+    await expect(searchPlaces(' k ')).resolves.toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('maps geocoding results to places', async () => {
+    const fetchMock = mockFetch({
+      'geocoding-api.open-meteo.com/v1/search': () =>
+        jsonResponse({ results: [kyivResult, lvivResult] })
+    });
+
+    const places = await searchPlaces('  Ky ');
+
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(url.searchParams.get('name')).toBe('Ky');
+    expect(places).toEqual([
+      expect.objectContaining({
+        id: 703448,
+        name: 'Kyiv',
+        region: 'Kyiv City',
+        country: 'Ukraine'
+      }),
+      expect.objectContaining({ id: 702550, name: 'Lviv' })
+    ]);
+  });
+
+  it('returns an empty list when nothing is found', async () => {
+    mockFetch({ 'v1/search': () => jsonResponse({ generationtime_ms: 0.1 }) });
+    await expect(searchPlaces('zzzz')).resolves.toEqual([]);
+  });
+});
+
+describe('getPlaceById', () => {
+  it('fetches a single place', async () => {
+    mockFetch({ 'v1/get?id=703448': () => jsonResponse(kyivResult) });
+    await expect(getPlaceById(703448)).resolves.toMatchObject({ name: 'Kyiv' });
+  });
+
+  it('throws an HttpError with the status on failure', async () => {
+    mockFetch({ 'v1/get': () => jsonResponse({ error: true }, 400) });
+    const error = await getPlaceById(1).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).status).toBe(400);
+  });
+});
+
+describe('reverseGeocode', () => {
+  it('prefers city, then locality', async () => {
+    mockFetch({
+      'reverse-geocode-client': () =>
+        jsonResponse({ locality: 'Podil', principalSubdivision: 'Kyiv', countryName: 'Ukraine' })
+    });
+    await expect(reverseGeocode(50, 30)).resolves.toEqual({
+      name: 'Podil',
+      region: 'Kyiv',
+      country: 'Ukraine',
+      latitude: 50,
+      longitude: 30
+    });
+  });
+});
+
+describe('getForecast', () => {
+  it('requests metric wind speed, local timezone and the given number of days', async () => {
+    const fetchMock = mockFetch({
+      'api.open-meteo.com/v1/forecast': () => jsonResponse(makeForecastResponse(7))
+    });
+
+    const forecast = await getForecast(50.45, 30.52, 7);
+
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(url.searchParams.get('forecast_days')).toBe('7');
+    expect(url.searchParams.get('wind_speed_unit')).toBe('ms');
+    expect(url.searchParams.get('timezone')).toBe('auto');
+    expect(forecast.daily).toHaveLength(7);
+  });
+});
+
+describe('toForecast', () => {
+  it('maps the column-oriented daily data to one object per day', () => {
+    const forecast = toForecast(makeForecastResponse(2));
+
+    expect(forecast.current).toEqual({
+      time: '2026-12-15T21:00',
+      temperature: -2.4,
+      feelsLike: -5.5,
+      humidity: 94,
+      weatherCode: 3,
+      isDay: false,
+      windSpeed: 1.8,
+      windDirection: 289,
+      precipitationProbability: 3
+    });
+    expect(forecast.daily[1]).toEqual({
+      date: '2026-12-16',
+      weatherCode: 71,
+      tempMax: 0.4,
+      tempMin: -4.2,
+      feelsLikeMax: -3,
+      feelsLikeMin: -8,
+      humidityMax: 98,
+      humidityMin: 80,
+      precipitationSum: 1.2,
+      precipitationProbability: 45,
+      windSpeedMax: 2.47,
+      windGustsMax: 6.1,
+      uvIndexMax: 0.5,
+      sunrise: '2026-12-16T07:51',
+      sunset: '2026-12-16T15:54'
+    });
+  });
+
+  it('keeps missing values as null instead of inventing zeros', () => {
+    const raw = makeForecastResponse(1);
+    raw.daily.precipitation_probability_max = [null];
+    raw.daily.uv_index_max = [null];
+    raw.daily.apparent_temperature_max = [null];
+    raw.daily.temperature_2m_min = [null];
+    raw.current.temperature_2m = null;
+
+    const forecast = toForecast(raw);
+    const [day] = forecast.daily;
+
+    expect(day?.precipitationProbability).toBeNull();
+    expect(day?.uvIndexMax).toBeNull();
+    expect(day?.feelsLikeMax).toBeNull();
+    expect(day?.tempMin).toBeNull();
+    expect(forecast.current.temperature).toBeNull();
+  });
+});
