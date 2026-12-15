@@ -1,41 +1,68 @@
-# React weather application
+# Weather App
 
-## Installation
+Current weather and a 14-day forecast for your location, plus a detailed 7-day forecast for any
+city in the world. No API key needed.
 
-NPM is strongly recommended instead of yarn
+## Quick start
 
-```
+Requires Node.js ≥ 22.22.
+
+```bash
 npm install
-npm start
+npm run dev        # http://localhost:8008
 ```
 
-### Subject
+## Scripts
 
-This weather app is based on your location.
+| Command                 | What it does                                 |
+| ----------------------- | -------------------------------------------- |
+| `npm run dev`           | Dev server with HMR                          |
+| `npm run build`         | Type-check and build to `dist/`              |
+| `npm run preview`       | Serve the production build                   |
+| `npm test`              | Run unit and component tests (Vitest)        |
+| `npm run test:coverage` | Tests with coverage report                   |
+| `npm run lint`          | ESLint (TypeScript, React Hooks, a11y)       |
+| `npm run check`         | Typecheck + lint + format check + tests (CI) |
 
-### Technologies
+## Git hooks (husky)
 
-1. React
-2. Redux
-3. Router
-4. Form
-5. Formik + yup
-6. Type checking: TS, prop-types, flow.
+Installed automatically by `npm install`.
 
-### Full description
+- **pre-commit**: lint-staged (ESLint `--fix` + Prettier on staged files), typecheck, tests
+- **pre-push**: full `npm run check` + production build
 
-The weather API used is: https://developer.foreca.com/#Forecasts. Note that this API **NOT** is public. The challenge was to create a
-front-end for this API. The app doesn't have any login buttons to authenticate to the weather API. It is silent to the user. We needed to create the following parts (each page has a layout with a header, footer, and
-navigation bar):
+## Features
 
-1. Home page with the weather for your current location for today and 12 days ahead.
-2. Search page (drop down list of cities when entering more than 3 characters), where user can find weather for all cities of the world (all available cities).
-3. Page with detailed information about the weather for three days about the selected (in the list from the previous paragraph) city.
-4. An information page where the user can see some information about the service.
-5. Feedback page with a form for feedback on your site.
-   Implemented a mechanism to send the form and save it in the localStorage.
-6. Implemented a dark/light mode for the application. There is a switch that changes the current view and remembers the selection in localStorage.
+1. **Home**: weather where you are (browser geolocation). If you deny location access, it falls back to Kyiv and tells you why.
+2. **Search**: city autocomplete from the 2nd character, with keyboard navigation (↑/↓/Enter/Esc).
+3. **City page** (`/search/:id`): a detailed 7-day forecast.
+4. **About** and **Contacts**: forms with validation. Submissions are saved to `localStorage` (no backend).
+5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
 
-### P.S.
+## Tech stack
 
-You need an API key #Forecast to use the application.
+- React 19, TypeScript 6, Vite 8
+- React Router 8, TanStack Query 5 (server state), Zustand 5 (theme)
+- React Hook Form + Zod (forms)
+- Sass with design tokens (CSS custom properties) and a mobile-first layout
+- Vitest + Testing Library
+
+## Project structure
+
+```
+src/
+  api/          Open-Meteo client, response → domain mapping
+  app/          App shell, routes, QueryClient
+  components/   UI components (one folder each: .tsx + .scss + tests)
+  hooks/        Data hooks (react-query), theme, debounce
+  lib/          Pure helpers: formatting, WMO weather codes, geolocation, storage
+  pages/        Route components (lazy-loaded except Home)
+  store/        Zustand theme store
+  styles/       design-system → base → layout → utilities
+  test/         Test setup, fixtures, render helpers
+```
+
+## Data sources
+
+- Weather and geocoding: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+- City name from coordinates: [BigDataCloud](https://www.bigdatacloud.com/) client-side reverse geocoding

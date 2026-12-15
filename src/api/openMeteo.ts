@@ -1,0 +1,151 @@
+import { buildUrl, fetchJson } from './http';
+import type {
+  DailyForecast,
+  Forecast,
+  ForecastResponse,
+  GeocodingResult,
+  GeocodingSearchResponse,
+  Place,
+  ReverseGeocodeResponse
+} from './types';
+
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+const GEOCODING_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+const GEOCODING_GET_URL = 'https://geocoding-api.open-meteo.com/v1/get';
+// Open-Meteo has no reverse geocoding; this endpoint is free and keyless for client-side use.
+const REVERSE_GEOCODE_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
+
+const CURRENT_FIELDS = [
+  'temperature_2m',
+  'apparent_temperature',
+  'relative_humidity_2m',
+  'weather_code',
+  'is_day',
+  'wind_speed_10m',
+  'wind_direction_10m',
+  'precipitation_probability'
+].join(',');
+
+const DAILY_FIELDS = [
+  'weather_code',
+  'temperature_2m_max',
+  'temperature_2m_min',
+  'apparent_temperature_max',
+  'apparent_temperature_min',
+  'relative_humidity_2m_max',
+  'relative_humidity_2m_min',
+  'precipitation_sum',
+  'precipitation_probability_max',
+  'wind_speed_10m_max',
+  'wind_gusts_10m_max',
+  'uv_index_max',
+  'sunrise',
+  'sunset'
+].join(',');
+
+export const MIN_SEARCH_LENGTH = 2;
+
+export function toPlace(result: GeocodingResult): Place {
+  return {
+    id: result.id,
+    name: result.name,
+    country: result.country,
+    region: result.admin1,
+    timezone: result.timezone,
+    latitude: result.latitude,
+    longitude: result.longitude
+  };
+}
+
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+  const name = query.trim();
+  if (name.length < MIN_SEARCH_LENGTH) return [];
+
+  const data = await fetchJson<GeocodingSearchResponse>(
+    buildUrl(GEOCODING_SEARCH_URL, { name, count: 10, language: 'en', format: 'json' }),
+    signal
+  );
+  return (data.results ?? []).map(toPlace);
+}
+
+export async function getPlaceById(id: number, signal?: AbortSignal): Promise<Place> {
+  const data = await fetchJson<GeocodingResult>(buildUrl(GEOCODING_GET_URL, { id }), signal);
+  return toPlace(data);
+}
+
+export async function reverseGeocode(
+  latitude: number,
+  longitude: number,
+  signal?: AbortSignal
+): Promise<Place> {
+  const data = await fetchJson<ReverseGeocodeResponse>(
+    buildUrl(REVERSE_GEOCODE_URL, { latitude, longitude, localityLanguage: 'en' }),
+    signal
+  );
+  return {
+    name: data.city || data.locality || 'Your location',
+    country: data.countryName,
+    region: data.principalSubdivision,
+    latitude,
+    longitude
+  };
+}
+
+export function toForecast(data: ForecastResponse): Forecast {
+  const { current, daily } = data;
+
+  const days: DailyForecast[] = daily.time.map((date, i) => ({
+    date,
+    weatherCode: daily.weather_code[i] ?? null,
+    tempMax: daily.temperature_2m_max[i] ?? null,
+    tempMin: daily.temperature_2m_min[i] ?? null,
+    feelsLikeMax: daily.apparent_temperature_max[i] ?? null,
+    feelsLikeMin: daily.apparent_temperature_min[i] ?? null,
+    humidityMax: daily.relative_humidity_2m_max[i] ?? null,
+    humidityMin: daily.relative_humidity_2m_min[i] ?? null,
+    precipitationSum: daily.precipitation_sum[i] ?? null,
+    precipitationProbability: daily.precipitation_probability_max[i] ?? null,
+    windSpeedMax: daily.wind_speed_10m_max[i] ?? null,
+    windGustsMax: daily.wind_gusts_10m_max[i] ?? null,
+    uvIndexMax: daily.uv_index_max[i] ?? null,
+    sunrise: daily.sunrise[i] ?? '',
+    sunset: daily.sunset[i] ?? ''
+  }));
+
+  return {
+    timezone: data.timezone,
+    current: {
+      time: current.time,
+      temperature: current.temperature_2m,
+      feelsLike: current.apparent_temperature,
+      humidity: current.relative_humidity_2m,
+      weatherCode: current.weather_code,
+      isDay: current.is_day !== 0,
+      windSpeed: current.wind_speed_10m,
+      windDirection: current.wind_direction_10m,
+      precipitationProbability: current.precipitation_probability
+    },
+    daily: days
+  };
+}
+
+export async function getForecast(
+  latitude: number,
+  longitude: number,
+  days: number,
+  signal?: AbortSignal
+): Promise<Forecast> {
+  const data = await fetchJson<ForecastResponse>(
+    buildUrl(FORECAST_URL, {
+      latitude,
+      longitude,
+      current: CURRENT_FIELDS,
+      daily: DAILY_FIELDS,
+      timezone: 'auto',
+      forecast_days: days,
+      wind_speed_unit: 'ms'
+    }),
+    signal
+  );
+  return toForecast(data);
+}

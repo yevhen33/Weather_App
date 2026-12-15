@@ -1,0 +1,5 @@
+// Order matters: tokens → base → layout → utilities. Component styles are imported per component.
+@use 'design-system';
+@use 'base';
+@use 'layout';
+@use 'utilities';

@@ -1,60 +1,145 @@
-@import '../../style/variables.scss';
-@import '../../style/mixin.scss';
+@use '../../styles/breakpoints' as bp;
 
-.app {
-  &__header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) ease;
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+
+  &__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'logo theme'
+      'nav nav';
     align-items: center;
-    padding: 12px 5%;
-    background: $page-bg-light;
-    box-shadow: $block-box-light;
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+
+    @include bp.up(md) {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'logo nav theme';
+      min-height: var(--header-height);
+    }
   }
+
   &__logo {
-    font-size: 28px;
-    @include logo-color;
+    grid-area: logo;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+
+    @include bp.up(md) {
+      font-size: 1.75rem;
+    }
   }
-  &__menu {
-    & ul {
-      display: flex;
-      align-items: center;
+
+  .theme-switcher {
+    grid-area: theme;
+  }
+}
+
+.site-nav {
+  grid-area: nav;
+  overflow-x: auto;
+
+  &__list {
+    display: flex;
+    gap: var(--space-1);
+
+    @include bp.up(md) {
       justify-content: center;
-      & li {
-        padding: 6px;
-        margin: 0 12px;
-        position: relative;
-        &::after {
-          position: absolute;
-          content: '';
-          width: 0;
-          height: 1px;
-          left: 0;
-          bottom: 3px;
-          background: linear-gradient(166.9deg, #0CE288 15.47%, rgba(12, 226, 136, 0) 98.17%);
-        }
-        &:hover::after {
-          width: 100%;
-          transition: all 0.5s;
-        }
-        & a {
-          font-size: 20px;
-          &.active {
-            @include active-link;
-          }
-        }
+      gap: var(--space-3);
+    }
+  }
+
+  &__link {
+    position: relative;
+    display: block;
+    padding: var(--space-2) var(--space-2);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    transition: color var(--duration-fast) ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: var(--space-2);
+      right: var(--space-2);
+      bottom: 4px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--gradient-brand);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--color-text);
+
+      &::after {
+        transform: scaleX(1);
       }
+    }
+
+    &--active {
+      color: var(--color-accent-text);
+      font-weight: 600;
+
+      &::after {
+        transform: scaleX(1);
+      }
+    }
+
+    @include bp.up(md) {
+      font-size: var(--font-size-lg);
     }
   }
 }
 
-.theme_dark {
-  .app__header {
-    background: $page-bg-black;
-    box-shadow: $block-box-black;
+.site-main {
+  min-height: calc(100vh - var(--header-height) - 80px);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+
+  a {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 }

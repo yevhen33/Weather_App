@@ -1,0 +1,112 @@
+.place-search {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+
+  &__field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 52px;
+    padding-inline: var(--space-3) var(--space-1);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    transition: box-shadow var(--duration-fast) ease;
+
+    &:focus-within {
+      box-shadow: 0 0 0 4px var(--color-accent-soft);
+    }
+  }
+
+  &__icon {
+    color: var(--color-text-muted);
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    border: none;
+    background: transparent;
+    font-size: var(--font-size-md);
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+
+    &::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+  }
+
+  &__locate {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+
+    &:hover {
+      background: var(--color-accent-strong);
+    }
+  }
+
+  &__list {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    right: 0;
+    max-height: min(360px, 60vh);
+    overflow-y: auto;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+      background: var(--color-surface-hover);
+    }
+  }
+
+  &__option-icon {
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+  }
+
+  &__name {
+    display: block;
+    font-weight: 600;
+  }
+
+  &__meta {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  &__status {
+    min-height: 1.5em;
+    margin-top: var(--space-2);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+}

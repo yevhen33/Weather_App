@@ -1,0 +1,16 @@
+.error-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+
+  &__title {
+    font-size: var(--font-size-xl);
+    color: var(--color-danger);
+  }
+
+  &__message {
+    max-width: 50ch;
+    color: var(--color-text-muted);
+  }
+}
