@@ -54,6 +54,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 - React 19, TypeScript 6, Vite 8
 - React Router 8, TanStack Query 5 (server state), Zustand 5 (theme)
 - React Hook Form + Zod (forms)
+- Self-hosted `Prosto One` font (`@fontsource`), no third-party font CDN
 - Sass with design tokens (CSS custom properties) and a mobile-first layout
 - Vitest + Testing Library
 
