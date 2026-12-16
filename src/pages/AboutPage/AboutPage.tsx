@@ -9,6 +9,7 @@ import { Button } from '../../components/Button/Button';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
 import './AboutPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { STATIC_PAGES } from '../../config/pageHead';
 
 const ILLUSTRATIONS: Record<AboutIllustration, string> = {
   result: resultUrl,
@@ -17,10 +18,7 @@ const ILLUSTRATIONS: Record<AboutIllustration, string> = {
 };
 
 export default function AboutPage(): ReactElement {
-  usePageMeta(
-    'About',
-    'What Weather App does, where its forecast data comes from and how it protects your privacy.'
-  );
+  usePageMeta(STATIC_PAGES['/about'].title, STATIC_PAGES['/about'].description);
   const navigate = useNavigate();
 
   return (

@@ -1,0 +1,2 @@
+# Tests aren't functions: anything else under api/ would be deployed as one.
+api/**/*.test.ts

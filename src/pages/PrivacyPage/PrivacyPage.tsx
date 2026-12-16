@@ -13,6 +13,7 @@ import { QUERY_CACHE_STORAGE_KEY } from '../../app/queryClient';
 import { isMonitoringEnabled } from '../../lib/monitoring';
 import './PrivacyPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { STATIC_PAGES } from '../../config/pageHead';
 
 interface ThirdParty {
   name: string;
@@ -61,10 +62,7 @@ const STORED_KEYS = [
 ] as const;
 
 export default function PrivacyPage(): ReactElement {
-  usePageMeta(
-    'Privacy',
-    'What Weather App stores in your browser and which weather services receive your location.'
-  );
+  usePageMeta(STATIC_PAGES['/privacy'].title, STATIC_PAGES['/privacy'].description);
   return (
     <div className="page privacy">
       <h1 className="page__title">Privacy</h1>
