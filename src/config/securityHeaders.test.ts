@@ -69,4 +69,17 @@ describe('production security headers (vercel.json)', () => {
     expect(source.test('/assets/index-abc123.js')).toBe(false);
     expect(source.test('/api/city-preview')).toBe(false);
   });
+
+  it('lets functions under /api set their own Cache-Control (CDN caching of link previews)', () => {
+    const cacheRules = vercelConfig.headers.filter(rule =>
+      rule.headers.some(header => header.key === 'Cache-Control')
+    );
+    expect(cacheRules.length).toBeGreaterThan(0);
+    for (const rule of cacheRules) {
+      const source = new RegExp(`^${rule.source}$`);
+      expect(source.test('/api/city-preview'), rule.source).toBe(false);
+    }
+    // Pages still revalidate on every load.
+    expect(cacheRules.some(rule => new RegExp(`^${rule.source}$`).test('/about'))).toBe(true);
+  });
 });
