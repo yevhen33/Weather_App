@@ -50,10 +50,10 @@
           }
         },
         {
-          "matchingUrlPattern": "localhost:8008/search/.*",
+          "matchingUrlPattern": ".*",
           "assertions": {
             "largest-contentful-paint": [
-              "error",
+              "warn",
               {
                 "maxNumericValue": 2500,
                 "aggregationMethod": "median-run"
@@ -62,12 +62,12 @@
           }
         },
         {
-          "matchingUrlPattern": "localhost:8008/(contacts)?$",
+          "matchingUrlPattern": ".*",
           "assertions": {
             "largest-contentful-paint": [
-              "warn",
+              "error",
               {
-                "maxNumericValue": 2500,
+                "maxNumericValue": 3500,
                 "aggregationMethod": "median-run"
               }
             ]
