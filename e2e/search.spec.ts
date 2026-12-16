@@ -29,9 +29,26 @@ test.describe('on a 375 px phone', () => {
     await page.goto('/search/703448');
     await expect(page.getByRole('heading', { name: 'Weather in Kyiv' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Air quality' })).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-    );
-    expect(overflow).toBe(0);
+
+    // Elements sticking out of the viewport, ignoring content of horizontal scrollers
+    // (the hourly forecast scrolls on purpose): this is the failure message when it breaks.
+    const offenders = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const insideScroller = (el: Element) => {
+        for (let node = el.parentElement; node; node = node.parentElement) {
+          const { overflowX } = getComputedStyle(node);
+          if (overflowX === 'auto' || overflowX === 'scroll') return true;
+        }
+        return false;
+      };
+      return Array.from(document.querySelectorAll('body *'))
+        .filter(el => el.getBoundingClientRect().right > viewport + 0.5 && !insideScroller(el))
+        .map(el => {
+          const { right } = el.getBoundingClientRect();
+          const label = el.getAttribute('class') ?? '';
+          return `${el.tagName.toLowerCase()}.${label.split(' ')[0]} right=${Math.round(right)} "${(el.textContent ?? '').trim().slice(0, 40)}"`;
+        });
+    });
+    expect(offenders).toEqual([]);
   });
 });
