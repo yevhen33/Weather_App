@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
+import { visualizer } from 'rollup-plugin-visualizer';
 import vercelConfig from './vercel.json' with { type: 'json' };
 
 // `vite preview` serves the production headers from vercel.json so the CSP can be checked locally.
@@ -29,6 +30,14 @@ export default defineConfig({
   plugins: [
     react(),
     svgr(),
+    // `npm run analyze` writes an interactive treemap of the bundle to dist/stats.html.
+    process.env.ANALYZE
+      ? visualizer({
+          filename: process.env.ANALYZE === 'json' ? 'dist/stats.json' : 'dist/stats.html',
+          template: process.env.ANALYZE === 'json' ? 'raw-data' : 'treemap',
+          gzipSize: true
+        })
+      : null,
     VitePWA({
       registerType: 'prompt',
       // Registered from src/pwa/UpdatePrompt.tsx, so no inline script is needed (CSP).
@@ -79,6 +88,23 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    // dist/.vite/manifest.json lets scripts/check-bundle-size.mjs find the initial chunks.
+    manifest: true,
+    rolldownOptions: {
+      output: {
+        // Named vendor chunks: readable build output, and app deploys don't bust their cache.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'router', test: /node_modules[\\/]react-router[\\/]/ },
+            { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
+            { name: 'forms', test: /node_modules[\\/](react-hook-form|@hookform)[\\/]/ }
+          ]
+        }
+      }
+    }
+  },
   server: { port: 8008 },
   preview: { port: 8008, headers: productionHeaders },
   test: {

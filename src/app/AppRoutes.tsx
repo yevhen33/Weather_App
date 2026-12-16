@@ -1,16 +1,19 @@
-import { lazy, type ReactElement } from 'react';
+import { lazy, useEffect, type ReactElement } from 'react';
 import { Route, Routes } from 'react-router';
 import { Layout } from '../components/Layout/Layout';
 import HomePage from '../pages/HomePage/HomePage';
+import { prefetchLikelyRoutes, routeModules } from './routeModules';
 
-const SearchPage = lazy(() => import('../pages/SearchPage/SearchPage'));
-const CityPage = lazy(() => import('../pages/CityPage/CityPage'));
-const AboutPage = lazy(() => import('../pages/AboutPage/AboutPage'));
-const ContactsPage = lazy(() => import('../pages/ContactsPage/ContactsPage'));
-const PrivacyPage = lazy(() => import('../pages/PrivacyPage/PrivacyPage'));
-const NotFoundPage = lazy(() => import('../pages/NotFoundPage/NotFoundPage'));
+const SearchPage = lazy(routeModules.search);
+const CityPage = lazy(routeModules.city);
+const AboutPage = lazy(routeModules.about);
+const ContactsPage = lazy(routeModules.contacts);
+const PrivacyPage = lazy(routeModules.privacy);
+const NotFoundPage = lazy(routeModules.notFound);
 
 export function AppRoutes(): ReactElement {
+  useEffect(prefetchLikelyRoutes, []);
+
   return (
     <Routes>
       <Route element={<Layout />}>

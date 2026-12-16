@@ -1,0 +1,37 @@
+import { prefetchLikelyRoutes, prefetchRoute, routeModules } from './routeModules';
+
+describe('route prefetching', () => {
+  it('loads the chunk of a nav link and ignores paths without one', async () => {
+    const about = vi.spyOn(routeModules, 'about');
+    prefetchRoute('/about');
+    prefetchRoute('/');
+    prefetchRoute('/unknown');
+    expect(about).toHaveBeenCalledTimes(1);
+    await about.mock.results[0]?.value;
+  });
+
+  it('prefetches Search and City when the browser is idle', () => {
+    const search = vi.spyOn(routeModules, 'search');
+    const city = vi.spyOn(routeModules, 'city');
+    let idleCallback: IdleRequestCallback | undefined;
+    vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => {
+      idleCallback = callback;
+      return 1;
+    });
+
+    prefetchLikelyRoutes();
+    expect(search).not.toHaveBeenCalled();
+
+    idleCallback?.({ didTimeout: false, timeRemaining: () => 50 });
+    expect(search).toHaveBeenCalled();
+    expect(city).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('only warns when a prefetch fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(routeModules, 'contacts').mockRejectedValue(new Error('chunk 404'));
+    prefetchRoute('/contacts');
+    await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+  });
+});

@@ -21,6 +21,7 @@
   --color-danger: #ff7a7a;
   --color-success: #3df0a5;
   --color-sun: #ffc83d;
+  --color-warning-text: #ffc83d;
   --color-cloud: #8e9aa6;
   --color-rain: #5aa9ff;
   --gradient-text: linear-gradient(167deg, #3df0a5 15%, #0ce288 98%);
@@ -53,6 +54,8 @@
   --color-success: #007a2b;
   // Darker than the dark-theme shades so icons keep >= 3:1 non-text contrast on white (WCAG 1.4.11).
   --color-sun: #b87a00;
+  // --color-sun is tuned for icons (3:1); text needs 4.5:1.
+  --color-warning-text: #946200;
   --color-cloud: #738291;
   --color-rain: #2f80ed;
   --shadow-card: 0 16px 48px rgb(4 49 20 / 8%);
