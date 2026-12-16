@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
 import vercelConfig from './vercel.json' with { type: 'json' };
 import { absoluteHeadTags, resolveSiteUrl, robotsTxt, sitemapXml } from './src/config/seo.ts';
@@ -22,6 +23,12 @@ const API_ORIGINS = new Set([
 ]);
 
 const DAY_SECONDS = 24 * 60 * 60;
+
+// Identifies this build: busts the persisted query cache and names the Sentry release.
+const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA ?? new Date().toISOString();
+
+// Source maps are built only to be uploaded to Sentry, then deleted: they're never deployed.
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 
 /** Emits robots.txt (+ sitemap.xml) and the absolute Open Graph tags for the build. */
 function seoPlugin(): Plugin {
@@ -45,7 +52,7 @@ function seoPlugin(): Plugin {
 export default defineConfig({
   define: {
     // Busts the persisted React Query cache whenever a new build ships (data shapes may change).
-    __BUILD_ID__: JSON.stringify(new Date().toISOString())
+    __BUILD_ID__: JSON.stringify(BUILD_ID)
   },
   plugins: [
     react(),
@@ -57,6 +64,16 @@ export default defineConfig({
           filename: process.env.ANALYZE === 'json' ? 'dist/stats.json' : 'dist/stats.html',
           template: process.env.ANALYZE === 'json' ? 'raw-data' : 'treemap',
           gzipSize: true
+        })
+      : null,
+    sentryAuthToken
+      ? sentryVitePlugin({
+          org: process.env.SENTRY_ORG,
+          project: process.env.SENTRY_PROJECT,
+          authToken: sentryAuthToken,
+          release: { name: BUILD_ID },
+          sourcemaps: { filesToDeleteAfterUpload: ['dist/**/*.map'] },
+          telemetry: false
         })
       : null,
     VitePWA({
@@ -114,6 +131,7 @@ export default defineConfig({
   build: {
     // dist/.vite/manifest.json lets scripts/check-bundle-size.mjs find the initial chunks.
     manifest: true,
+    sourcemap: sentryAuthToken ? 'hidden' : false,
     rolldownOptions: {
       output: {
         // Named vendor chunks: readable build output, and app deploys don't bust their cache.

@@ -1,3 +1,9 @@
+import { isMonitoringEnabled } from '../lib/monitoring';
+
+const PRIVACY_TEXT = isMonitoringEnabled()
+  ? 'No accounts, no cookies and no ad tracking. Only your approximate location (rounded to about 1 km) is sent to the weather and city-name services. Anonymous error reports help us fix bugs.'
+  : 'No accounts, no cookies and no tracking. Only your approximate location (rounded to about 1 km) is sent to the weather and city-name services, and nothing is stored on our side.';
+
 export const ABOUT_FEATURES = [
   {
     illustration: 'result',
@@ -7,7 +13,7 @@ export const ABOUT_FEATURES = [
   {
     illustration: 'security',
     title: 'Private by design',
-    text: 'No accounts, no cookies and no tracking. Only your approximate location (rounded to about 1 km) is sent to the weather and city-name services, and nothing is stored on our side.'
+    text: PRIVACY_TEXT
   },
   {
     illustration: 'tool',

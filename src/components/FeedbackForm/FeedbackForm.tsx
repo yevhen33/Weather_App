@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { saveSubmission } from '../../lib/submissions';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
+import { reportError } from '../../lib/monitoring';
 import {
   feedbackSchema,
   RATINGS,
@@ -41,7 +42,7 @@ export function FeedbackForm(): ReactElement {
       setStatus('success');
       reset();
     } catch (error) {
-      console.error('Failed to save feedback', error);
+      reportError('Failed to save feedback', error);
       setStatus('error');
     }
   };

@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, type ReactElement } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { prefetchRoute } from '../../app/routeModules';
+import { reportError } from '../../lib/monitoring';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
@@ -81,7 +82,9 @@ export function Layout(): ReactElement {
               onReset={reset}
               resetKeys={[location.pathname]}
               onError={(error, info) =>
-                console.error('Unhandled error in page', error, info.componentStack)
+                reportError('Unhandled error in page', error, {
+                  componentStack: info.componentStack
+                })
               }
               fallbackRender={({ error, resetErrorBoundary }) => (
                 <ErrorState message={toUserMessage(error)} onRetry={resetErrorBoundary} />

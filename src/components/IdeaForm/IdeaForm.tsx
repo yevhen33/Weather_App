@@ -5,6 +5,7 @@ import * as z from 'zod/mini';
 import { saveSubmission } from '../../lib/submissions';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
+import { reportError } from '../../lib/monitoring';
 
 const ideaSchema = z.object({
   name: z.string().check(z.trim(), z.minLength(2, 'Please enter at least 2 characters')),
@@ -34,7 +35,7 @@ export function IdeaForm(): ReactElement {
       setSaveError(false);
       reset();
     } catch (error) {
-      console.error('Failed to save idea', error);
+      reportError('Failed to save idea', error);
       setSaveError(true);
     }
   };

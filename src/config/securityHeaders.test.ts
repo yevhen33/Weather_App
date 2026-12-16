@@ -36,6 +36,13 @@ describe('production security headers (vercel.json)', () => {
     }
   });
 
+  it('allows Sentry ingest hosts (used only when VITE_SENTRY_DSN is set)', () => {
+    const connectSrc = cspDirective('connect-src');
+    for (const host of ['*.ingest.sentry.io', '*.ingest.us.sentry.io', '*.ingest.de.sentry.io']) {
+      expect(connectSrc).toContain(`https://${host}`);
+    }
+  });
+
   it('keeps scripts same-origin with no inline or eval escape hatches', () => {
     expect(cspDirective('script-src')).toEqual(["'self'"]);
     expect(cspDirective('object-src')).toEqual(["'none'"]);

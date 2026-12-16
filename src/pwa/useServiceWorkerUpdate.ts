@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { reportError } from '../lib/monitoring';
 
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -22,7 +23,7 @@ export function useServiceWorkerUpdate(): ServiceWorkerUpdate {
       }, UPDATE_CHECK_MS);
     },
     onRegisterError(error: unknown) {
-      console.error('Service worker registration failed', error);
+      reportError('Service worker registration failed', error);
     }
   });
 
