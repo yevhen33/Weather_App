@@ -1,6 +1,6 @@
 import { toForecast } from '../api/openMeteo';
 import { makeForecastResponse } from '../test/fixtures';
-import { hoursForDate, upcomingHours } from './hourly';
+import { remainingDays, hoursForDate, upcomingHours } from './hourly';
 
 const { hourly } = toForecast(makeForecastResponse(3));
 
@@ -37,5 +37,21 @@ describe('toForecast hourly mapping', () => {
     const [first, second] = toForecast(data).hourly;
     expect(first).toMatchObject({ time: '2026-12-15T00:00', temperature: -5, isDay: true });
     expect(second?.temperature).toBeNull();
+  });
+});
+
+describe('remainingDays', () => {
+  const days = [{ date: '2026-12-15' }, { date: '2026-12-16' }, { date: '2026-12-17' }];
+
+  it('drops days that are already over at the place', () => {
+    expect(remainingDays(days, '2026-12-16').map(day => day.date)).toEqual([
+      '2026-12-16',
+      '2026-12-17'
+    ]);
+    expect(remainingDays(days, '2026-12-15')).toEqual(days);
+  });
+
+  it('keeps the whole forecast rather than showing nothing when every day is past', () => {
+    expect(remainingDays(days, '2027-01-01')).toEqual(days);
   });
 });

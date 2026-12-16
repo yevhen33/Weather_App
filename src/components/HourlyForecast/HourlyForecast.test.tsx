@@ -65,7 +65,13 @@ describe('DayDetailsCard hourly disclosure', () => {
   it('shows and hides the day’s hourly forecast', async () => {
     const day = forecast.daily[1];
     if (!day) throw new Error('fixture day missing');
-    render(<DayDetailsCard day={day} index={1} hours={hoursForDate(forecast.hourly, day.date)} />);
+    render(
+      <DayDetailsCard
+        day={day}
+        today="2026-12-15"
+        hours={hoursForDate(forecast.hourly, day.date)}
+      />
+    );
 
     const toggle = screen.getByRole('button', { name: 'Show hourly forecast' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');

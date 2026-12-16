@@ -16,9 +16,11 @@ import './DailyForecastList.scss';
 
 interface DailyForecastListProps {
   days: DailyForecast[];
+  /** The place's current local date ("2026-12-17"), for "Today" / "Tomorrow". */
+  today: string;
 }
 
-export function DailyForecastList({ days }: DailyForecastListProps): ReactElement {
+export function DailyForecastList({ days, today }: DailyForecastListProps): ReactElement {
   const units = useUnits();
   const unitName = TEMPERATURE_LABELS[units.temperature].name;
   return (
@@ -27,10 +29,10 @@ export function DailyForecastList({ days }: DailyForecastListProps): ReactElemen
         {days.length}-day forecast
       </h2>
       <ol className="daily__list">
-        {days.map((day, index) => (
+        {days.map(day => (
           <li key={day.date} className="daily__item" data-testid="daily-item">
             <div className="daily__day">
-              <span className="daily__day-name">{formatDayLabel(day.date, index)}</span>
+              <span className="daily__day-name">{formatDayLabel(day.date, today)}</span>
               <span className="daily__date">{formatShortDate(day.date)}</span>
             </div>
             <WeatherIcon code={day.weatherCode} size={44} />

@@ -25,9 +25,16 @@ function parseIsoDate(isoDate: string): Date {
   return new Date(`${isoDate}T00:00:00Z`);
 }
 
-export function formatDayLabel(isoDate: string, index: number, locale = 'en-US'): string {
-  if (index === 0) return 'Today';
-  if (index === 1) return 'Tomorrow';
+function addDays(isoDate: string, days: number): string {
+  const date = parseIsoDate(isoDate);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** "Today", "Tomorrow" or the weekday, relative to `today`: the place's current local date. */
+export function formatDayLabel(isoDate: string, today: string, locale = 'en-US'): string {
+  if (isoDate === today) return 'Today';
+  if (isoDate === addDays(today, 1)) return 'Tomorrow';
   return parseIsoDate(isoDate).toLocaleDateString(locale, { weekday: 'short', timeZone: 'UTC' });
 }
 
@@ -42,6 +49,31 @@ export function formatShortDate(isoDate: string, locale = 'en-US'): string {
 // Times already come in the place's local time ("2026-12-15T07:51"), so no Date conversion.
 export function formatTime(isoDateTime: string): string {
   return isoDateTime.slice(11, 16) || MISSING;
+}
+
+/**
+ * Local date and time ("2026-12-17T08:05") at `date` in an IANA time zone, in the same format
+ * as Open-Meteo's local times, or null if the zone is unknown.
+ */
+export function localDateTimeInTimeZone(date: Date, timeZone: string): string | null {
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone
+    }).formatToParts(date);
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find(item => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
 }
 
 /** Wall-clock time ("19:03") at `date` in an IANA time zone, or null if the zone is unknown. */

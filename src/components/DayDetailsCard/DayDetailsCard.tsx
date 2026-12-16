@@ -19,7 +19,8 @@ import './DayDetailsCard.scss';
 
 interface DayDetailsCardProps {
   day: DailyForecast;
-  index: number;
+  /** The place's current local date ("2026-12-17"), for "Today" / "Tomorrow". */
+  today: string;
   /** This day's hours; enables the "Hourly forecast" disclosure. */
   hours?: HourlyForecastEntry[];
 }
@@ -29,12 +30,12 @@ interface Detail {
   value: string;
 }
 
-export function DayDetailsCard({ day, index, hours = [] }: DayDetailsCardProps): ReactElement {
+export function DayDetailsCard({ day, today, hours = [] }: DayDetailsCardProps): ReactElement {
   const { label } = describeWeatherCode(day.weatherCode);
   const headingId = `day-${day.date}`;
   const hourlyId = useId();
   const [showHourly, setShowHourly] = useState(false);
-  const dayLabel = formatDayLabel(day.date, index);
+  const dayLabel = formatDayLabel(day.date, today);
   const units = useUnits();
   const unitName = TEMPERATURE_LABELS[units.temperature].name;
 

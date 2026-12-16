@@ -21,6 +21,16 @@ export function upcomingHours(
   return start === -1 ? [] : hourly.slice(start, start + count);
 }
 
+/**
+ * Days from `today` on. A forecast restored from the offline cache can be up to a day old, and
+ * its first day may already be over at the place.
+ */
+export function remainingDays<T extends { date: string }>(daily: T[], today: string): T[] {
+  const remaining = daily.filter(day => day.date >= today);
+  // A device clock far ahead of the data shouldn't leave an empty forecast.
+  return remaining.length > 0 ? remaining : daily;
+}
+
 /** All hours of one local date ("2026-12-16"). */
 export function hoursForDate(hourly: HourlyForecast[], isoDate: string): HourlyForecast[] {
   return hourly.filter(hour => hour.time.startsWith(isoDate));

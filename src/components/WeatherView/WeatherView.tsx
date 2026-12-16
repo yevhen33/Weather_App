@@ -6,7 +6,9 @@ import { DailyForecastList } from '../DailyForecastList/DailyForecastList';
 import { DayDetailsCard } from '../DayDetailsCard/DayDetailsCard';
 import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
 import { AirQualityCard } from '../AirQualityCard/AirQualityCard';
-import { hoursForDate, upcomingHours, UPCOMING_HOURS } from '../../lib/hourly';
+import { hoursForDate, remainingDays, upcomingHours, UPCOMING_HOURS } from '../../lib/hourly';
+import { localDateTimeInTimeZone } from '../../lib/format';
+import { useNow } from '../../hooks/useNow';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { toUserMessage } from '../../lib/errorMessages';
@@ -24,6 +26,8 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
   const { data, isPending, isError, error, refetch, isFetching, fetchStatus, dataUpdatedAt } =
     useForecast(place, days);
   const isOnline = useOnlineStatus();
+  // Re-check every minute so "now" moves on while the page stays open.
+  const now = useNow(60_000);
 
   if (isPending) {
     // Offline, React Query pauses the request instead of failing it.
@@ -49,6 +53,13 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
     );
   }
 
+  // "Now" comes from the clock, not the fetch: cached data can be hours old. A clock behind
+  // the data (wrong device time) falls back to the forecast's own current time.
+  const clockNow = localDateTimeInTimeZone(now, data.timezone);
+  const localNow = clockNow !== null && clockNow > data.current.time ? clockNow : data.current.time;
+  const today = localNow.slice(0, 10);
+  const daily = remainingDays(data.daily, today);
+
   return (
     <div className="weather-view">
       <CurrentWeatherCard
@@ -64,7 +75,7 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
         }}
       />
       <HourlyForecast
-        hours={upcomingHours(data.hourly, data.current.time)}
+        hours={upcomingHours(data.hourly, localNow)}
         title={`Next ${UPCOMING_HOURS} hours`}
         startsNow
       />
@@ -72,21 +83,21 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
       {detailed ? (
         <section aria-labelledby="details-title">
           <h2 id="details-title" className="section-title">
-            {data.daily.length}-day detailed forecast
+            {daily.length}-day detailed forecast
           </h2>
           <div className="weather-view__details">
-            {data.daily.map((day, index) => (
+            {daily.map(day => (
               <DayDetailsCard
                 key={day.date}
                 day={day}
-                index={index}
+                today={today}
                 hours={hoursForDate(data.hourly, day.date)}
               />
             ))}
           </div>
         </section>
       ) : (
-        <DailyForecastList days={data.daily} />
+        <DailyForecastList days={daily} today={today} />
       )}
     </div>
   );
