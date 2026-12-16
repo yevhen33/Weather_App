@@ -8,7 +8,7 @@
         "http://localhost:8008/search/703448",
         "http://localhost:8008/contacts"
       ],
-      "numberOfRuns": 3
+      "numberOfRuns": 5
     },
     "assert": {
       "assertMatrix": [
