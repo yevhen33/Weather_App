@@ -10,6 +10,17 @@
     text-align: center;
   }
 
+  &__note {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+
+    a {
+      color: var(--color-accent-text);
+      text-decoration: underline;
+    }
+  }
+
   &__actions {
     display: flex;
     justify-content: center;

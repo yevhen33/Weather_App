@@ -30,7 +30,8 @@ export const STATIC_PAGES = {
   },
   '/contacts': {
     title: 'Contacts',
-    description: 'Report a bug, suggest a feature or send feedback about Weather App.'
+    description:
+      'Report a bug or suggest a feature on GitHub, or rate Weather App and leave a note.'
   },
   '/privacy': {
     title: 'Privacy',
