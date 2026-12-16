@@ -20,11 +20,11 @@ export function IdeaForm(): ReactElement {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isSubmitting }
   } = useForm<IdeaFormValues>({
     resolver: zodResolver(ideaSchema),
     defaultValues: { name: '', idea: '' },
-    mode: 'onChange'
+    mode: 'onTouched'
   });
 
   const onSubmit = (values: IdeaFormValues) => {
@@ -52,7 +52,7 @@ export function IdeaForm(): ReactElement {
       </FormField>
 
       <div className="form__actions">
-        <Button type="submit" disabled={!isValid || isSubmitting}>
+        <Button type="submit" disabled={isSubmitting}>
           Send
         </Button>
       </div>

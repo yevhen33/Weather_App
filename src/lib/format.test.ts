@@ -5,6 +5,7 @@ import {
   formatPlaceSubtitle,
   formatShortDate,
   formatTemperature,
+  describeTemperature,
   formatClockInTimeZone,
   formatTime,
   formatTimeAgo,
@@ -116,5 +117,16 @@ describe('formatTimeAgo', () => {
     [now - 125 * 60_000, '2 h ago']
   ])('formats %d', (timestamp, expected) => {
     expect(formatTimeAgo(timestamp, now)).toBe(expected);
+  });
+});
+
+describe('describeTemperature', () => {
+  it.each([
+    [3.4, '3 degrees Celsius'],
+    [-2.6, 'minus 3 degrees Celsius'],
+    [-0.2, '0 degrees Celsius'],
+    [null, 'not available']
+  ])('describes %s', (value, expected) => {
+    expect(describeTemperature(value)).toBe(expected);
   });
 });

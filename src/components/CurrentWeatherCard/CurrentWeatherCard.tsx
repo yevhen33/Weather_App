@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { CurrentWeather, Place } from '../../api/types';
 import { describeWeatherCode } from '../../lib/weatherCode';
 import {
+  describeTemperature,
   formatClockInTimeZone,
   formatNumber,
   formatPercent,
@@ -77,8 +78,11 @@ export function CurrentWeatherCard({
         <WeatherIcon code={current.weatherCode} isDay={current.isDay} size={120} />
         <div>
           <p className="current__temp" data-testid="current-temp">
-            {formatTemperature(current.temperature)}
-            <span className="current__unit">C</span>
+            <span aria-hidden="true">
+              {formatTemperature(current.temperature)}
+              <span className="current__unit">C</span>
+            </span>
+            <span className="visually-hidden">{describeTemperature(current.temperature)}</span>
           </p>
           <p className="current__summary">{label}</p>
         </div>
@@ -89,7 +93,10 @@ export function CurrentWeatherCard({
           <dt>
             <Icon name="thermometer" size={18} /> Feels like
           </dt>
-          <dd>{formatTemperature(current.feelsLike)}</dd>
+          <dd>
+            <span aria-hidden="true">{formatTemperature(current.feelsLike)}</span>
+            <span className="visually-hidden">{describeTemperature(current.feelsLike)}</span>
+          </dd>
         </div>
         <div className="current__stat">
           <dt>

@@ -25,6 +25,7 @@ describe('FeedbackForm', () => {
     expect(screen.getByText('Please choose a rating')).toBeInTheDocument();
     expect(screen.getByText('You need to accept the privacy policy')).toBeInTheDocument();
     expect(readSubmissions('feedback')).toHaveLength(0);
+    expect(name).toHaveFocus();
   });
 
   it('validates the email format and the optional message length', async () => {

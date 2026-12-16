@@ -29,6 +29,14 @@ describe('WeatherView', () => {
     expect(
       within(days[0] as HTMLElement).getByRole('img', { name: 'Slight snowfall' })
     ).toBeInTheDocument();
+    // Each condition is announced once (by the icon), and temperatures say which is which.
+    expect(within(days[0] as HTMLElement).queryByText('Slight snowfall')).not.toBeInTheDocument();
+    expect(
+      within(days[0] as HTMLElement).getByText(/^High .* degrees Celsius,$/)
+    ).toBeInTheDocument();
+    expect(
+      within(days[0] as HTMLElement).getByText(/^low .* degrees Celsius$/)
+    ).toBeInTheDocument();
   });
 
   it('renders detailed day cards', async () => {

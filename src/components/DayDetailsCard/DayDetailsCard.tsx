@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { DailyForecast } from '../../api/types';
 import { describeWeatherCode } from '../../lib/weatherCode';
 import {
+  describeTemperature,
   formatDayLabel,
   formatNumber,
   formatPercent,
@@ -63,8 +64,13 @@ export function DayDetailsCard({ day, index }: DayDetailsCardProps): ReactElemen
         <WeatherIcon code={day.weatherCode} size={72} />
         <div>
           <p className="day-details__temps">
-            <span>{formatTemperature(day.tempMax)}</span>
-            <span className="day-details__min">{formatTemperature(day.tempMin)}</span>
+            <span aria-hidden="true">{formatTemperature(day.tempMax)}</span>
+            <span className="day-details__min" aria-hidden="true">
+              {formatTemperature(day.tempMin)}
+            </span>
+            <span className="visually-hidden">
+              High {describeTemperature(day.tempMax)}, low {describeTemperature(day.tempMin)}
+            </span>
           </p>
           <p className="day-details__phrase">{label}</p>
         </div>
