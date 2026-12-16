@@ -21,7 +21,9 @@
     "test:coverage": "vitest run --coverage",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "prepare": "husky",
-    "generate-pwa-assets": "pwa-assets-generator"
+    "generate-pwa-assets": "pwa-assets-generator",
+    "analyze": "ANALYZE=html vite build",
+    "size": "node scripts/check-bundle-size.mjs"
   },
   "dependencies": {
     "@fontsource/prosto-one": "^5.3.1",
@@ -59,6 +61,7 @@
     "jsdom": "^29.1.1",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
+    "rollup-plugin-visualizer": "^7.3.0",
     "sass": "^1.109.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

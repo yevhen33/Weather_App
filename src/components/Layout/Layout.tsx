@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, type ReactElement } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { prefetchRoute } from '../../app/routeModules';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
@@ -50,7 +51,12 @@ export function Layout(): ReactElement {
             <ul className="site-nav__list">
               {NAV_ITEMS.map(item => (
                 <li key={item.to}>
-                  <NavLink to={item.to} className={navLinkClass} end={item.to === '/'}>
+                  <NavLink
+                    to={item.to}
+                    className={navLinkClass}
+                    end={item.to === '/'}
+                    onPointerEnter={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}>
                     {item.label}
                   </NavLink>
                 </li>

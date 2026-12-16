@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
-import Circle from '../../assets/images/circle.svg?react';
+// Decorative background as a plain image: inlining it as a component added 24 kB to the JS chunk.
+import circleUrl from '../../assets/images/circle.svg';
 import { FeedbackForm } from '../../components/FeedbackForm/FeedbackForm';
 import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './ContactsPage.scss';
@@ -9,7 +10,7 @@ export default function ContactsPage(): ReactElement {
   usePageTitle('Contacts');
   return (
     <div className="page contacts">
-      <Circle className="contacts__bg" aria-hidden="true" />
+      <img src={circleUrl} className="contacts__bg" alt="" width={822} height={604} />
       <h1 className="page__title">We are ready for criticism!</h1>
       <p className="page__lead">
         Found a bug, missing a feature or just want to say hi? Leave your feedback below. There is

@@ -24,6 +24,8 @@ npm run dev        # http://localhost:8008
 | `npm run lint`                | ESLint (TypeScript, React Hooks, a11y)                  |
 | `npm run check`               | Typecheck + lint + format check + tests (CI)            |
 | `npm run generate-pwa-assets` | Regenerate favicon and PWA icons from `public/icon.svg` |
+| `npm run size`                | Check gzip bundle budgets (run after `build`)           |
+| `npm run analyze`             | Build with a bundle treemap in `dist/stats.html`        |
 
 ## Git hooks (husky)
 
@@ -38,6 +40,10 @@ Installed automatically by `npm install`.
 - **CodeQL** (`.github/workflows/codeql.yml`): `security-extended` analysis on PRs, `main` and weekly
 - **Dependabot**: weekly npm updates (minor/patch grouped, majors separate) and GitHub Actions updates; actions are pinned to commit SHAs
 - Secret scanning with push protection is enabled for the repository
+
+### Performance budgets
+
+CI fails when the build goes over budget (`scripts/check-bundle-size.mjs`): initial JS ≤ 125 kB gzip, initial CSS ≤ 8 kB, forms chunk ≤ 20 kB. A Lighthouse job (`lighthouserc.json`, mobile, 3 runs) requires Performance ≥ 90, Accessibility ≥ 95, CLS < 0.1 and LCP < 2.5 s on Home and the city page. Both post their numbers to the job summary.
 
 ## Deployment
 

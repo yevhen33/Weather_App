@@ -1,8 +1,9 @@
-import type { FC, ReactElement, SVGProps } from 'react';
+import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router';
-import ResultIllustration from '../../assets/images/result.svg?react';
-import SecurityIllustration from '../../assets/images/security.svg?react';
-import ToolIllustration from '../../assets/images/tool.svg?react';
+// Static illustrations load as images, keeping their ~30 kB of SVG markup out of the JS chunk.
+import resultUrl from '../../assets/images/result.svg';
+import securityUrl from '../../assets/images/security.svg';
+import toolUrl from '../../assets/images/tool.svg';
 import { ABOUT_FEATURES, type AboutIllustration } from '../../content/about';
 import { Button } from '../../components/Button/Button';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
@@ -10,10 +11,10 @@ import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './AboutPage.scss';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
-const ILLUSTRATIONS: Record<AboutIllustration, FC<SVGProps<SVGSVGElement>>> = {
-  result: ResultIllustration,
-  security: SecurityIllustration,
-  tool: ToolIllustration
+const ILLUSTRATIONS: Record<AboutIllustration, string> = {
+  result: resultUrl,
+  security: securityUrl,
+  tool: toolUrl
 };
 
 export default function AboutPage(): ReactElement {
@@ -35,10 +36,16 @@ export default function AboutPage(): ReactElement {
         </h2>
         <ul className="about__features">
           {ABOUT_FEATURES.map(feature => {
-            const Illustration = ILLUSTRATIONS[feature.illustration];
             return (
               <li key={feature.title} className="about__feature card">
-                <Illustration className="about__illustration" aria-hidden="true" />
+                <img
+                  src={ILLUSTRATIONS[feature.illustration]}
+                  className="about__illustration"
+                  alt=""
+                  width={120}
+                  height={120}
+                  loading="lazy"
+                />
                 <h3 className="about__feature-title">{feature.title}</h3>
                 <p className="text-muted">{feature.text}</p>
               </li>
