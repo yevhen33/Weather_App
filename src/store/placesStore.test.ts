@@ -1,0 +1,73 @@
+import {
+  MAX_RECENT_PLACES,
+  PLACES_STORAGE_KEY,
+  sanitizePlaces,
+  usePlacesStore,
+  type SavedPlace
+} from './placesStore';
+
+const place = (id: number, name = `City ${id}`): SavedPlace => ({
+  id,
+  name,
+  latitude: id,
+  longitude: id
+});
+
+const state = () => usePlacesStore.getState();
+
+describe('placesStore', () => {
+  it('toggles favorites', () => {
+    state().toggleFavorite(place(1));
+    state().toggleFavorite(place(2));
+    expect(state().favorites.map(p => p.id)).toEqual([1, 2]);
+
+    state().toggleFavorite(place(1));
+    expect(state().favorites.map(p => p.id)).toEqual([2]);
+  });
+
+  it('reorders favorites and ignores moves past the ends', () => {
+    [1, 2, 3].forEach(id => state().toggleFavorite(place(id)));
+    state().moveFavorite(3, -1);
+    expect(state().favorites.map(p => p.id)).toEqual([1, 3, 2]);
+    state().moveFavorite(1, -1);
+    state().moveFavorite(2, 1);
+    expect(state().favorites.map(p => p.id)).toEqual([1, 3, 2]);
+    state().removeFavorite(3);
+    expect(state().favorites.map(p => p.id)).toEqual([1, 2]);
+  });
+
+  it('keeps recents newest-first, de-duplicated and capped', () => {
+    for (let id = 1; id <= MAX_RECENT_PLACES + 2; id++) state().addRecent(place(id));
+    state().addRecent(place(4));
+    const ids = state().recents.map(p => p.id);
+    expect(ids).toHaveLength(MAX_RECENT_PLACES);
+    expect(ids[0]).toBe(4);
+    expect(new Set(ids).size).toBe(ids.length);
+    state().clearRecents();
+    expect(state().recents).toEqual([]);
+  });
+
+  it('stores only the fields it needs', () => {
+    state().addRecent({ ...place(1), extra: 'x' } as SavedPlace);
+    const saved = JSON.parse(localStorage.getItem(PLACES_STORAGE_KEY) ?? '{}');
+    expect(saved.state.recents[0]).toEqual({ id: 1, name: 'City 1', latitude: 1, longitude: 1 });
+  });
+
+  it('drops malformed and duplicate stored entries', () => {
+    expect(
+      sanitizePlaces({
+        favorites: [place(1), place(1), { id: 'x' }, null, place(2)],
+        recents: 'nope'
+      })
+    ).toEqual({
+      favorites: [place(1), place(2)].map(p => ({
+        ...p,
+        country: undefined,
+        region: undefined,
+        timezone: undefined
+      })),
+      recents: []
+    });
+    expect(sanitizePlaces(undefined)).toEqual({ favorites: [], recents: [] });
+  });
+});

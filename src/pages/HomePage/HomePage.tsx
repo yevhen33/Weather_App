@@ -5,6 +5,7 @@ import { useOnLocationAllowed } from '../../hooks/useOnLocationAllowed';
 import { WeatherView } from '../../components/WeatherView/WeatherView';
 import { Spinner } from '../../components/Spinner/Spinner';
 import { Button } from '../../components/Button/Button';
+import { FavoriteLinks } from '../../components/SavedPlaces/SavedPlaces';
 import './HomePage.scss';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
@@ -21,6 +22,7 @@ export default function HomePage(): ReactElement {
   return (
     <div className="page">
       <h1 className="visually-hidden">Weather for your location</h1>
+      <FavoriteLinks />
       {isPending || !data ? (
         <Spinner label="Detecting your location…" />
       ) : (
