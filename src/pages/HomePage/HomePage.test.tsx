@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import HomePage, { HOME_FORECAST_DAYS } from './HomePage';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { makeForecastResponse } from '../../test/fixtures';
@@ -61,5 +62,57 @@ describe('HomePage', () => {
     renderWithProviders(<HomePage />);
 
     expect(await screen.findByRole('heading', { name: 'Your location' })).toBeInTheDocument();
+  });
+
+  it('asks for the location again from the fallback notice', async () => {
+    let allowed = false;
+    stubGeolocation((success, failure) =>
+      allowed
+        ? success({ coords: { latitude: 49.84, longitude: 24.03 } } as GeolocationPosition)
+        : failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
+    );
+    mockFetch({
+      'reverse-geocode-client': () => jsonResponse({ city: 'Lviv', countryName: 'Ukraine' }),
+      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+    });
+
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
+
+    allowed = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+
+    expect(await screen.findByRole('heading', { name: 'Lviv' })).toBeInTheDocument();
+    expect(screen.queryByText(/showing weather for/i)).not.toBeInTheDocument();
+  });
+
+  it('retries automatically when location permission is granted later', async () => {
+    let allowed = false;
+    stubGeolocation((success, failure) =>
+      allowed
+        ? success({ coords: { latitude: 49.84, longitude: 24.03 } } as GeolocationPosition)
+        : failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
+    );
+    const permission = Object.assign(new EventTarget(), { state: 'denied' as PermissionState });
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      permissions: { query: vi.fn().mockResolvedValue(permission) }
+    });
+    mockFetch({
+      'reverse-geocode-client': () => jsonResponse({ city: 'Lviv', countryName: 'Ukraine' }),
+      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+    });
+
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
+    await vi.waitFor(() => expect(navigator.permissions.query).toHaveBeenCalled());
+
+    allowed = true;
+    permission.state = 'granted';
+    act(() => {
+      permission.dispatchEvent(new Event('change'));
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Lviv' })).toBeInTheDocument();
   });
 });

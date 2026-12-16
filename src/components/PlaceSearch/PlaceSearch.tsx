@@ -4,7 +4,7 @@ import { MIN_SEARCH_LENGTH } from '../../api/openMeteo';
 import type { Place } from '../../api/types';
 import { formatPlaceSubtitle } from '../../lib/format';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { usePlaceSearch } from '../../hooks/queries';
+import { usePlaceSearch, useRedetectLocation } from '../../hooks/queries';
 import { Icon } from '../Icon/Icon';
 import './PlaceSearch.scss';
 
@@ -12,6 +12,7 @@ const DEBOUNCE_MS = 300;
 
 export function PlaceSearch(): ReactElement {
   const navigate = useNavigate();
+  const redetectLocation = useRedetectLocation();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
@@ -114,7 +115,11 @@ export function PlaceSearch(): ReactElement {
         <button
           type="button"
           className="place-search__locate"
-          onClick={() => navigate('/')}
+          onClick={() => {
+            // Ask again even if an earlier attempt fell back to the default city.
+            void redetectLocation();
+            navigate('/');
+          }}
           aria-label="Weather for my location"
           title="Weather for my location">
           <Icon name="location" size={20} />
