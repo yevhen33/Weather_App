@@ -2,13 +2,16 @@ import type { ReactElement } from 'react';
 import type { CurrentWeather, Place } from '../../api/types';
 import { describeWeatherCode } from '../../lib/weatherCode';
 import {
+  formatClockInTimeZone,
   formatNumber,
   formatPercent,
   formatPlaceSubtitle,
   formatTemperature,
   formatTime,
+  formatTimeAgo,
   windDirectionLabel
 } from '../../lib/format';
+import { useNow } from '../../hooks/useNow';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { Icon } from '../Icon/Icon';
 import './CurrentWeatherCard.scss';
@@ -17,15 +20,32 @@ interface CurrentWeatherCardProps {
   place: Place;
   current: CurrentWeather;
   timezone: string;
+  /** When the data was fetched (ms since epoch). */
+  updatedAt: number;
+  isRefreshing: boolean;
+  /** The last background refresh failed; the data shown is older than it should be. */
+  refreshFailed: boolean;
+  onRefresh: () => void;
 }
 
 export function CurrentWeatherCard({
   place,
   current,
-  timezone
+  timezone,
+  updatedAt,
+  isRefreshing,
+  refreshFailed,
+  onRefresh
 }: CurrentWeatherCardProps): ReactElement {
   const { label } = describeWeatherCode(current.weatherCode);
   const subtitle = formatPlaceSubtitle(place);
+  const now = useNow();
+  const localClock = formatClockInTimeZone(now, timezone);
+
+  let freshness = `updated ${formatTimeAgo(updatedAt, now.getTime())}`;
+  if (isRefreshing) freshness = 'updating…';
+  else if (refreshFailed)
+    freshness = `couldn't update, last checked ${formatTimeAgo(updatedAt, now.getTime())}`;
 
   return (
     <section className="current card" aria-labelledby="current-title">
@@ -34,8 +54,22 @@ export function CurrentWeatherCard({
           {place.name}
         </h2>
         {subtitle && <p className="current__subtitle">{subtitle}</p>}
-        <p className="current__meta">
-          Local time {formatTime(current.time)} · {timezone}
+        {localClock && (
+          <p className="current__meta">
+            Local time {localClock} · {timezone}
+          </p>
+        )}
+        <p className="current__meta current__freshness">
+          <span>
+            Conditions as of {formatTime(current.time)} · {freshness}
+          </span>
+          <button
+            type="button"
+            className="current__refresh"
+            onClick={onRefresh}
+            aria-disabled={isRefreshing || undefined}>
+            Refresh
+          </button>
         </p>
       </header>
 

@@ -5,7 +5,9 @@ import {
   formatPlaceSubtitle,
   formatShortDate,
   formatTemperature,
+  formatClockInTimeZone,
   formatTime,
+  formatTimeAgo,
   windDirectionLabel
 } from './format';
 
@@ -86,5 +88,33 @@ describe('formatPlaceSubtitle', () => {
     );
     expect(formatPlaceSubtitle({ country: 'Ukraine' })).toBe('Ukraine');
     expect(formatPlaceSubtitle({})).toBe('');
+  });
+});
+
+describe('formatClockInTimeZone', () => {
+  const instant = new Date('2026-12-16T17:03:00Z');
+
+  it('shows the wall-clock time in the given zone', () => {
+    expect(formatClockInTimeZone(instant, 'Europe/Kyiv')).toBe('19:03');
+    expect(formatClockInTimeZone(instant, 'America/New_York')).toBe('12:03');
+    expect(formatClockInTimeZone(instant, 'GMT')).toBe('17:03');
+  });
+
+  it('returns null for an unknown zone', () => {
+    expect(formatClockInTimeZone(instant, 'Mars/Olympus')).toBeNull();
+  });
+});
+
+describe('formatTimeAgo', () => {
+  const now = Date.parse('2026-12-16T12:00:00Z');
+
+  it.each([
+    [now - 20_000, 'just now'],
+    [now + 5_000, 'just now'],
+    [now - 5 * 60_000, '5 min ago'],
+    [now - 59 * 60_000, '59 min ago'],
+    [now - 125 * 60_000, '2 h ago']
+  ])('formats %d', (timestamp, expected) => {
+    expect(formatTimeAgo(timestamp, now)).toBe(expected);
   });
 });

@@ -11,6 +11,8 @@ import type { Place } from '../api/types';
 import { getCurrentCoordinates } from '../lib/geolocation';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
+/** Open-Meteo updates current conditions every 15 minutes. */
+export const FORECAST_REFRESH_MS = 15 * 60 * 1000;
 
 export const DEFAULT_PLACE: Place = {
   id: 703448,
@@ -74,6 +76,10 @@ export function useForecast(place: Place | undefined, days: number) {
     queryKey: ['forecast', place?.latitude, place?.longitude, days],
     enabled: place !== undefined,
     staleTime: FIVE_MINUTES,
+    // Weather goes stale on a tab left open: refresh on return (if older than staleTime)
+    // and periodically while the tab is visible.
+    refetchOnWindowFocus: true,
+    refetchInterval: FORECAST_REFRESH_MS,
     queryFn: ({ signal }) => {
       if (!place) throw new Error('Place is required');
       return getForecast(place.latitude, place.longitude, days, signal);

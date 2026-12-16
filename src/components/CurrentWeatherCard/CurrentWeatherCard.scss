@@ -17,6 +17,30 @@
     color: var(--color-text-muted);
   }
 
+  &__freshness {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  &__refresh {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &[aria-disabled='true'] {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
   &__main {
     display: flex;
     align-items: center;

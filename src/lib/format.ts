@@ -44,6 +44,29 @@ export function formatTime(isoDateTime: string): string {
   return isoDateTime.slice(11, 16) || MISSING;
 }
 
+/** Wall-clock time ("19:03") at `date` in an IANA time zone, or null if the zone is unknown. */
+export function formatClockInTimeZone(date: Date, timeZone: string): string | null {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone
+    }).format(date);
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+}
+
+/** "just now", "5 min ago", "2 h ago" for a past timestamp. */
+export function formatTimeAgo(timestamp: number, now: number): string {
+  const minutes = Math.floor(Math.max(0, now - timestamp) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  return `${Math.floor(minutes / 60)} h ago`;
+}
+
 export function formatTemperature(value: number | null): string {
   if (value === null) return MISSING;
   // `+ 0` turns -0 into 0 so we never render "-0°".
