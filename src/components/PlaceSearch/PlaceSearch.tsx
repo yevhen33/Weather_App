@@ -25,7 +25,8 @@ export function PlaceSearch(): ReactElement {
     data: results = [],
     isFetching,
     isError,
-    isPlaceholderData
+    isPlaceholderData,
+    fetchStatus
   } = usePlaceSearch(debouncedQuery);
   const visibleResults = isQueryLongEnough ? results : [];
   // Results may still belong to an older query (debounce pending or keepPreviousData).
@@ -78,7 +79,9 @@ export function PlaceSearch(): ReactElement {
 
   let status: string | null = null;
   if (showPanel) {
-    if (isError) status = 'Search is unavailable right now. Please try again.';
+    if (fetchStatus === 'paused' && visibleResults.length === 0) {
+      status = "You're offline. City search needs an internet connection.";
+    } else if (isError) status = 'Search is unavailable right now. Please try again.';
     else if (isFetching && visibleResults.length === 0) status = 'Searching…';
     else if (visibleResults.length === 0)
       status = `No cities found for “${debouncedQuery.trim()}”.`;

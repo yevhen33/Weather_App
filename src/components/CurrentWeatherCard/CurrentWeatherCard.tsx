@@ -26,6 +26,7 @@ interface CurrentWeatherCardProps {
   isRefreshing: boolean;
   /** The last background refresh failed; the data shown is older than it should be. */
   refreshFailed: boolean;
+  isOffline: boolean;
   onRefresh: () => void;
 }
 
@@ -36,6 +37,7 @@ export function CurrentWeatherCard({
   updatedAt,
   isRefreshing,
   refreshFailed,
+  isOffline,
   onRefresh
 }: CurrentWeatherCardProps): ReactElement {
   const { label } = describeWeatherCode(current.weatherCode);
@@ -44,7 +46,8 @@ export function CurrentWeatherCard({
   const localClock = formatClockInTimeZone(now, timezone);
 
   let freshness = `updated ${formatTimeAgo(updatedAt, now.getTime())}`;
-  if (isRefreshing) freshness = 'updating…';
+  if (isOffline) freshness = `offline, last checked ${formatTimeAgo(updatedAt, now.getTime())}`;
+  else if (isRefreshing) freshness = 'updating…';
   else if (refreshFailed)
     freshness = `couldn't update, last checked ${formatTimeAgo(updatedAt, now.getTime())}`;
 

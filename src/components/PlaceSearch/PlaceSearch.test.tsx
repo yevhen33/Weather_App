@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { PlaceSearch } from './PlaceSearch';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
@@ -106,5 +107,18 @@ describe('PlaceSearch', () => {
 
     expect(queryClient.getQueryData(['current-place'])).toBeUndefined();
     expect(await screen.findByText('Navigated away')).toBeInTheDocument();
+  });
+
+  it('explains that search needs a connection while offline', async () => {
+    const fetchMock = mockFetch({ 'v1/search': () => jsonResponse({ results: [kyivResult] }) });
+    act(() => onlineManager.setOnline(false));
+    renderSearch();
+
+    await userEvent.type(screen.getByRole('combobox'), 'Ky');
+
+    expect(
+      await screen.findByText(/city search needs an internet connection/i)
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

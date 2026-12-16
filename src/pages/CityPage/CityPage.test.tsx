@@ -36,4 +36,13 @@ describe('CityPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/city not found/i);
     await waitFor(() => expect(document.title).toBe('City not found · Weather App'));
   });
+
+  it('does not call a server outage "city not found"', async () => {
+    mockFetch({ 'v1/get': () => jsonResponse({}, 503) });
+    renderWithProviders(<CityPage />, { route: '/search/703448', path: '/search/:id' });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/could not load this city/i);
+    expect(alert).toHaveTextContent(/temporarily unavailable/i);
+  });
 });

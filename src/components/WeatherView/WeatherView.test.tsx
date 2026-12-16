@@ -1,5 +1,5 @@
 import { act, screen, within } from '@testing-library/react';
-import { focusManager } from '@tanstack/react-query';
+import { focusManager, onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { WeatherView } from './WeatherView';
 import { FORECAST_REFRESH_MS } from '../../hooks/queries';
@@ -62,7 +62,10 @@ describe('WeatherView', () => {
     });
     renderWithProviders(<WeatherView place={kyivPlace} days={1} />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/could not load the forecast/i);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/could not load the forecast/i);
+    expect(alert).toHaveTextContent(/temporarily unavailable/i);
+    expect(alert).not.toHaveTextContent(/503/);
     await userEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
@@ -149,6 +152,32 @@ describe('WeatherView', () => {
       expect(await screen.findByText(/couldn't update, last checked/i)).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('offline', () => {
+    it('waits for the connection instead of spinning forever', async () => {
+      const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      act(() => onlineManager.setOnline(false));
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(/you're offline/i);
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      act(() => onlineManager.setOnline(true));
+
+      expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
+    });
+
+    it('keeps the loaded forecast and says it is offline', async () => {
+      mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      await screen.findByRole('heading', { name: 'Kyiv' });
+
+      act(() => onlineManager.setOnline(false));
+
+      expect(screen.getByText(/offline, last checked just now/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
     });
   });
 });

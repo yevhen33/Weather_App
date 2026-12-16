@@ -6,6 +6,8 @@ import { DailyForecastList } from '../DailyForecastList/DailyForecastList';
 import { DayDetailsCard } from '../DayDetailsCard/DayDetailsCard';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
+import { toUserMessage } from '../../lib/errorMessages';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import './WeatherView.scss';
 
 interface WeatherViewProps {
@@ -16,19 +18,29 @@ interface WeatherViewProps {
 }
 
 export function WeatherView({ place, days, detailed = false }: WeatherViewProps): ReactElement {
-  const { data, isPending, isError, error, refetch, isFetching, dataUpdatedAt } = useForecast(
-    place,
-    days
-  );
+  const { data, isPending, isError, error, refetch, isFetching, fetchStatus, dataUpdatedAt } =
+    useForecast(place, days);
+  const isOnline = useOnlineStatus();
 
-  if (isPending) return <Spinner label="Loading forecast…" />;
+  if (isPending) {
+    // Offline, React Query pauses the request instead of failing it.
+    if (fetchStatus === 'paused') {
+      return (
+        <ErrorState
+          title="You're offline"
+          message="The forecast will load as soon as you're back online."
+        />
+      );
+    }
+    return <Spinner label="Loading forecast…" />;
+  }
   // A failed background refresh keeps the last good data on screen; only a first-load
   // failure replaces it with an error.
   if (isError && data === undefined) {
     return (
       <ErrorState
         title="Could not load the forecast"
-        message={error.message}
+        message={toUserMessage(error)}
         onRetry={() => void refetch()}
       />
     );
@@ -43,6 +55,7 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
         updatedAt={dataUpdatedAt}
         isRefreshing={isFetching}
         refreshFailed={isError}
+        isOffline={!isOnline}
         onRefresh={() => {
           if (!isFetching) void refetch();
         }}
