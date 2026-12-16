@@ -1,7 +1,9 @@
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import { usePlace } from '../../hooks/queries';
 import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePlacesStore } from '../../store/placesStore';
+import { FavoriteButton } from '../../components/FavoriteButton/FavoriteButton';
 import { WeatherView } from '../../components/WeatherView/WeatherView';
 import { Spinner } from '../../components/Spinner/Spinner';
 import { ErrorState } from '../../components/ErrorState/ErrorState';
@@ -27,6 +29,11 @@ export default function CityPage(): ReactElement {
   else if (place) pageTitle = `Weather in ${place.name}`;
   usePageTitle(pageTitle);
 
+  const addRecent = usePlacesStore(state => state.addRecent);
+  useEffect(() => {
+    if (place?.id !== undefined) addRecent({ ...place, id: place.id });
+  }, [place, addRecent]);
+
   if (id === undefined) {
     return (
       <div className="page">
@@ -41,6 +48,11 @@ export default function CityPage(): ReactElement {
   return (
     <div className="page">
       <h1 className="page__title">{place ? `Weather in ${place.name}` : 'Weather forecast'}</h1>
+      {place?.id !== undefined && (
+        <div className="text-center">
+          <FavoriteButton place={{ ...place, id: place.id }} />
+        </div>
+      )}
       {isPending && fetchStatus === 'paused' ? (
         <ErrorState
           title="You're offline"

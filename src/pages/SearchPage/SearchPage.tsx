@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { PlaceSearch } from '../../components/PlaceSearch/PlaceSearch';
+import { SavedPlaces } from '../../components/SavedPlaces/SavedPlaces';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
 export default function SearchPage(): ReactElement {
@@ -11,6 +12,7 @@ export default function SearchPage(): ReactElement {
         Type at least two letters and pick a city to get a detailed 7-day forecast.
       </p>
       <PlaceSearch />
+      <SavedPlaces />
     </div>
   );
 }

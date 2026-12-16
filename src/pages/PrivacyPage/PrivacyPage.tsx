@@ -8,6 +8,7 @@ import { SavedSubmissions } from '../../components/SavedSubmissions/SavedSubmiss
 import { COORDINATE_PRECISION } from '../../lib/geolocation';
 import { THEME_STORAGE_KEY } from '../../store/themeStore';
 import { UNITS_STORAGE_KEY } from '../../store/unitsStore';
+import { PLACES_STORAGE_KEY } from '../../store/placesStore';
 import './PrivacyPage.scss';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
@@ -27,6 +28,7 @@ const THIRD_PARTIES = [
 const STORED_KEYS = [
   { key: THEME_STORAGE_KEY, purpose: 'your light / dark / system theme choice' },
   { key: UNITS_STORAGE_KEY, purpose: 'your temperature, wind and precipitation units' },
+  { key: PLACES_STORAGE_KEY, purpose: 'your favorite and recently viewed cities' },
   {
     key: `${SUBMISSIONS_STORAGE_PREFIX}feedback`,
     purpose: 'feedback you sent from the Contacts page (name, email, rating, message)'
