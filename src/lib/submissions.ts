@@ -1,6 +1,6 @@
 export type SubmissionKey = 'feedback' | 'ideas';
 
-const STORAGE_PREFIX = 'weather-app:submissions:';
+export const SUBMISSIONS_STORAGE_PREFIX = 'weather-app:submissions:';
 
 export interface StoredSubmission<T> {
   submittedAt: string;
@@ -8,7 +8,7 @@ export interface StoredSubmission<T> {
 }
 
 export function readSubmissions<T>(key: SubmissionKey): StoredSubmission<T>[] {
-  const raw = localStorage.getItem(STORAGE_PREFIX + key);
+  const raw = localStorage.getItem(SUBMISSIONS_STORAGE_PREFIX + key);
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -28,5 +28,5 @@ export function saveSubmission<T>(key: SubmissionKey, values: T): void {
     ...readSubmissions<T>(key),
     { submittedAt: new Date().toISOString(), values }
   ];
-  localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(next));
+  localStorage.setItem(SUBMISSIONS_STORAGE_PREFIX + key, JSON.stringify(next));
 }

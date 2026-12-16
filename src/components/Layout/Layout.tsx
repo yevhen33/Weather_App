@@ -68,7 +68,9 @@ export function Layout(): ReactElement {
 
       <footer className="site-footer">
         <div className="container site-footer__inner">
-          <span>Weather App © {new Date().getFullYear()}</span>
+          <span>
+            Weather App © {new Date().getFullYear()} · <Link to="/privacy">Privacy</Link>
+          </span>
           <span>
             Weather data by{' '}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
