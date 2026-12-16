@@ -1,10 +1,13 @@
 import type { ReactElement } from 'react';
 import { PlaceSearch } from '../../components/PlaceSearch/PlaceSearch';
 import { SavedPlaces } from '../../components/SavedPlaces/SavedPlaces';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export default function SearchPage(): ReactElement {
-  usePageTitle('Search cities');
+  usePageMeta(
+    'Search cities',
+    'Find any city in the world and see its current weather, hourly and 7-day forecast.'
+  );
   return (
     <div className="page">
       <h1 className="page__title">See the weather in any city in the world</h1>

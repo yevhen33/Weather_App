@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import vercelConfig from './vercel.json' with { type: 'json' };
+import { absoluteHeadTags, resolveSiteUrl, robotsTxt, sitemapXml } from './src/config/seo.ts';
 
 // `vite preview` serves the production headers from vercel.json so the CSP can be checked locally.
 const productionHeaders = Object.fromEntries(
@@ -22,6 +23,25 @@ const API_ORIGINS = new Set([
 
 const DAY_SECONDS = 24 * 60 * 60;
 
+/** Emits robots.txt (+ sitemap.xml) and the absolute Open Graph tags for the build. */
+function seoPlugin(): Plugin {
+  const siteUrl = resolveSiteUrl(process.env);
+  return {
+    name: 'weather-app-seo',
+    transformIndexHtml: html =>
+      html.replace('<!-- seo:absolute-tags -->', siteUrl ? absoluteHeadTags(siteUrl) : ''),
+    generateBundle() {
+      if (!siteUrl) {
+        this.warn('SITE_URL is not set: og:image, og:url and the sitemap are left out.');
+      }
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(siteUrl) });
+      if (siteUrl) {
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(siteUrl) });
+      }
+    }
+  };
+}
+
 export default defineConfig({
   define: {
     // Busts the persisted React Query cache whenever a new build ships (data shapes may change).
@@ -30,6 +50,7 @@ export default defineConfig({
   plugins: [
     react(),
     svgr(),
+    seoPlugin(),
     // `npm run analyze` writes an interactive treemap of the bundle to dist/stats.html.
     process.env.ANALYZE
       ? visualizer({
@@ -68,6 +89,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico,txt}'],
+        // Only link-preview bots need the social image.
+        globIgnores: ['og-image.png'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
-import { resetPageTitleState } from '../hooks/usePageTitle';
+import { resetPageTitleState } from '../hooks/usePageMeta';
 import { useRouteAnnouncerStore } from '../store/routeAnnouncerStore';
 import { useUnitsStore } from '../store/unitsStore';
 import { usePlacesStore } from '../store/placesStore';

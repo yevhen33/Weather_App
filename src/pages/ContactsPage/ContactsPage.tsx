@@ -4,10 +4,10 @@ import circleUrl from '../../assets/images/circle.svg';
 import { FeedbackForm } from '../../components/FeedbackForm/FeedbackForm';
 import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './ContactsPage.scss';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export default function ContactsPage(): ReactElement {
-  usePageTitle('Contacts');
+  usePageMeta('Contacts', 'Report a bug, suggest a feature or send feedback about Weather App.');
   return (
     <div className="page contacts">
       <img src={circleUrl} className="contacts__bg" alt="" width={822} height={604} />
