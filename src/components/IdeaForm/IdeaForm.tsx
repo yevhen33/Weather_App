@@ -1,14 +1,14 @@
 import { useState, type ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { saveSubmission } from '../../lib/submissions';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
 
 const ideaSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter at least 2 characters'),
-  idea: z.string().trim().min(5, 'Please enter at least 5 characters')
+  name: z.string().check(z.trim(), z.minLength(2, 'Please enter at least 2 characters')),
+  idea: z.string().check(z.trim(), z.minLength(5, 'Please enter at least 5 characters'))
 });
 
 type IdeaFormValues = z.infer<typeof ideaSchema>;

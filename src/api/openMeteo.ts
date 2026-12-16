@@ -1,13 +1,11 @@
 import { buildUrl, fetchJson } from './http';
-import type {
-  DailyForecast,
-  Forecast,
-  ForecastResponse,
-  GeocodingResult,
-  GeocodingSearchResponse,
-  Place,
-  ReverseGeocodeResponse
-} from './types';
+import {
+  forecastResponseSchema,
+  geocodingResultSchema,
+  geocodingSearchResponseSchema,
+  reverseGeocodeResponseSchema
+} from './schemas';
+import type { DailyForecast, Forecast, ForecastResponse, GeocodingResult, Place } from './types';
 
 export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 export const GEOCODING_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -61,15 +59,16 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
   const name = query.trim();
   if (name.length < MIN_SEARCH_LENGTH) return [];
 
-  const data = await fetchJson<GeocodingSearchResponse>(
+  const data = await fetchJson(
     buildUrl(GEOCODING_SEARCH_URL, { name, count: 10, language: 'en', format: 'json' }),
+    geocodingSearchResponseSchema,
     signal
   );
   return (data.results ?? []).map(toPlace);
 }
 
 export async function getPlaceById(id: number, signal?: AbortSignal): Promise<Place> {
-  const data = await fetchJson<GeocodingResult>(buildUrl(GEOCODING_GET_URL, { id }), signal);
+  const data = await fetchJson(buildUrl(GEOCODING_GET_URL, { id }), geocodingResultSchema, signal);
   return toPlace(data);
 }
 
@@ -78,8 +77,9 @@ export async function reverseGeocode(
   longitude: number,
   signal?: AbortSignal
 ): Promise<Place> {
-  const data = await fetchJson<ReverseGeocodeResponse>(
+  const data = await fetchJson(
     buildUrl(REVERSE_GEOCODE_URL, { latitude, longitude, localityLanguage: 'en' }),
+    reverseGeocodeResponseSchema,
     signal
   );
   return {
@@ -135,7 +135,7 @@ export async function getForecast(
   days: number,
   signal?: AbortSignal
 ): Promise<Forecast> {
-  const data = await fetchJson<ForecastResponse>(
+  const data = await fetchJson(
     buildUrl(FORECAST_URL, {
       latitude,
       longitude,
@@ -145,6 +145,7 @@ export async function getForecast(
       forecast_days: days,
       wind_speed_unit: 'ms'
     }),
+    forecastResponseSchema,
     signal
   );
   return toForecast(data);

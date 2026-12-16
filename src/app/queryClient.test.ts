@@ -1,4 +1,4 @@
-import { HttpError } from '../api/http';
+import { HttpError, InvalidResponseError } from '../api/http';
 import { createQueryClient } from './queryClient';
 
 function getRetry() {
@@ -10,6 +10,10 @@ function getRetry() {
 describe('createQueryClient retry policy', () => {
   it('does not retry client errors', () => {
     expect(getRetry()(0, new HttpError(404, 'Not found'))).toBe(false);
+  });
+
+  it('does not retry malformed responses', () => {
+    expect(getRetry()(0, new InvalidResponseError('https://x', 'bad'))).toBe(false);
   });
 
   it('retries server and network errors twice', () => {

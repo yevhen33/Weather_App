@@ -1,0 +1,72 @@
+import * as z from 'zod/mini';
+
+/*
+ * Runtime schemas for the raw Open-Meteo / BigDataCloud responses (only the fields we request).
+ * The raw types in ./types are inferred from these, so the TS types and the runtime checks can't drift.
+ * zod/mini keeps this out of the way of the initial bundle size (it tree-shakes per validator).
+ */
+
+const nullableNumber = z.nullable(z.number());
+const nullableNumbers = z.array(nullableNumber);
+
+export const geocodingResultSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  country: z.optional(z.string()),
+  country_code: z.optional(z.string()),
+  admin1: z.optional(z.string()),
+  timezone: z.optional(z.string())
+});
+
+export const geocodingSearchResponseSchema = z.object({
+  results: z.optional(z.array(geocodingResultSchema))
+});
+
+// Open-Meteo returns null where a model has no data (often the last days of a long range).
+export const forecastResponseSchema = z.object({
+  timezone: z.string(),
+  current: z.object({
+    time: z.string(),
+    temperature_2m: nullableNumber,
+    apparent_temperature: nullableNumber,
+    relative_humidity_2m: nullableNumber,
+    weather_code: nullableNumber,
+    is_day: nullableNumber,
+    wind_speed_10m: nullableNumber,
+    wind_direction_10m: nullableNumber,
+    precipitation_probability: nullableNumber
+  }),
+  daily: z.object({
+    time: z.array(z.string()),
+    weather_code: nullableNumbers,
+    temperature_2m_max: nullableNumbers,
+    temperature_2m_min: nullableNumbers,
+    apparent_temperature_max: nullableNumbers,
+    apparent_temperature_min: nullableNumbers,
+    relative_humidity_2m_max: nullableNumbers,
+    relative_humidity_2m_min: nullableNumbers,
+    precipitation_sum: nullableNumbers,
+    precipitation_probability_max: nullableNumbers,
+    wind_speed_10m_max: nullableNumbers,
+    wind_gusts_10m_max: nullableNumbers,
+    uv_index_max: nullableNumbers,
+    // Polar day/night has no sunrise or sunset.
+    sunrise: z.array(z.nullable(z.string())),
+    sunset: z.array(z.nullable(z.string()))
+  })
+});
+
+export const reverseGeocodeResponseSchema = z.object({
+  city: z.optional(z.string()),
+  locality: z.optional(z.string()),
+  principalSubdivision: z.optional(z.string()),
+  countryName: z.optional(z.string())
+});
+
+/** Open-Meteo reports request problems as `{ "error": true, "reason": "…" }`. */
+export const apiErrorBodySchema = z.object({
+  error: z.literal(true),
+  reason: z.optional(z.string())
+});
