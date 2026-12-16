@@ -7,7 +7,6 @@ import toolUrl from '../../assets/images/tool.svg';
 import { ABOUT_FEATURES, type AboutIllustration } from '../../content/about';
 import { Button } from '../../components/Button/Button';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
-import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './AboutPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
@@ -65,8 +64,6 @@ export default function AboutPage(): ReactElement {
         </Button>
         <Button onClick={() => navigate('/')}>Go home</Button>
       </div>
-
-      <SocialLinks />
     </div>
   );
 }
