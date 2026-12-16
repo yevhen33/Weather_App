@@ -8,6 +8,7 @@ import { SavedSubmissions } from '../../components/SavedSubmissions/SavedSubmiss
 import { COORDINATE_PRECISION } from '../../lib/geolocation';
 import { THEME_STORAGE_KEY } from '../../store/themeStore';
 import './PrivacyPage.scss';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 const THIRD_PARTIES = [
   {
@@ -35,6 +36,7 @@ const STORED_KEYS = [
 ] as const;
 
 export default function PrivacyPage(): ReactElement {
+  usePageTitle('Privacy');
   return (
     <div className="page privacy">
       <h1 className="page__title">Privacy</h1>

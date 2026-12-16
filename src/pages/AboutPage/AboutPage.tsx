@@ -8,6 +8,7 @@ import { Button } from '../../components/Button/Button';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
 import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './AboutPage.scss';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 const ILLUSTRATIONS: Record<AboutIllustration, FC<SVGProps<SVGSVGElement>>> = {
   result: ResultIllustration,
@@ -16,6 +17,7 @@ const ILLUSTRATIONS: Record<AboutIllustration, FC<SVGProps<SVGSVGElement>>> = {
 };
 
 export default function AboutPage(): ReactElement {
+  usePageTitle('About');
   const navigate = useNavigate();
 
   return (

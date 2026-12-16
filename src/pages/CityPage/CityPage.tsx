@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import { usePlace } from '../../hooks/queries';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { WeatherView } from '../../components/WeatherView/WeatherView';
 import { Spinner } from '../../components/Spinner/Spinner';
 import { ErrorState } from '../../components/ErrorState/ErrorState';
@@ -15,6 +16,10 @@ function parseId(raw: string | undefined): number | undefined {
 export default function CityPage(): ReactElement {
   const id = parseId(useParams().id);
   const { data: place, isPending, isError, refetch } = usePlace(id);
+  let pageTitle = 'City forecast';
+  if (id === undefined || isError) pageTitle = 'City not found';
+  else if (place) pageTitle = `Weather in ${place.name}`;
+  usePageTitle(pageTitle);
 
   if (id === undefined) {
     return (

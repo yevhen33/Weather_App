@@ -1,10 +1,11 @@
-import { Suspense, type ReactElement } from 'react';
+import { Suspense, useEffect, useRef, type ReactElement } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
+import { useRouteAnnouncerStore } from '../../store/routeAnnouncerStore';
 import './Layout.scss';
 
 const NAV_ITEMS = [
@@ -20,6 +21,17 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
 
 export function Layout(): ReactElement {
   const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  const previousPathRef = useRef(location.pathname);
+  const announcement = useRouteAnnouncerStore(state => state.message);
+
+  // After client-side navigation, move focus to the new content so keyboard and screen
+  // reader users start there instead of on the link they clicked (WCAG 2.4.3).
+  useEffect(() => {
+    if (previousPathRef.current === location.pathname) return;
+    previousPathRef.current = location.pathname;
+    mainRef.current?.focus();
+  }, [location.pathname]);
 
   return (
     <>
@@ -46,7 +58,10 @@ export function Layout(): ReactElement {
         </div>
       </header>
 
-      <main id="main" className="container site-main" tabIndex={-1}>
+      <p className="visually-hidden" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
+      <main id="main" ref={mainRef} className="container site-main" tabIndex={-1}>
         <QueryErrorResetBoundary>
           {({ reset }) => (
             <ErrorBoundary

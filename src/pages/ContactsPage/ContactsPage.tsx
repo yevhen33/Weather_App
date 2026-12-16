@@ -3,8 +3,10 @@ import Circle from '../../assets/images/circle.svg?react';
 import { FeedbackForm } from '../../components/FeedbackForm/FeedbackForm';
 import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './ContactsPage.scss';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 export default function ContactsPage(): ReactElement {
+  usePageTitle('Contacts');
   return (
     <div className="page contacts">
       <Circle className="contacts__bg" aria-hidden="true" />

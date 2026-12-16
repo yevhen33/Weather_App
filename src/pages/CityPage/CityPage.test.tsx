@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import CityPage from './CityPage';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { kyivResult, makeForecastResponse } from '../../test/fixtures';
@@ -18,6 +18,7 @@ describe('CityPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Weather in Kyiv' })
     ).toBeInTheDocument();
     expect(await screen.findAllByRole('article')).toHaveLength(7);
+    await waitFor(() => expect(document.title).toBe('Weather in Kyiv · Weather App'));
   });
 
   it('rejects ids that are not numbers without calling the API', () => {
@@ -33,5 +34,6 @@ describe('CityPage', () => {
     renderWithProviders(<CityPage />, { route: '/search/1', path: '/search/:id' });
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/city not found/i);
+    await waitFor(() => expect(document.title).toBe('City not found · Weather App'));
   });
 });

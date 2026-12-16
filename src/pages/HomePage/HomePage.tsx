@@ -6,10 +6,12 @@ import { WeatherView } from '../../components/WeatherView/WeatherView';
 import { Spinner } from '../../components/Spinner/Spinner';
 import { Button } from '../../components/Button/Button';
 import './HomePage.scss';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 export const HOME_FORECAST_DAYS = 14;
 
 export default function HomePage(): ReactElement {
+  usePageTitle('Weather for your location');
   const { data, isPending } = useCurrentPlace();
   const redetectLocation = useRedetectLocation();
   const isFallback = data?.fallbackReason !== undefined;
