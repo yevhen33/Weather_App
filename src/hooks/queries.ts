@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getForecast,
   getPlaceById,
@@ -27,9 +28,11 @@ export interface CurrentPlace {
   fallbackReason?: string;
 }
 
+export const CURRENT_PLACE_QUERY_KEY = ['current-place'] as const;
+
 export function useCurrentPlace() {
   return useQuery({
-    queryKey: ['current-place'],
+    queryKey: CURRENT_PLACE_QUERY_KEY,
     staleTime: Infinity,
     retry: false,
     queryFn: async ({ signal }): Promise<CurrentPlace> => {
@@ -52,6 +55,18 @@ export function useCurrentPlace() {
       }
     }
   });
+}
+
+/**
+ * Asks the browser for the location again. The current place is cached for the whole session
+ * (a fallback to the default city included), so a retry has to reset that cache.
+ */
+export function useRedetectLocation(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return useCallback(
+    () => queryClient.resetQueries({ queryKey: CURRENT_PLACE_QUERY_KEY }),
+    [queryClient]
+  );
 }
 
 export function useForecast(place: Place | undefined, days: number) {

@@ -96,4 +96,15 @@ describe('PlaceSearch', () => {
 
     expect(screen.queryByText('Navigated away')).not.toBeInTheDocument();
   });
+
+  it('re-detects the location when "Weather for my location" is pressed', async () => {
+    mockFetch({});
+    const { queryClient } = renderSearch();
+    queryClient.setQueryData(['current-place'], { place: kyivResult, fallbackReason: 'Denied.' });
+
+    await userEvent.click(screen.getByRole('button', { name: /weather for my location/i }));
+
+    expect(queryClient.getQueryData(['current-place'])).toBeUndefined();
+    expect(await screen.findByText('Navigated away')).toBeInTheDocument();
+  });
 });
