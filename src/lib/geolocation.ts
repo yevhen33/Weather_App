@@ -16,6 +16,18 @@ const GEOLOCATION_MESSAGES: Record<number, string> = {
   3: 'Getting your location took too long.'
 };
 
+/**
+ * Two decimal places is roughly 1 km: plenty for a forecast and a city name, without
+ * handing the user's exact position (often accurate to a few metres) to third-party APIs.
+ */
+export const COORDINATE_PRECISION = 2;
+
+export function roundCoordinate(value: number, precision = COORDINATE_PRECISION): number {
+  const factor = 10 ** precision;
+  // `+ 0` normalises -0 (e.g. a longitude of -0.001) to 0.
+  return Math.round(value * factor) / factor + 0;
+}
+
 /** Extra time for the user to answer the browser permission prompt. */
 const PROMPT_GRACE_MS = 5_000;
 
@@ -37,7 +49,10 @@ export function getCurrentCoordinates(timeoutMs = 10_000): Promise<Coordinates> 
     navigator.geolocation.getCurrentPosition(
       position => {
         clearTimeout(guard);
-        resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        resolve({
+          latitude: roundCoordinate(position.coords.latitude),
+          longitude: roundCoordinate(position.coords.longitude)
+        });
       },
       error => {
         clearTimeout(guard);

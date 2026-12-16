@@ -7,6 +7,7 @@ const SearchPage = lazy(() => import('../pages/SearchPage/SearchPage'));
 const CityPage = lazy(() => import('../pages/CityPage/CityPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage/AboutPage'));
 const ContactsPage = lazy(() => import('../pages/ContactsPage/ContactsPage'));
+const PrivacyPage = lazy(() => import('../pages/PrivacyPage/PrivacyPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage/NotFoundPage'));
 
 export function AppRoutes(): ReactElement {
@@ -18,6 +19,7 @@ export function AppRoutes(): ReactElement {
         <Route path="search/:id" element={<CityPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contacts" element={<ContactsPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

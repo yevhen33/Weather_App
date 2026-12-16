@@ -1,0 +1,87 @@
+import type { ReactElement } from 'react';
+import { SUBMISSIONS_STORAGE_PREFIX } from '../../lib/submissions';
+import { COORDINATE_PRECISION } from '../../lib/geolocation';
+import { THEME_STORAGE_KEY } from '../../store/themeStore';
+import './PrivacyPage.scss';
+
+const THIRD_PARTIES = [
+  {
+    name: 'Open-Meteo',
+    href: 'https://open-meteo.com/en/terms',
+    data: 'the coordinates of the place you are viewing (to get the forecast) and the text you type into city search'
+  },
+  {
+    name: 'BigDataCloud',
+    href: 'https://www.bigdatacloud.com/privacy-and-cookie-policy',
+    data: 'your approximate coordinates, only if you allow location access, to show the name of your city'
+  }
+] as const;
+
+const STORED_KEYS = [
+  { key: THEME_STORAGE_KEY, purpose: 'your light / dark / system theme choice' },
+  {
+    key: `${SUBMISSIONS_STORAGE_PREFIX}feedback`,
+    purpose: 'feedback you sent from the Contacts page (name, email, rating, message)'
+  },
+  {
+    key: `${SUBMISSIONS_STORAGE_PREFIX}ideas`,
+    purpose: 'ideas you sent from the About page (name and idea)'
+  }
+] as const;
+
+export default function PrivacyPage(): ReactElement {
+  return (
+    <div className="page privacy">
+      <h1 className="page__title">Privacy</h1>
+      <p className="page__lead">
+        Weather App has no accounts, no cookies, no analytics and no server of its own that stores
+        your data. Here is exactly what leaves your browser and what stays in it.
+      </p>
+
+      <section className="privacy__section card" aria-labelledby="privacy-location">
+        <h2 id="privacy-location">Your location</h2>
+        <p>
+          The Home page asks your browser for your location. If you allow it, the coordinates are
+          rounded to {COORDINATE_PRECISION} decimal places (about 1 km) before they are used, so
+          your exact position never leaves your device. If you deny access, we show Kyiv instead.
+        </p>
+      </section>
+
+      <section className="privacy__section card" aria-labelledby="privacy-third-parties">
+        <h2 id="privacy-third-parties">Services we call</h2>
+        <p>Your browser talks to these services directly. They also see your IP address.</p>
+        <ul>
+          {THIRD_PARTIES.map(service => (
+            <li key={service.name}>
+              <a href={service.href} target="_blank" rel="noreferrer">
+                {service.name}
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              : {service.data}.
+            </li>
+          ))}
+        </ul>
+        <p>The hosting provider that serves this site may keep standard access logs.</p>
+      </section>
+
+      <section className="privacy__section card" aria-labelledby="privacy-storage">
+        <h2 id="privacy-storage">What is stored in your browser</h2>
+        <p>
+          These items are saved in your browser&apos;s <code>localStorage</code>. They are never
+          sent anywhere:
+        </p>
+        <ul>
+          {STORED_KEYS.map(item => (
+            <li key={item.key}>
+              <code>{item.key}</code>: {item.purpose}
+            </li>
+          ))}
+        </ul>
+        <p>
+          To delete them, clear this site&apos;s data in your browser settings (for example, in
+          Chrome: Settings → Privacy and security → Site data).
+        </p>
+      </section>
+    </div>
+  );
+}

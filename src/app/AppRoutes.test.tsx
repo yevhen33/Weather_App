@@ -31,4 +31,18 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute('href', '#main');
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
   });
+
+  it('links to the privacy page from the footer', async () => {
+    renderWithProviders(<AppRoutes />, { route: '/about' });
+    await screen.findByRole('heading', { level: 1, name: 'About the app' });
+
+    await userEvent.click(screen.getByRole('link', { name: 'Privacy' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument();
+    expect(screen.getByText('weather-app:theme')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /BigDataCloud/ })).toHaveAttribute(
+      'href',
+      'https://www.bigdatacloud.com/privacy-and-cookie-policy'
+    );
+  });
 });

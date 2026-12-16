@@ -7,7 +7,7 @@ export const ABOUT_FEATURES = [
   {
     illustration: 'security',
     title: 'Private by design',
-    text: 'No accounts and no tracking. Your location is only used in your browser to look up the forecast.'
+    text: 'No accounts, no cookies and no tracking. Only your approximate location (rounded to about 1 km) is sent to the weather and city-name services, and nothing is stored on our side.'
   },
   {
     illustration: 'tool',

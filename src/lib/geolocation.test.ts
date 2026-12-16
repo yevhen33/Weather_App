@@ -1,4 +1,4 @@
-import { getCurrentCoordinates, GeolocationUnavailableError } from './geolocation';
+import { getCurrentCoordinates, GeolocationUnavailableError, roundCoordinate } from './geolocation';
 
 function stubGeolocation(impl: Geolocation['getCurrentPosition']) {
   vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: impl } });
@@ -12,6 +12,15 @@ describe('getCurrentCoordinates', () => {
       success({ coords: { latitude: 1, longitude: 2 } } as GeolocationPosition)
     );
     await expect(getCurrentCoordinates()).resolves.toEqual({ latitude: 1, longitude: 2 });
+  });
+
+  it('rounds coordinates to ~1 km before anything else sees them', async () => {
+    stubGeolocation(success =>
+      success({
+        coords: { latitude: 50.4501234, longitude: 30.5234567 }
+      } as GeolocationPosition)
+    );
+    await expect(getCurrentCoordinates()).resolves.toEqual({ latitude: 50.45, longitude: 30.52 });
   });
 
   it('maps a permission error to a readable message', async () => {
@@ -41,5 +50,17 @@ describe('getCurrentCoordinates', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('roundCoordinate', () => {
+  it.each([
+    [50.4549, 50.45],
+    [50.455, 50.46],
+    [-33.86882, -33.87],
+    [-0.001, 0],
+    [179.999, 180]
+  ])('rounds %d to %d', (input, expected) => {
+    expect(Object.is(roundCoordinate(input), expected)).toBe(true);
   });
 });
