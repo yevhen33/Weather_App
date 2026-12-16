@@ -51,8 +51,9 @@
   --color-accent-soft: rgb(0 213 75 / 10%);
   --color-danger: #c53030;
   --color-success: #007a2b;
-  --color-sun: #f5a400;
-  --color-cloud: #8796a5;
+  // Darker than the dark-theme shades so icons keep >= 3:1 non-text contrast on white (WCAG 1.4.11).
+  --color-sun: #b87a00;
+  --color-cloud: #738291;
   --color-rain: #2f80ed;
   --shadow-card: 0 16px 48px rgb(4 49 20 / 8%);
   --shadow-soft: 0 0 24px rgb(4 49 20 / 8%);
