@@ -1,59 +1,17 @@
-/* Raw Open-Meteo / BigDataCloud response shapes (only the fields we request). */
+import type * as z from 'zod/mini';
+import type {
+  forecastResponseSchema,
+  geocodingResultSchema,
+  geocodingSearchResponseSchema,
+  reverseGeocodeResponseSchema
+} from './schemas';
 
-export interface GeocodingResult {
-  id: number;
-  name: string;
-  latitude: number;
-  longitude: number;
-  country?: string;
-  country_code?: string;
-  admin1?: string;
-  timezone?: string;
-}
+/* Raw Open-Meteo / BigDataCloud response shapes, inferred from the runtime schemas. */
 
-export interface GeocodingSearchResponse {
-  results?: GeocodingResult[];
-}
-
-// Open-Meteo returns null where a model has no data (often the last days of a long range).
-export interface ForecastResponse {
-  timezone: string;
-  current: {
-    time: string;
-    temperature_2m: number | null;
-    apparent_temperature: number | null;
-    relative_humidity_2m: number | null;
-    weather_code: number | null;
-    is_day: number | null;
-    wind_speed_10m: number | null;
-    wind_direction_10m: number | null;
-    precipitation_probability: number | null;
-  };
-  daily: {
-    time: string[];
-    weather_code: (number | null)[];
-    temperature_2m_max: (number | null)[];
-    temperature_2m_min: (number | null)[];
-    apparent_temperature_max: (number | null)[];
-    apparent_temperature_min: (number | null)[];
-    relative_humidity_2m_max: (number | null)[];
-    relative_humidity_2m_min: (number | null)[];
-    precipitation_sum: (number | null)[];
-    precipitation_probability_max: (number | null)[];
-    wind_speed_10m_max: (number | null)[];
-    wind_gusts_10m_max: (number | null)[];
-    uv_index_max: (number | null)[];
-    sunrise: string[];
-    sunset: string[];
-  };
-}
-
-export interface ReverseGeocodeResponse {
-  city?: string;
-  locality?: string;
-  principalSubdivision?: string;
-  countryName?: string;
-}
+export type GeocodingResult = z.infer<typeof geocodingResultSchema>;
+export type GeocodingSearchResponse = z.infer<typeof geocodingSearchResponseSchema>;
+export type ForecastResponse = z.infer<typeof forecastResponseSchema>;
+export type ReverseGeocodeResponse = z.infer<typeof reverseGeocodeResponseSchema>;
 
 /* Domain models used by the UI. */
 

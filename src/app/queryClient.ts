@@ -1,15 +1,19 @@
 import { QueryClient } from '@tanstack/react-query';
-import { HttpError } from '../api/http';
+import { HttpError, InvalidResponseError } from '../api/http';
+
+function isPermanentFailure(error: Error): boolean {
+  if (error instanceof HttpError) return error.status >= 400 && error.status < 500;
+  return error instanceof InvalidResponseError;
+}
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,
-        // Client errors (bad id, bad query) won't fix themselves; only retry network/5xx failures.
-        retry: (failureCount, error) =>
-          !(error instanceof HttpError && error.status >= 400 && error.status < 500) &&
-          failureCount < 2
+        // Client errors (bad id, bad query) and malformed payloads won't fix themselves;
+        // only retry network/5xx failures.
+        retry: (failureCount, error) => !isPermanentFailure(error) && failureCount < 2
       }
     }
   });
