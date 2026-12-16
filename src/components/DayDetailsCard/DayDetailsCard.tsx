@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import type { DailyForecast } from '../../api/types';
+import { useId, useState, type ReactElement } from 'react';
+import type { DailyForecast, HourlyForecast as HourlyForecastEntry } from '../../api/types';
 import { describeWeatherCode } from '../../lib/weatherCode';
 import {
   describeTemperature,
@@ -11,11 +11,14 @@ import {
   formatTime
 } from '../../lib/format';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
+import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
 import './DayDetailsCard.scss';
 
 interface DayDetailsCardProps {
   day: DailyForecast;
   index: number;
+  /** This day's hours; enables the "Hourly forecast" disclosure. */
+  hours?: HourlyForecastEntry[];
 }
 
 function withUnit(value: string, unit: string): string {
@@ -27,9 +30,12 @@ interface Detail {
   value: string;
 }
 
-export function DayDetailsCard({ day, index }: DayDetailsCardProps): ReactElement {
+export function DayDetailsCard({ day, index, hours = [] }: DayDetailsCardProps): ReactElement {
   const { label } = describeWeatherCode(day.weatherCode);
   const headingId = `day-${day.date}`;
+  const hourlyId = useId();
+  const [showHourly, setShowHourly] = useState(false);
+  const dayLabel = formatDayLabel(day.date, index);
 
   const details: Detail[] = [
     {
@@ -56,7 +62,7 @@ export function DayDetailsCard({ day, index }: DayDetailsCardProps): ReactElemen
     <article className="day-details card" aria-labelledby={headingId}>
       <header className="day-details__header">
         <h3 id={headingId} className="day-details__title">
-          {formatDayLabel(day.date, index)}
+          {dayLabel}
         </h3>
         <span className="day-details__date">{formatShortDate(day.date)}</span>
       </header>
@@ -83,6 +89,23 @@ export function DayDetailsCard({ day, index }: DayDetailsCardProps): ReactElemen
           </div>
         ))}
       </dl>
+      {hours.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="day-details__toggle"
+            aria-expanded={showHourly}
+            aria-controls={hourlyId}
+            onClick={() => setShowHourly(open => !open)}>
+            {showHourly ? 'Hide hourly forecast' : 'Show hourly forecast'}
+          </button>
+          <div id={hourlyId} hidden={!showHourly}>
+            {showHourly && (
+              <HourlyForecast hours={hours} title={`Hourly forecast, ${dayLabel}`} embedded />
+            )}
+          </div>
+        </>
+      )}
     </article>
   );
 }

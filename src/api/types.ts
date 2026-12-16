@@ -55,8 +55,22 @@ export interface DailyForecast {
   sunset: string;
 }
 
+export interface HourlyForecast {
+  /** Local time of the place, e.g. "2026-12-16T20:00". */
+  time: string;
+  temperature: number | null;
+  feelsLike: number | null;
+  precipitationProbability: number | null;
+  precipitation: number | null;
+  weatherCode: number | null;
+  windSpeed: number | null;
+  isDay: boolean;
+}
+
 export interface Forecast {
   timezone: string;
   current: CurrentWeather;
   daily: DailyForecast[];
+  /** Every hour of every forecast day, starting at local midnight of the first day. */
+  hourly: HourlyForecast[];
 }

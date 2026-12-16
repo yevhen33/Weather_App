@@ -5,7 +5,14 @@ import {
   geocodingSearchResponseSchema,
   reverseGeocodeResponseSchema
 } from './schemas';
-import type { DailyForecast, Forecast, ForecastResponse, GeocodingResult, Place } from './types';
+import type {
+  DailyForecast,
+  Forecast,
+  ForecastResponse,
+  GeocodingResult,
+  HourlyForecast,
+  Place
+} from './types';
 
 export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 export const GEOCODING_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -39,6 +46,16 @@ const DAILY_FIELDS = [
   'uv_index_max',
   'sunrise',
   'sunset'
+].join(',');
+
+const HOURLY_FIELDS = [
+  'temperature_2m',
+  'apparent_temperature',
+  'precipitation_probability',
+  'precipitation',
+  'weather_code',
+  'wind_speed_10m',
+  'is_day'
 ].join(',');
 
 export const MIN_SEARCH_LENGTH = 2;
@@ -92,7 +109,7 @@ export async function reverseGeocode(
 }
 
 export function toForecast(data: ForecastResponse): Forecast {
-  const { current, daily } = data;
+  const { current, daily, hourly } = data;
 
   const days: DailyForecast[] = daily.time.map((date, i) => ({
     date,
@@ -112,6 +129,18 @@ export function toForecast(data: ForecastResponse): Forecast {
     sunset: daily.sunset[i] ?? ''
   }));
 
+  const hours: HourlyForecast[] = hourly.time.map((time, i) => ({
+    time,
+    temperature: hourly.temperature_2m[i] ?? null,
+    feelsLike: hourly.apparent_temperature[i] ?? null,
+    precipitationProbability: hourly.precipitation_probability[i] ?? null,
+    precipitation: hourly.precipitation[i] ?? null,
+    weatherCode: hourly.weather_code[i] ?? null,
+    windSpeed: hourly.wind_speed_10m[i] ?? null,
+    // Unknown counts as day: a sun icon is a safer default than a moon at noon.
+    isDay: (hourly.is_day[i] ?? 1) !== 0
+  }));
+
   return {
     timezone: data.timezone,
     current: {
@@ -125,7 +154,8 @@ export function toForecast(data: ForecastResponse): Forecast {
       windDirection: current.wind_direction_10m,
       precipitationProbability: current.precipitation_probability
     },
-    daily: days
+    daily: days,
+    hourly: hours
   };
 }
 
@@ -141,6 +171,7 @@ export async function getForecast(
       longitude,
       current: CURRENT_FIELDS,
       daily: DAILY_FIELDS,
+      hourly: HOURLY_FIELDS,
       timezone: 'auto',
       forecast_days: days,
       wind_speed_unit: 'ms'
