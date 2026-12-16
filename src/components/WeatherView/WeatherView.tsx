@@ -16,10 +16,15 @@ interface WeatherViewProps {
 }
 
 export function WeatherView({ place, days, detailed = false }: WeatherViewProps): ReactElement {
-  const { data, isPending, isError, error, refetch } = useForecast(place, days);
+  const { data, isPending, isError, error, refetch, isFetching, dataUpdatedAt } = useForecast(
+    place,
+    days
+  );
 
   if (isPending) return <Spinner label="Loading forecast…" />;
-  if (isError) {
+  // A failed background refresh keeps the last good data on screen; only a first-load
+  // failure replaces it with an error.
+  if (isError && data === undefined) {
     return (
       <ErrorState
         title="Could not load the forecast"
@@ -31,7 +36,17 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
 
   return (
     <div className="weather-view">
-      <CurrentWeatherCard place={place} current={data.current} timezone={data.timezone} />
+      <CurrentWeatherCard
+        place={place}
+        current={data.current}
+        timezone={data.timezone}
+        updatedAt={dataUpdatedAt}
+        isRefreshing={isFetching}
+        refreshFailed={isError}
+        onRefresh={() => {
+          if (!isFetching) void refetch();
+        }}
+      />
       {detailed ? (
         <section aria-labelledby="details-title">
           <h2 id="details-title" className="section-title">

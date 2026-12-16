@@ -1,6 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { WeatherView } from './WeatherView';
+import { FORECAST_REFRESH_MS } from '../../hooks/queries';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { kyivPlace, makeForecastResponse } from '../../test/fixtures';
 
@@ -69,5 +71,76 @@ describe('WeatherView', () => {
     expect(await screen.findByTestId('current-temp')).toHaveTextContent('—');
     expect(screen.getByText('Wind').closest('div')).toHaveTextContent('Wind—');
     expect(screen.queryByText('0°C')).not.toBeInTheDocument();
+  });
+
+  describe('freshness', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      focusManager.setFocused(undefined);
+    });
+
+    it('shows a live local clock for the place and when the data was checked', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-12-16T17:03:00Z') });
+      mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+
+      expect(await screen.findByText('Local time 19:03 · Europe/Kyiv')).toBeInTheDocument();
+      expect(screen.getByText(/conditions as of .* · updated just now/i)).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
+
+      expect(screen.getByText('Local time 19:05 · Europe/Kyiv')).toBeInTheDocument();
+      expect(screen.getByText(/updated 2 min ago/i)).toBeInTheDocument();
+    });
+
+    it('refreshes on demand', async () => {
+      const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      await screen.findByRole('heading', { name: 'Kyiv' });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    });
+
+    it('refetches periodically while the tab is open', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      await screen.findByRole('heading', { name: 'Kyiv' });
+
+      await act(() => vi.advanceTimersByTimeAsync(FORECAST_REFRESH_MS + 1_000));
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('refetches stale data when the window regains focus', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      await screen.findByRole('heading', { name: 'Kyiv' });
+
+      act(() => focusManager.setFocused(false));
+      await act(() => vi.advanceTimersByTimeAsync(6 * 60_000));
+      act(() => focusManager.setFocused(true));
+
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    });
+
+    it('keeps the last forecast on screen when a background refresh fails', async () => {
+      let fail = false;
+      mockFetch({
+        'v1/forecast': () => (fail ? jsonResponse({}, 503) : jsonResponse(makeForecastResponse(3)))
+      });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      await screen.findByRole('heading', { name: 'Kyiv' });
+
+      fail = true;
+      await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+
+      expect(await screen.findByText(/couldn't update, last checked/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
   });
 });
