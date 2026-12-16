@@ -1,9 +1,16 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import { resetPageTitleState } from '../hooks/usePageTitle';
 import { useRouteAnnouncerStore } from '../store/routeAnnouncerStore';
+import { useUnitsStore } from '../store/unitsStore';
+import { METRIC_UNITS } from '../api/openMeteo';
+
+// jsdom reports en-US, which would default to imperial units; tests assume metric unless they opt in.
+beforeEach(() => {
+  useUnitsStore.setState(METRIC_UNITS);
+});
 
 afterEach(() => {
   cleanup();

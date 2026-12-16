@@ -1,4 +1,5 @@
 import { buildUrl, fetchJson } from './http';
+import type { Units } from '../store/unitsStore';
 import {
   forecastResponseSchema,
   geocodingResultSchema,
@@ -159,10 +160,13 @@ export function toForecast(data: ForecastResponse): Forecast {
   };
 }
 
+export const METRIC_UNITS: Units = { temperature: 'celsius', windSpeed: 'ms', precipitation: 'mm' };
+
 export async function getForecast(
   latitude: number,
   longitude: number,
   days: number,
+  units: Units = METRIC_UNITS,
   signal?: AbortSignal
 ): Promise<Forecast> {
   const data = await fetchJson(
@@ -174,7 +178,10 @@ export async function getForecast(
       hourly: HOURLY_FIELDS,
       timezone: 'auto',
       forecast_days: days,
-      wind_speed_unit: 'ms'
+      // Open-Meteo converts server-side, so the UI never does unit math.
+      temperature_unit: units.temperature,
+      wind_speed_unit: units.windSpeed,
+      precipitation_unit: units.precipitation
     }),
     forecastResponseSchema,
     signal

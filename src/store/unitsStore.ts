@@ -1,0 +1,110 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+export const TEMPERATURE_UNITS = ['celsius', 'fahrenheit'] as const;
+export const WIND_SPEED_UNITS = ['ms', 'kmh', 'mph'] as const;
+export const PRECIPITATION_UNITS = ['mm', 'inch'] as const;
+
+export type TemperatureUnit = (typeof TEMPERATURE_UNITS)[number];
+export type WindSpeedUnit = (typeof WIND_SPEED_UNITS)[number];
+export type PrecipitationUnit = (typeof PRECIPITATION_UNITS)[number];
+
+/** Values match Open-Meteo's temperature_unit / wind_speed_unit / precipitation_unit params. */
+export interface Units {
+  temperature: TemperatureUnit;
+  windSpeed: WindSpeedUnit;
+  precipitation: PrecipitationUnit;
+}
+
+export const UNITS_STORAGE_KEY = 'weather-app:units';
+
+// Countries where weather is reported in °F, mph and inches.
+const IMPERIAL_REGIONS = new Set(['US', 'LR', 'MM']);
+// °C but wind in mph.
+const MPH_REGIONS = new Set(['GB']);
+// Wind in metres per second is the norm in these languages' weather reports.
+const MS_LANGUAGES = new Set(['uk', 'ru', 'be', 'kk', 'fi', 'sv', 'nb', 'nn', 'no', 'da', 'pl']);
+
+export function defaultUnitsForLocale(locale: string): Units {
+  let language = '';
+  let region = '';
+  try {
+    const parsed = new Intl.Locale(locale).maximize();
+    language = parsed.language;
+    region = parsed.region ?? '';
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+
+  if (IMPERIAL_REGIONS.has(region)) {
+    return { temperature: 'fahrenheit', windSpeed: 'mph', precipitation: 'inch' };
+  }
+  if (MPH_REGIONS.has(region)) {
+    return { temperature: 'celsius', windSpeed: 'mph', precipitation: 'mm' };
+  }
+  return {
+    temperature: 'celsius',
+    windSpeed: MS_LANGUAGES.has(language) ? 'ms' : 'kmh',
+    precipitation: 'mm'
+  };
+}
+
+function browserLocale(): string {
+  return typeof navigator === 'undefined' ? 'en' : navigator.language || 'en';
+}
+
+function pick<T extends string>(allowed: readonly T[], value: unknown, fallback: T): T {
+  return allowed.find(option => option === value) ?? fallback;
+}
+
+/** Keeps only valid stored values, so a corrupted or outdated entry can't break requests. */
+export function sanitizeUnits(stored: unknown, fallback: Units): Units {
+  const value = typeof stored === 'object' && stored !== null ? stored : {};
+  return {
+    temperature: pick(
+      TEMPERATURE_UNITS,
+      'temperature' in value ? value.temperature : undefined,
+      fallback.temperature
+    ),
+    windSpeed: pick(
+      WIND_SPEED_UNITS,
+      'windSpeed' in value ? value.windSpeed : undefined,
+      fallback.windSpeed
+    ),
+    precipitation: pick(
+      PRECIPITATION_UNITS,
+      'precipitation' in value ? value.precipitation : undefined,
+      fallback.precipitation
+    )
+  };
+}
+
+interface UnitsState extends Units {
+  setUnits: (units: Partial<Units>) => void;
+}
+
+export const useUnitsStore = create<UnitsState>()(
+  persist(
+    set => ({
+      ...defaultUnitsForLocale(browserLocale()),
+      setUnits: units => set(units)
+    }),
+    {
+      name: UNITS_STORAGE_KEY,
+      partialize: ({ temperature, windSpeed, precipitation }) => ({
+        temperature,
+        windSpeed,
+        precipitation
+      }),
+      merge: (persisted, current) => ({ ...current, ...sanitizeUnits(persisted, current) })
+    }
+  )
+);
+
+/** The three unit choices only (stable selector output for React). */
+export function useUnits(): Units {
+  const temperature = useUnitsStore(state => state.temperature);
+  const windSpeed = useUnitsStore(state => state.windSpeed);
+  const precipitation = useUnitsStore(state => state.precipitation);
+  return { temperature, windSpeed, precipitation };
+}

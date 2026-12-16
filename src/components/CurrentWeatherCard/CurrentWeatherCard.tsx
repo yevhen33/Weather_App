@@ -4,7 +4,6 @@ import { describeWeatherCode } from '../../lib/weatherCode';
 import {
   describeTemperature,
   formatClockInTimeZone,
-  formatNumber,
   formatPercent,
   formatPlaceSubtitle,
   formatTemperature,
@@ -13,6 +12,8 @@ import {
   windDirectionLabel
 } from '../../lib/format';
 import { useNow } from '../../hooks/useNow';
+import { useUnits } from '../../store/unitsStore';
+import { formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { Icon } from '../Icon/Icon';
 import './CurrentWeatherCard.scss';
@@ -43,6 +44,8 @@ export function CurrentWeatherCard({
   const { label } = describeWeatherCode(current.weatherCode);
   const subtitle = formatPlaceSubtitle(place);
   const now = useNow();
+  const units = useUnits();
+  const temperatureUnit = TEMPERATURE_LABELS[units.temperature];
   const localClock = formatClockInTimeZone(now, timezone);
 
   let freshness = `updated ${formatTimeAgo(updatedAt, now.getTime())}`;
@@ -83,9 +86,11 @@ export function CurrentWeatherCard({
           <p className="current__temp" data-testid="current-temp">
             <span aria-hidden="true">
               {formatTemperature(current.temperature)}
-              <span className="current__unit">C</span>
+              <span className="current__unit">{temperatureUnit.symbol}</span>
             </span>
-            <span className="visually-hidden">{describeTemperature(current.temperature)}</span>
+            <span className="visually-hidden">
+              {describeTemperature(current.temperature, temperatureUnit.name)}
+            </span>
           </p>
           <p className="current__summary">{label}</p>
         </div>
@@ -98,7 +103,9 @@ export function CurrentWeatherCard({
           </dt>
           <dd>
             <span aria-hidden="true">{formatTemperature(current.feelsLike)}</span>
-            <span className="visually-hidden">{describeTemperature(current.feelsLike)}</span>
+            <span className="visually-hidden">
+              {describeTemperature(current.feelsLike, temperatureUnit.name)}
+            </span>
           </dd>
         </div>
         <div className="current__stat">
@@ -129,7 +136,7 @@ export function CurrentWeatherCard({
             )}
             {current.windSpeed === null
               ? '—'
-              : `${formatNumber(current.windSpeed)} m/s ${windDirectionLabel(current.windDirection)}`.trim()}
+              : `${formatWindSpeed(current.windSpeed, units)} ${windDirectionLabel(current.windDirection)}`.trim()}
           </dd>
         </div>
       </dl>

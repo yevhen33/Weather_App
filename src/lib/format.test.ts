@@ -130,3 +130,19 @@ describe('describeTemperature', () => {
     expect(describeTemperature(value)).toBe(expected);
   });
 });
+
+describe('unit formatting', () => {
+  it('formats wind and precipitation in the chosen units', async () => {
+    const { formatPrecipitation, formatWindSpeed } = await import('./units');
+    const imperial = {
+      temperature: 'fahrenheit',
+      windSpeed: 'mph',
+      precipitation: 'inch'
+    } as const;
+    expect(formatWindSpeed(4.25, imperial)).toBe('4.3 mph');
+    expect(formatPrecipitation(0.04, imperial)).toBe('0.04 in');
+    expect(formatPrecipitation(1.2, { ...imperial, precipitation: 'mm' })).toBe('1.2 mm');
+    expect(formatWindSpeed(null, imperial)).toBe('—');
+    expect(describeTemperature(-4, 'Fahrenheit')).toBe('minus 4 degrees Fahrenheit');
+  });
+});

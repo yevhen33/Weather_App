@@ -52,8 +52,11 @@
     }
   }
 
-  .theme-switcher {
+  &__actions {
     grid-area: theme;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 }
 

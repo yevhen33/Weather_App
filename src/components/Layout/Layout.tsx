@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
+import { UnitsMenu } from '../UnitsMenu/UnitsMenu';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
@@ -56,7 +57,10 @@ export function Layout(): ReactElement {
               ))}
             </ul>
           </nav>
-          <ThemeSwitcher />
+          <div className="site-header__actions">
+            <UnitsMenu />
+            <ThemeSwitcher />
+          </div>
         </div>
       </header>
       <OfflineBanner />

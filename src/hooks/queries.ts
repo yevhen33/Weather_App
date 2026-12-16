@@ -9,6 +9,7 @@ import {
 } from '../api/openMeteo';
 import type { Place } from '../api/types';
 import { getCurrentCoordinates } from '../lib/geolocation';
+import { useUnits } from '../store/unitsStore';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 /** Open-Meteo updates current conditions every 15 minutes. */
@@ -72,8 +73,17 @@ export function useRedetectLocation(): () => Promise<void> {
 }
 
 export function useForecast(place: Place | undefined, days: number) {
+  const units = useUnits();
   return useQuery({
-    queryKey: ['forecast', place?.latitude, place?.longitude, days],
+    queryKey: [
+      'forecast',
+      place?.latitude,
+      place?.longitude,
+      days,
+      units.temperature,
+      units.windSpeed,
+      units.precipitation
+    ],
     enabled: place !== undefined,
     staleTime: FIVE_MINUTES,
     // Weather goes stale on a tab left open: refresh on return (if older than staleTime)
@@ -82,7 +92,7 @@ export function useForecast(place: Place | undefined, days: number) {
     refetchInterval: FORECAST_REFRESH_MS,
     queryFn: ({ signal }) => {
       if (!place) throw new Error('Place is required');
-      return getForecast(place.latitude, place.longitude, days, signal);
+      return getForecast(place.latitude, place.longitude, days, units, signal);
     }
   });
 }

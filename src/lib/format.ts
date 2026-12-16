@@ -74,10 +74,13 @@ export function formatTemperature(value: number | null): string {
 }
 
 /** Spoken form of a temperature, e.g. "minus 3 degrees Celsius". */
-export function describeTemperature(value: number | null): string {
+export function describeTemperature(
+  value: number | null,
+  unitName: 'Celsius' | 'Fahrenheit' = 'Celsius'
+): string {
   if (value === null) return 'not available';
   const rounded = Math.round(value) + 0;
-  return `${rounded < 0 ? 'minus ' : ''}${Math.abs(rounded)} degrees Celsius`;
+  return `${rounded < 0 ? 'minus ' : ''}${Math.abs(rounded)} degrees ${unitName}`;
 }
 
 export function formatPercent(value: number | null): string {
