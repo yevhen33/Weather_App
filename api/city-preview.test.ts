@@ -1,0 +1,88 @@
+import indexHtml from '../index.html?raw';
+import { cityHead, GET, placeLabel } from './city-preview';
+
+const LVIV = { id: 702550, name: 'Lviv', country: 'Ukraine', admin1: 'Lviv Oblast' };
+
+function mockFetch(geocoder: () => Response | Promise<Response>) {
+  const fetchMock = vi.fn(async (input: string | URL | Request) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname === '/index.html') return new Response(indexHtml);
+    return geocoder();
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function preview(id: string): Promise<Response> {
+  return GET(new Request(`https://weather.example/api/city-preview?id=${id}`));
+}
+
+function ogTitle(html: string): string | undefined {
+  return /<meta\s+property="og:title"\s+content="([^"]*)"/.exec(html)?.[1];
+}
+
+describe('city preview function', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('labels places with their country', () => {
+    expect(placeLabel({ name: 'Lviv', country: 'Ukraine' })).toBe('Lviv, Ukraine');
+    expect(placeLabel({ name: 'Singapore', country: 'Singapore' })).toBe('Singapore');
+    expect(placeLabel({ name: 'Somewhere' })).toBe('Somewhere');
+    expect(cityHead({ name: 'Lviv', country: 'Ukraine' }, 'https://x/search/1').title).toBe(
+      'Weather in Lviv, Ukraine · Weather App'
+    );
+  });
+
+  it('returns index.html with the city in the title, Open Graph tags and canonical URL', async () => {
+    const fetchMock = mockFetch(() => Response.json(LVIV));
+
+    const response = await preview('702550');
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(response.headers.get('Cache-Control')).toContain('s-maxage=604800');
+    expect(ogTitle(html)).toBe('Weather in Lviv, Ukraine · Weather App');
+    expect(html).toContain('<title>Weather in Lviv, Ukraine · Weather App</title>');
+    expect(html).toContain('<link rel="canonical" href="https://weather.example/search/702550" />');
+    expect(html).toContain('<div id="root"></div>');
+
+    const geocoderUrl = new URL(String(fetchMock.mock.calls[1]?.[0]));
+    expect(geocoderUrl.origin + geocoderUrl.pathname).toBe(
+      'https://geocoding-api.open-meteo.com/v1/get'
+    );
+    expect(geocoderUrl.searchParams.get('id')).toBe('702550');
+  });
+
+  it('falls back to the generic preview for unknown ids, bad input and API failures', async () => {
+    const generic = ogTitle(indexHtml);
+
+    mockFetch(() => new Response('{"error":true}', { status: 400 }));
+    expect(ogTitle(await (await preview('999999999')).text())).toBe(generic);
+
+    const fetchMock = mockFetch(() => Response.json(LVIV));
+    expect(ogTitle(await (await preview('1;DROP')).text())).toBe(generic);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    mockFetch(() => Response.json({ unexpected: 'shape' }));
+    expect(ogTitle(await (await preview('702550')).text())).toBe(generic);
+
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetch(() => Promise.reject(new DOMException('timed out', 'TimeoutError')));
+    const failed = await preview('702550');
+    expect(ogTitle(await failed.text())).toBe(generic);
+    expect(failed.headers.get('Cache-Control')).toContain('s-maxage=60');
+    expect(log).toHaveBeenCalledWith(
+      'City preview lookup failed',
+      '702550',
+      expect.any(DOMException)
+    );
+  });
+
+  it('escapes place names from the API', async () => {
+    mockFetch(() => Response.json({ name: '<img src=x onerror=alert(1)>', country: 'X' }));
+    const html = await (await preview('1')).text();
+    expect(html).not.toContain('<img src=x');
+    expect(ogTitle(html)).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+});

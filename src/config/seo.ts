@@ -1,7 +1,32 @@
 // Build-time SEO files. Used by the Vite plugin in vite.config.ts (Node), kept here to be unit-tested.
 
+import { applyPageHead, fullTitle, STATIC_PAGES, type StaticPath } from './pageHead.ts';
+
 /** Indexable routes for the sitemap (city pages are reached through search). */
-export const SITEMAP_PATHS = ['/', '/search', '/about', '/contacts', '/privacy'] as const;
+export const SITEMAP_PATHS = Object.keys(STATIC_PAGES) as StaticPath[];
+
+/**
+ * Routes prerendered as their own HTML file. "/" keeps index.html as is: it's also the SPA
+ * fallback for every other URL, so its tags stay generic.
+ */
+export const PRERENDERED_PATHS = SITEMAP_PATHS.filter(path => path !== '/');
+
+/** "/about" → "about.html" (vercel.json rewrites the route to it). */
+export function staticPageFile(path: StaticPath): string {
+  return `${path.slice(1)}.html`;
+}
+
+/** Prerendered copies of index.html, one per static route, with that route's head tags. */
+export function staticPages(indexHtml: string, siteUrl: string | undefined) {
+  return PRERENDERED_PATHS.map(path => ({
+    fileName: staticPageFile(path),
+    source: applyPageHead(indexHtml, {
+      title: fullTitle(STATIC_PAGES[path].title),
+      description: STATIC_PAGES[path].description,
+      url: siteUrl ? `${siteUrl}${path}` : undefined
+    })
+  }));
+}
 
 export const OG_IMAGE_PATH = '/og-image.png';
 

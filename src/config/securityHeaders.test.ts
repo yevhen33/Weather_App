@@ -61,11 +61,12 @@ describe('production security headers (vercel.json)', () => {
     expect(globalHeader('Strict-Transport-Security')).toMatch(/max-age=\d+/);
   });
 
-  it('falls back to index.html for client-side routes but not for hashed assets', () => {
-    const [rewrite] = vercelConfig.rewrites;
+  it('falls back to index.html for client-side routes but not for hashed assets or functions', () => {
+    const rewrite = vercelConfig.rewrites.at(-1);
     expect(rewrite?.destination).toBe('/index.html');
     const source = new RegExp(`^${rewrite?.source ?? ''}$`);
     expect(source.test('/search/703448')).toBe(true);
     expect(source.test('/assets/index-abc123.js')).toBe(false);
+    expect(source.test('/api/city-preview')).toBe(false);
   });
 });

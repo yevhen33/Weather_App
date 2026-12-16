@@ -8,14 +8,12 @@ import { Button } from '../../components/Button/Button';
 import { FavoriteLinks } from '../../components/SavedPlaces/SavedPlaces';
 import './HomePage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { STATIC_PAGES } from '../../config/pageHead';
 
 export const HOME_FORECAST_DAYS = 14;
 
 export default function HomePage(): ReactElement {
-  usePageMeta(
-    'Weather for your location',
-    'Current weather, hourly and 14-day forecasts, air quality and pollen for where you are.'
-  );
+  usePageMeta(STATIC_PAGES['/'].title, STATIC_PAGES['/'].description);
   const { data, isPending } = useCurrentPlace();
   const redetectLocation = useRedetectLocation();
   const isFallback = data?.fallbackReason !== undefined;

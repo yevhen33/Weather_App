@@ -5,9 +5,10 @@ import { FeedbackForm } from '../../components/FeedbackForm/FeedbackForm';
 import { ProjectLinks } from '../../components/ProjectLinks/ProjectLinks';
 import './ContactsPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { STATIC_PAGES } from '../../config/pageHead';
 
 export default function ContactsPage(): ReactElement {
-  usePageMeta('Contacts', 'Report a bug, suggest a feature or send feedback about Weather App.');
+  usePageMeta(STATIC_PAGES['/contacts'].title, STATIC_PAGES['/contacts'].description);
   return (
     <div className="page contacts">
       <img src={circleUrl} className="contacts__bg" alt="" width={822} height={604} />

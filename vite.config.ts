@@ -6,7 +6,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
 import vercelConfig from './vercel.json' with { type: 'json' };
-import { absoluteHeadTags, resolveSiteUrl, robotsTxt, sitemapXml } from './src/config/seo.ts';
+import {
+  absoluteHeadTags,
+  resolveSiteUrl,
+  robotsTxt,
+  sitemapXml,
+  PRERENDERED_PATHS,
+  staticPageFile,
+  staticPages
+} from './src/config/seo.ts';
 
 // `vite preview` serves the production headers from vercel.json so the CSP can be checked locally.
 const productionHeaders = Object.fromEntries(
@@ -30,18 +38,31 @@ const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA ?? new Date().toISOString();
 // Source maps are built only to be uploaded to Sentry, then deleted: they're never deployed.
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 
-/** Emits robots.txt (+ sitemap.xml) and the absolute Open Graph tags for the build. */
+/**
+ * Emits robots.txt (+ sitemap.xml), the absolute Open Graph tags, and a prerendered HTML file per
+ * static route so link-preview bots (which don't run JS) see that page's title and description.
+ */
 function seoPlugin(): Plugin {
   const siteUrl = resolveSiteUrl(process.env);
   return {
     name: 'weather-app-seo',
+    // After Vite has emitted index.html, so the copies get the final asset links.
+    enforce: 'post',
     transformIndexHtml: html =>
       html.replace('<!-- seo:absolute-tags -->', siteUrl ? absoluteHeadTags(siteUrl) : ''),
-    generateBundle() {
+    generateBundle(_options, bundle) {
       if (!siteUrl) {
         this.warn('SITE_URL is not set: og:image, og:url and the sitemap are left out.');
       }
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(siteUrl) });
+
+      const index = bundle['index.html'];
+      if (index?.type !== 'asset' || typeof index.source !== 'string') {
+        this.error('index.html is missing from the bundle');
+      }
+      for (const page of staticPages(index.source, siteUrl)) {
+        this.emitFile({ type: 'asset', fileName: page.fileName, source: page.source });
+      }
       if (siteUrl) {
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(siteUrl) });
       }
@@ -107,7 +128,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico,txt}'],
         // Only link-preview bots need the social image.
-        globIgnores: ['og-image.png'],
+        // The app shell is index.html; the per-route copies exist only for bots.
+        globIgnores: ['og-image.png', ...PRERENDERED_PATHS.map(staticPageFile)],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
@@ -153,13 +175,19 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     // e2e/*.spec.ts are Playwright tests (npm run e2e).
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'api/**/*.test.ts'],
     css: false,
     restoreMocks: true,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      include: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'api/**/*.test.ts',
+        'src/test/**',
+        'src/main.tsx',
+        'src/**/*.d.ts'
+      ],
       reporter: ['text-summary', 'html'],
       // CI fails below these (npm run test:coverage). Current: ~94 / 88 / 93 / 95.
       thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 }

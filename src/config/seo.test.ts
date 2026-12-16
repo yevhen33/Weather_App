@@ -1,4 +1,15 @@
-import { absoluteHeadTags, resolveSiteUrl, robotsTxt, sitemapXml } from './seo';
+import indexHtml from '../../index.html?raw';
+import vercelConfig from '../../vercel.json';
+import { STATIC_PAGES } from './pageHead';
+import {
+  absoluteHeadTags,
+  PRERENDERED_PATHS,
+  resolveSiteUrl,
+  robotsTxt,
+  sitemapXml,
+  staticPageFile,
+  staticPages
+} from './seo';
 
 describe('resolveSiteUrl', () => {
   it('prefers SITE_URL and normalises it to an origin', () => {
@@ -43,5 +54,79 @@ describe('sitemap.xml and absolute tags', () => {
     const tags = absoluteHeadTags('https://weather.example');
     expect(tags).toContain('property="og:image" content="https://weather.example/og-image.png"');
     expect(tags).toContain('property="og:url" content="https://weather.example/"');
+  });
+});
+
+describe('prerendered static pages', () => {
+  it('emits one HTML file per static route except "/" with its own head tags', () => {
+    const pages = staticPages(indexHtml, 'https://weather.example');
+    expect(pages.map(page => page.fileName)).toEqual([
+      'search.html',
+      'about.html',
+      'contacts.html',
+      'privacy.html'
+    ]);
+    const about = pages.find(page => page.fileName === 'about.html')?.source ?? '';
+    expect(about).toContain('<title>About · Weather App</title>');
+    expect(about).toContain(STATIC_PAGES['/about'].description);
+    expect(about).toContain('<link rel="canonical" href="https://weather.example/about" />');
+  });
+
+  it('omits canonical URLs when the site origin is unknown', () => {
+    for (const page of staticPages(indexHtml, undefined)) {
+      expect(page.source).not.toContain('rel="canonical"');
+    }
+  });
+
+  it('has a vercel.json rewrite for each prerendered route, before the SPA fallback', () => {
+    const rewrites = vercelConfig.rewrites;
+    const fallback = rewrites.findIndex(rewrite => rewrite.destination === '/index.html');
+    for (const path of PRERENDERED_PATHS) {
+      const index = rewrites.findIndex(
+        rewrite => rewrite.source === path && rewrite.destination === `/${staticPageFile(path)}`
+      );
+      expect(index, path).toBeGreaterThanOrEqual(0);
+      expect(index, path).toBeLessThan(fallback);
+    }
+  });
+});
+
+describe('city preview rewrite (vercel.json)', () => {
+  const rewrite = vercelConfig.rewrites.find(
+    rewrite => rewrite.destination === '/api/city-preview?id=:id'
+  );
+  const userAgent = new RegExp(`^${rewrite?.has?.[0]?.value ?? 'never'}$`);
+
+  it('sends link-preview bots to the city preview function', () => {
+    expect(rewrite?.source).toBe('/search/:id(\\d+)');
+    for (const bot of [
+      'TelegramBot (like TwitterBot)',
+      'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+      'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)',
+      'Twitterbot/1.0',
+      'WhatsApp/2.23.20.0',
+      'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)',
+      'LinkedInBot/1.0 (compatible; Mozilla/5.0)',
+      'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+    ]) {
+      expect(userAgent.test(bot), bot).toBe(true);
+    }
+  });
+
+  it('keeps people on the static app', () => {
+    for (const browser of [
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+      'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0'
+    ]) {
+      expect(userAgent.test(browser), browser).toBe(false);
+    }
+  });
+
+  it('comes before the SPA fallback, which leaves /api alone', () => {
+    const rewrites = vercelConfig.rewrites;
+    const fallback = rewrites.findIndex(item => item.destination === '/index.html');
+    expect(rewrites.indexOf(rewrite as (typeof rewrites)[number])).toBeLessThan(fallback);
+    expect(rewrites[fallback]?.source).toBe('/((?!assets/|api/).*)');
   });
 });

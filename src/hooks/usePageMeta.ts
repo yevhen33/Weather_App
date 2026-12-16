@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { useRouteAnnouncerStore } from '../store/routeAnnouncerStore';
 
-export const APP_NAME = 'Weather App';
+import { fullTitle } from '../config/pageHead';
+
+export { APP_NAME } from '../config/pageHead';
 
 let isFirstTitle = true;
 
@@ -32,14 +34,14 @@ function upsertHeadElement<K extends 'meta' | 'link'>(
  * - a unique document title (WCAG 2.4.2), announced to screen readers after client-side
  *   navigation (not on the initial load: the page is read anyway);
  * - the meta description and canonical URL, for search engines that render JS.
- *   Link-preview bots don't run JS, so the Open Graph tags in index.html stay static.
+ *   Bots that don't run JS get the same tags from prerendered HTML (STATIC_PAGES, api/city-preview).
  */
 export function usePageMeta(pageTitle: string, description: string): void {
   const announce = useRouteAnnouncerStore(state => state.announce);
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const title = `${pageTitle} · ${APP_NAME}`;
+    const title = fullTitle(pageTitle);
     if (document.title === title) return;
     document.title = title;
 
