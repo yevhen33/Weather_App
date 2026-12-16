@@ -1,5 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import {
+  FIXTURE_NOW,
   kyivResult,
   lvivResult,
   makeAirQualityResponse,
@@ -61,6 +62,8 @@ async function mockApis(page: Page): Promise<string[]> {
 export const test = base.extend<{ mockedApis: undefined }>({
   mockedApis: [
     async ({ page }, use) => {
+      // The fixtures are dated; "Today" and the hourly strip are computed from the clock.
+      await page.clock.setFixedTime(FIXTURE_NOW);
       const unexpected = await mockApis(page);
       await use(undefined);
       expect(unexpected, 'external requests without a mock').toEqual([]);

@@ -1,5 +1,8 @@
 import type { AirQualityResponse, ForecastResponse, GeocodingResult, Place } from '../api/types';
 
+/** The fixtures' "now": 2026-12-15 21:10 in Kyiv, just after `current.time`. */
+export const FIXTURE_NOW = new Date('2026-12-15T19:10:00Z');
+
 export const kyivResult: GeocodingResult = {
   id: 703448,
   name: 'Kyiv',

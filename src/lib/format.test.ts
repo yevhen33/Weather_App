@@ -7,6 +7,7 @@ import {
   formatTemperature,
   describeTemperature,
   formatClockInTimeZone,
+  localDateTimeInTimeZone,
   formatTime,
   formatTimeAgo,
   windDirectionLabel
@@ -14,13 +15,16 @@ import {
 
 describe('formatDayLabel', () => {
   it('labels the first two days as Today and Tomorrow', () => {
-    expect(formatDayLabel('2026-12-15', 0)).toBe('Today');
-    expect(formatDayLabel('2026-12-16', 1)).toBe('Tomorrow');
+    expect(formatDayLabel('2026-12-15', '2026-12-15')).toBe('Today');
+    expect(formatDayLabel('2026-12-16', '2026-12-15')).toBe('Tomorrow');
+    // Relative to the place's date, not the position in the list.
+    expect(formatDayLabel('2026-12-16', '2026-12-16')).toBe('Today');
+    expect(formatDayLabel('2027-01-01', '2026-12-31')).toBe('Tomorrow');
   });
 
   it('uses the short weekday for later days, independent of the viewer time zone', () => {
     // 2026-12-17 is a Thursday.
-    expect(formatDayLabel('2026-12-17', 2)).toBe('Thu');
+    expect(formatDayLabel('2026-12-17', '2026-12-15')).toBe('Thu');
   });
 });
 
@@ -144,5 +148,20 @@ describe('unit formatting', () => {
     expect(formatPrecipitation(1.2, { ...imperial, precipitation: 'mm' })).toBe('1.2 mm');
     expect(formatWindSpeed(null, imperial)).toBe('—');
     expect(describeTemperature(-4, 'Fahrenheit')).toBe('minus 4 degrees Fahrenheit');
+  });
+});
+
+describe('localDateTimeInTimeZone', () => {
+  it("gives the place's local date and time in Open-Meteo's format", () => {
+    const instant = new Date('2026-12-15T22:30:00Z');
+    expect(localDateTimeInTimeZone(instant, 'Europe/Kyiv')).toBe('2026-12-16T00:30');
+    expect(localDateTimeInTimeZone(instant, 'America/New_York')).toBe('2026-12-15T17:30');
+    expect(localDateTimeInTimeZone(new Date('2026-12-16T00:05:00Z'), 'UTC')).toBe(
+      '2026-12-16T00:05'
+    );
+  });
+
+  it('returns null for an unknown time zone', () => {
+    expect(localDateTimeInTimeZone(new Date(), 'Mars/Olympus')).toBeNull();
   });
 });

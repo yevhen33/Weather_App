@@ -104,6 +104,27 @@ describe('WeatherView', () => {
       expect(screen.getByText(/updated 2 min ago/i)).toBeInTheDocument();
     });
 
+    it('moves "Today" and the hourly strip on when the data is from yesterday', async () => {
+      // Fetched 2026-12-15 21:00 in Kyiv (fixtures); reopened at 08:05 the next morning.
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T06:05:00Z') });
+      mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+
+      const list = await screen.findByRole('region', { name: /2-day forecast/i });
+      const items = within(list).getAllByTestId('daily-item');
+      expect(items).toHaveLength(2);
+      expect(items[0]).toHaveTextContent('Today');
+      expect(items[0]).toHaveTextContent('Dec 16');
+      expect(items[1]).toHaveTextContent('Tomorrow');
+      expect(within(list).queryByText('Dec 15')).not.toBeInTheDocument();
+
+      const hourly = screen.getByRole('region', { name: /next 24 hours, scroll/i });
+      const times = within(hourly)
+        .getAllByRole('listitem')
+        .map(item => item.querySelector('.hourly__time')?.textContent);
+      expect(times.slice(0, 3)).toEqual(['Now', '09:00', '10:00']);
+    });
+
     it('refreshes on demand', async () => {
       const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
       renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
