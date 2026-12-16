@@ -7,6 +7,7 @@ import { HttpError, InvalidResponseError } from '../api/http';
 import {
   createPersistOptions,
   createQueryClient,
+  isUnexpectedQueryError,
   QUERY_CACHE_STORAGE_KEY,
   shouldPersistQuery
 } from './queryClient';
@@ -17,6 +18,17 @@ function getRetry() {
   if (typeof retry !== 'function') throw new Error('Expected a retry function');
   return retry;
 }
+
+describe('isUnexpectedQueryError', () => {
+  it('reports API shape changes and bugs, not HTTP, network or cancellation errors', () => {
+    expect(isUnexpectedQueryError(new InvalidResponseError('https://x', 'bad'))).toBe(true);
+    expect(isUnexpectedQueryError(new TypeError('Cannot read properties of undefined'))).toBe(true);
+    expect(isUnexpectedQueryError(new HttpError(404, 'Not found'))).toBe(false);
+    expect(isUnexpectedQueryError(new HttpError(503, 'Unavailable'))).toBe(false);
+    expect(isUnexpectedQueryError(new TypeError('Failed to fetch'))).toBe(false);
+    expect(isUnexpectedQueryError(new DOMException('Aborted', 'AbortError'))).toBe(false);
+  });
+});
 
 describe('createQueryClient retry policy', () => {
   it('does not retry client errors', () => {

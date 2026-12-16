@@ -10,10 +10,23 @@ import { THEME_STORAGE_KEY } from '../../store/themeStore';
 import { UNITS_STORAGE_KEY } from '../../store/unitsStore';
 import { PLACES_STORAGE_KEY } from '../../store/placesStore';
 import { QUERY_CACHE_STORAGE_KEY } from '../../app/queryClient';
+import { isMonitoringEnabled } from '../../lib/monitoring';
 import './PrivacyPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
-const THIRD_PARTIES = [
+interface ThirdParty {
+  name: string;
+  href: string;
+  data: string;
+}
+
+const MONITORING_SERVICE: ThirdParty = {
+  name: 'Sentry',
+  href: 'https://sentry.io/privacy/',
+  data: 'error reports (what failed, the page path, browser and OS) and page-speed metrics for a sample of visits. No form data, location, search text, cookies or IP address is included'
+};
+
+const THIRD_PARTIES: ThirdParty[] = [
   {
     name: 'Open-Meteo',
     href: 'https://open-meteo.com/en/terms',
@@ -23,8 +36,10 @@ const THIRD_PARTIES = [
     name: 'BigDataCloud',
     href: 'https://www.bigdatacloud.com/privacy-and-cookie-policy',
     data: 'your approximate coordinates, only if you allow location access, to show the name of your city'
-  }
-] as const;
+  },
+  // Only in builds with error reporting configured (VITE_SENTRY_DSN).
+  ...(isMonitoringEnabled() ? [MONITORING_SERVICE] : [])
+];
 
 const STORED_KEYS = [
   { key: THEME_STORAGE_KEY, purpose: 'your light / dark / system theme choice' },

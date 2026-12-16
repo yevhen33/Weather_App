@@ -60,6 +60,8 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 
 - **SEO:** set `SITE_URL` (e.g. `https://weather.example`) for production builds. On Vercel it falls back to the project's production domain. It is needed for the absolute `og:image` / `og:url` tags, `sitemap.xml` and the `Sitemap:` line in `robots.txt`; without it the build warns and leaves them out. Each page sets its own title, meta description and canonical URL at runtime. Link-preview bots don't run JS, so they see the static Open Graph tags from `index.html` and `public/og-image.png`.
 
+- **Error reporting (optional):** set `VITE_SENTRY_DSN` to send uncaught errors, error-boundary crashes and unexpected query errors (e.g. an API that changed shape) to Sentry, plus Web Vitals for a sample of visits (`VITE_SENTRY_TRACES_SAMPLE_RATE`, default 0.1). Unset, Sentry isn't even downloaded. Events are scrubbed in the browser: no user or IP, cookies, headers or query strings (which hold coordinates and search text), and no console breadcrumbs. Also enable _Prevent storing of IP addresses_ in the Sentry project. With `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` set at build time, hidden source maps are uploaded and then deleted from `dist/`, so they are never served. The privacy page lists Sentry only in builds where it's enabled. See `.env.example`.
+
 `npm run preview` serves the build with the same headers, so CSP problems show up locally. When the app starts calling a new origin, add it to `connect-src` in `vercel.json` (a test fails if an API URL is missing).
 
 ## Features

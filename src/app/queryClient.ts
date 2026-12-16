@@ -1,4 +1,5 @@
-import { onlineManager, QueryClient, type Query } from '@tanstack/react-query';
+import { onlineManager, QueryCache, QueryClient, type Query } from '@tanstack/react-query';
+import { reportError } from '../lib/monitoring';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import {
   removeOldestQuery,
@@ -12,11 +13,31 @@ function isPermanentFailure(error: Error): boolean {
   return error instanceof InvalidResponseError;
 }
 
+/**
+ * Worth a report: the API changed shape (InvalidResponseError) or our own code threw.
+ * HTTP errors (bad ids, upstream outages), network failures and cancellations are expected.
+ */
+export function isUnexpectedQueryError(error: Error): boolean {
+  if (error instanceof InvalidResponseError) return true;
+  if (error instanceof HttpError) return false;
+  if (error.name === 'AbortError' || error.name === 'CancelledError') return false;
+  // fetch() rejects with a TypeError when the network is down or the request is blocked.
+  if (error instanceof TypeError && /fetch|network|load failed/i.test(error.message)) return false;
+  return true;
+}
+
 export function createQueryClient(): QueryClient {
   // React Query assumes "online" until the first offline event; start from the real state.
   if (typeof navigator !== 'undefined') onlineManager.setOnline(navigator.onLine);
 
   return new QueryClient({
+    queryCache: new QueryCache({
+      onError: (error, query) => {
+        if (!isUnexpectedQueryError(error)) return;
+        // Only the key's root ("forecast", "place"…): the rest holds coordinates and search text.
+        reportError('Query failed', error, { query: String(query.queryKey[0]) });
+      }
+    }),
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,

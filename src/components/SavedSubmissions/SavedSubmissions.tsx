@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { clearSubmissions, countSubmissions } from '../../lib/submissions';
 import { Button } from '../Button/Button';
 import './SavedSubmissions.scss';
+import { reportError } from '../../lib/monitoring';
 
 type ClearStatus = 'idle' | 'cleared' | 'error';
 
@@ -32,7 +33,7 @@ export function SavedSubmissions(): ReactElement {
       setCount(0);
       setStatus('cleared');
     } catch (error) {
-      console.error('Failed to clear saved submissions', error);
+      reportError('Failed to clear saved submissions', error);
       setStatus('error');
     }
   };
