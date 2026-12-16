@@ -5,6 +5,8 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
+import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
+import { toUserMessage } from '../../lib/errorMessages';
 import { useRouteAnnouncerStore } from '../../store/routeAnnouncerStore';
 import './Layout.scss';
 
@@ -57,6 +59,7 @@ export function Layout(): ReactElement {
           <ThemeSwitcher />
         </div>
       </header>
+      <OfflineBanner />
 
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -67,11 +70,11 @@ export function Layout(): ReactElement {
             <ErrorBoundary
               onReset={reset}
               resetKeys={[location.pathname]}
+              onError={(error, info) =>
+                console.error('Unhandled error in page', error, info.componentStack)
+              }
               fallbackRender={({ error, resetErrorBoundary }) => (
-                <ErrorState
-                  message={error instanceof Error ? error.message : 'Unexpected error'}
-                  onRetry={resetErrorBoundary}
-                />
+                <ErrorState message={toUserMessage(error)} onRetry={resetErrorBoundary} />
               )}>
               <Suspense fallback={<Spinner />}>
                 <Outlet />

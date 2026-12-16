@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { onlineManager, QueryClient } from '@tanstack/react-query';
 import { HttpError, InvalidResponseError } from '../api/http';
 
 function isPermanentFailure(error: Error): boolean {
@@ -7,6 +7,9 @@ function isPermanentFailure(error: Error): boolean {
 }
 
 export function createQueryClient(): QueryClient {
+  // React Query assumes "online" until the first offline event; start from the real state.
+  if (typeof navigator !== 'undefined') onlineManager.setOnline(navigator.onLine);
+
   return new QueryClient({
     defaultOptions: {
       queries: {

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { onlineManager } from '@tanstack/react-query';
 import { resetPageTitleState } from '../hooks/usePageTitle';
 import { useRouteAnnouncerStore } from '../store/routeAnnouncerStore';
 
@@ -10,6 +11,7 @@ afterEach(() => {
   resetPageTitleState();
   useRouteAnnouncerStore.setState({ message: '' });
   document.title = '';
+  onlineManager.setOnline(true);
 });
 
 // jsdom doesn't implement matchMedia.
