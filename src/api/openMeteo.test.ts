@@ -1,7 +1,22 @@
-import { HttpError } from './http';
-import { getForecast, getPlaceById, reverseGeocode, searchPlaces, toForecast } from './openMeteo';
+import { HttpError, InvalidResponseError } from './http';
+import type { HourlyForecast } from './types';
+import {
+  AIR_QUALITY_URL,
+  getAirQuality,
+  getForecast,
+  getPlaceById,
+  pressureTrend,
+  reverseGeocode,
+  searchPlaces,
+  toForecast
+} from './openMeteo';
 import { jsonResponse, mockFetch } from '../test/utils';
-import { kyivResult, lvivResult, makeForecastResponse } from '../test/fixtures';
+import {
+  kyivResult,
+  lvivResult,
+  makeAirQualityResponse,
+  makeForecastResponse
+} from '../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -85,6 +100,67 @@ describe('getForecast', () => {
   });
 });
 
+describe('pressureTrend', () => {
+  const hours: HourlyForecast[] = ['T00', 'T01', 'T02', 'T03'].map((suffix, i) => ({
+    time: `2026-12-16${suffix}:00`,
+    temperature: 0,
+    feelsLike: 0,
+    weatherCode: 0,
+    precipitationProbability: 0,
+    precipitation: 0,
+    windSpeed: 0,
+    isDay: true,
+    pressure: i === 1 ? null : 1010 + i
+  }));
+
+  it('compares the current reading with the value 3 hours earlier', () => {
+    expect(pressureTrend(hours, '2026-12-16T03:15', 1014.26)).toBe(4.3);
+  });
+
+  it('returns null when there is no earlier value or no current reading', () => {
+    expect(pressureTrend(hours, '2026-12-16T02:00', 1012)).toBeNull();
+    expect(pressureTrend(hours, '2026-12-16T04:00', 1012)).toBeNull();
+    expect(pressureTrend(hours, '2026-12-16T03:00', null)).toBeNull();
+    expect(
+      pressureTrend(
+        hours.map(h => ({ ...h, pressure: null })),
+        '2026-12-16T03:00',
+        1012
+      )
+    ).toBeNull();
+  });
+});
+
+describe('getAirQuality', () => {
+  it('requests the air-quality API and keeps only the pollen types that are modelled', async () => {
+    const fetchMock = mockFetch({
+      'air-quality-api.open-meteo.com/v1/air-quality': () =>
+        jsonResponse(makeAirQualityResponse({ birch_pollen: 12, grass_pollen: 0 }))
+    });
+
+    const air = await getAirQuality(50.45, 30.52);
+
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(url.origin).toBe(new URL(AIR_QUALITY_URL).origin);
+    expect(url.searchParams.get('current')).toContain('european_aqi');
+    expect(air).toEqual({
+      time: '2026-12-15T21:00',
+      europeanAqi: 34,
+      usAqi: 61,
+      pm25: 12.3,
+      pm10: 18.9,
+      ozone: 41,
+      nitrogenDioxide: 22.5,
+      pollen: { birch: 12, grass: 0 }
+    });
+  });
+
+  it('rejects a malformed response', async () => {
+    mockFetch({ 'air-quality': () => jsonResponse({ current: { time: 1 } }) });
+    await expect(getAirQuality(1, 2)).rejects.toBeInstanceOf(InvalidResponseError);
+  });
+});
+
 describe('toForecast', () => {
   it('maps the column-oriented daily data to one object per day', () => {
     const forecast = toForecast(makeForecastResponse(2));
@@ -98,7 +174,15 @@ describe('toForecast', () => {
       isDay: false,
       windSpeed: 1.8,
       windDirection: 289,
-      precipitationProbability: 3
+      precipitationProbability: 3,
+      pressure: 1018.6,
+      // 21:00 now vs 1021 hPa at 18:00 in the hourly series.
+      pressureTrend: -2.4,
+      cloudCover: 96,
+      visibility: 12400,
+      windGusts: 4.2,
+      uvIndex: 0,
+      dewPoint: -3.1
     });
     expect(forecast.daily[1]).toEqual({
       date: '2026-12-16',
@@ -115,7 +199,8 @@ describe('toForecast', () => {
       windGustsMax: 6.1,
       uvIndexMax: 0.5,
       sunrise: '2026-12-16T07:51',
-      sunset: '2026-12-16T15:54'
+      sunset: '2026-12-16T15:54',
+      daylightDuration: 8 * 3600 + 120
     });
   });
 

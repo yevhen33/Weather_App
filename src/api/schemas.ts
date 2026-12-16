@@ -36,7 +36,13 @@ export const forecastResponseSchema = z.object({
     is_day: nullableNumber,
     wind_speed_10m: nullableNumber,
     wind_direction_10m: nullableNumber,
-    precipitation_probability: nullableNumber
+    precipitation_probability: nullableNumber,
+    pressure_msl: nullableNumber,
+    cloud_cover: nullableNumber,
+    visibility: nullableNumber,
+    wind_gusts_10m: nullableNumber,
+    uv_index: nullableNumber,
+    dew_point_2m: nullableNumber
   }),
   daily: z.object({
     time: z.array(z.string()),
@@ -54,7 +60,8 @@ export const forecastResponseSchema = z.object({
     uv_index_max: nullableNumbers,
     // Polar day/night has no sunrise or sunset.
     sunrise: z.array(z.nullable(z.string())),
-    sunset: z.array(z.nullable(z.string()))
+    sunset: z.array(z.nullable(z.string())),
+    daylight_duration: nullableNumbers
   }),
   hourly: z.object({
     time: z.array(z.string()),
@@ -64,7 +71,8 @@ export const forecastResponseSchema = z.object({
     precipitation: nullableNumbers,
     weather_code: nullableNumbers,
     wind_speed_10m: nullableNumbers,
-    is_day: nullableNumbers
+    is_day: nullableNumbers,
+    pressure_msl: nullableNumbers
   })
 });
 
@@ -73,6 +81,25 @@ export const reverseGeocodeResponseSchema = z.object({
   locality: z.optional(z.string()),
   principalSubdivision: z.optional(z.string()),
   countryName: z.optional(z.string())
+});
+
+export const airQualityResponseSchema = z.object({
+  current: z.object({
+    time: z.string(),
+    european_aqi: nullableNumber,
+    us_aqi: nullableNumber,
+    pm2_5: nullableNumber,
+    pm10: nullableNumber,
+    ozone: nullableNumber,
+    nitrogen_dioxide: nullableNumber,
+    // Pollen is only modelled for Europe; elsewhere these are null.
+    alder_pollen: nullableNumber,
+    birch_pollen: nullableNumber,
+    grass_pollen: nullableNumber,
+    mugwort_pollen: nullableNumber,
+    olive_pollen: nullableNumber,
+    ragweed_pollen: nullableNumber
+  })
 });
 
 /** Open-Meteo reports request problems as `{ "error": true, "reason": "…" }`. */

@@ -13,6 +13,7 @@ import {
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
 import { useUnits } from '../../store/unitsStore';
+import { formatDuration, uvLevel } from '../../lib/indices';
 import { formatPrecipitation, formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
 import './DayDetailsCard.scss';
 
@@ -52,9 +53,13 @@ export function DayDetailsCard({ day, index, hours = [] }: DayDetailsCardProps):
     { label: 'Wind gusts', value: formatWindSpeed(day.windGustsMax, units) },
     { label: 'Sunrise', value: formatTime(day.sunrise) },
     { label: 'Sunset', value: formatTime(day.sunset) },
+    { label: 'Daylight', value: formatDuration(day.daylightDuration) },
     {
       label: 'UV index',
-      value: formatNumber(day.uvIndexMax)
+      value:
+        day.uvIndexMax === null
+          ? '—'
+          : `${formatNumber(day.uvIndexMax, 0)} · ${uvLevel(day.uvIndexMax).label}`
     }
   ];
 

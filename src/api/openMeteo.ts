@@ -1,24 +1,29 @@
 import { buildUrl, fetchJson } from './http';
 import type { Units } from '../store/unitsStore';
 import {
+  airQualityResponseSchema,
   forecastResponseSchema,
   geocodingResultSchema,
   geocodingSearchResponseSchema,
   reverseGeocodeResponseSchema
 } from './schemas';
 import type {
+  AirQuality,
+  AirQualityResponse,
   DailyForecast,
   Forecast,
   ForecastResponse,
   GeocodingResult,
   HourlyForecast,
-  Place
+  Place,
+  PollenType
 } from './types';
 
 export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 export const GEOCODING_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 export const GEOCODING_GET_URL = 'https://geocoding-api.open-meteo.com/v1/get';
 // Open-Meteo has no reverse geocoding; this endpoint is free and keyless for client-side use.
+export const AIR_QUALITY_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 export const REVERSE_GEOCODE_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
 
 const CURRENT_FIELDS = [
@@ -29,7 +34,13 @@ const CURRENT_FIELDS = [
   'is_day',
   'wind_speed_10m',
   'wind_direction_10m',
-  'precipitation_probability'
+  'precipitation_probability',
+  'pressure_msl',
+  'cloud_cover',
+  'visibility',
+  'wind_gusts_10m',
+  'uv_index',
+  'dew_point_2m'
 ].join(',');
 
 const DAILY_FIELDS = [
@@ -46,7 +57,8 @@ const DAILY_FIELDS = [
   'wind_gusts_10m_max',
   'uv_index_max',
   'sunrise',
-  'sunset'
+  'sunset',
+  'daylight_duration'
 ].join(',');
 
 const HOURLY_FIELDS = [
@@ -56,7 +68,8 @@ const HOURLY_FIELDS = [
   'precipitation',
   'weather_code',
   'wind_speed_10m',
-  'is_day'
+  'is_day',
+  'pressure_msl'
 ].join(',');
 
 export const MIN_SEARCH_LENGTH = 2;
@@ -109,6 +122,21 @@ export async function reverseGeocode(
   };
 }
 
+const PRESSURE_TREND_HOURS = 3;
+
+/** Pressure change over the last 3 hours, from the hourly series (same local time zone). */
+export function pressureTrend(
+  hours: HourlyForecast[],
+  currentTime: string,
+  currentPressure: number | null
+): number | null {
+  if (currentPressure === null) return null;
+  const currentHour = hours.findIndex(hour => hour.time.slice(0, 13) === currentTime.slice(0, 13));
+  const earlier = hours[currentHour - PRESSURE_TREND_HOURS]?.pressure;
+  if (currentHour < PRESSURE_TREND_HOURS || earlier === undefined || earlier === null) return null;
+  return Math.round((currentPressure - earlier) * 10) / 10;
+}
+
 export function toForecast(data: ForecastResponse): Forecast {
   const { current, daily, hourly } = data;
 
@@ -127,7 +155,8 @@ export function toForecast(data: ForecastResponse): Forecast {
     windGustsMax: daily.wind_gusts_10m_max[i] ?? null,
     uvIndexMax: daily.uv_index_max[i] ?? null,
     sunrise: daily.sunrise[i] ?? '',
-    sunset: daily.sunset[i] ?? ''
+    sunset: daily.sunset[i] ?? '',
+    daylightDuration: daily.daylight_duration[i] ?? null
   }));
 
   const hours: HourlyForecast[] = hourly.time.map((time, i) => ({
@@ -139,7 +168,8 @@ export function toForecast(data: ForecastResponse): Forecast {
     weatherCode: hourly.weather_code[i] ?? null,
     windSpeed: hourly.wind_speed_10m[i] ?? null,
     // Unknown counts as day: a sun icon is a safer default than a moon at noon.
-    isDay: (hourly.is_day[i] ?? 1) !== 0
+    isDay: (hourly.is_day[i] ?? 1) !== 0,
+    pressure: hourly.pressure_msl[i] ?? null
   }));
 
   return {
@@ -153,7 +183,14 @@ export function toForecast(data: ForecastResponse): Forecast {
       isDay: current.is_day !== 0,
       windSpeed: current.wind_speed_10m,
       windDirection: current.wind_direction_10m,
-      precipitationProbability: current.precipitation_probability
+      precipitationProbability: current.precipitation_probability,
+      pressure: current.pressure_msl,
+      pressureTrend: pressureTrend(hours, current.time, current.pressure_msl),
+      cloudCover: current.cloud_cover,
+      visibility: current.visibility,
+      windGusts: current.wind_gusts_10m,
+      uvIndex: current.uv_index,
+      dewPoint: current.dew_point_2m
     },
     daily: days,
     hourly: hours
@@ -187,4 +224,63 @@ export async function getForecast(
     signal
   );
   return toForecast(data);
+}
+
+const POLLEN_FIELDS: Record<PollenType, keyof AirQualityResponse['current']> = {
+  alder: 'alder_pollen',
+  birch: 'birch_pollen',
+  grass: 'grass_pollen',
+  mugwort: 'mugwort_pollen',
+  olive: 'olive_pollen',
+  ragweed: 'ragweed_pollen'
+};
+
+export function toAirQuality(data: AirQualityResponse): AirQuality {
+  const { current } = data;
+  const pollen: AirQuality['pollen'] = {};
+  for (const [type, field] of Object.entries(POLLEN_FIELDS) as [
+    PollenType,
+    keyof typeof current
+  ][]) {
+    const value = current[field];
+    if (typeof value === 'number') pollen[type] = value;
+  }
+  return {
+    time: current.time,
+    europeanAqi: current.european_aqi,
+    usAqi: current.us_aqi,
+    pm25: current.pm2_5,
+    pm10: current.pm10,
+    ozone: current.ozone,
+    nitrogenDioxide: current.nitrogen_dioxide,
+    pollen
+  };
+}
+
+const AIR_QUALITY_FIELDS = [
+  'european_aqi',
+  'us_aqi',
+  'pm2_5',
+  'pm10',
+  'ozone',
+  'nitrogen_dioxide',
+  ...Object.values(POLLEN_FIELDS)
+].join(',');
+
+export async function getAirQuality(
+  latitude: number,
+  longitude: number,
+  signal?: AbortSignal
+): Promise<AirQuality> {
+  const data = await fetchJson(
+    buildUrl(AIR_QUALITY_URL, {
+      latitude,
+      longitude,
+      current: AIR_QUALITY_FIELDS,
+      timezone: 'auto'
+    }),
+    airQualityResponseSchema,
+    signal
+  );
+  return toAirQuality(data);
 }

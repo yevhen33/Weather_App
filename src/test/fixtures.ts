@@ -1,4 +1,4 @@
-import type { ForecastResponse, GeocodingResult, Place } from '../api/types';
+import type { AirQualityResponse, ForecastResponse, GeocodingResult, Place } from '../api/types';
 
 export const kyivResult: GeocodingResult = {
   id: 703448,
@@ -52,7 +52,13 @@ export function makeForecastResponse(days = 3): ForecastResponse {
       is_day: 0,
       wind_speed_10m: 1.8,
       wind_direction_10m: 289,
-      precipitation_probability: 3
+      precipitation_probability: 3,
+      pressure_msl: 1018.6,
+      cloud_cover: 96,
+      visibility: 12400,
+      wind_gusts_10m: 4.2,
+      uv_index: 0,
+      dew_point_2m: -3.1
     },
     daily: {
       time: dates,
@@ -69,7 +75,9 @@ export function makeForecastResponse(days = 3): ForecastResponse {
       wind_gusts_10m_max: fill(6.1),
       uv_index_max: fill(0.5),
       sunrise: dates.map(d => `${d}T07:51`),
-      sunset: dates.map(d => `${d}T15:54`)
+      sunset: dates.map(d => `${d}T15:54`),
+      // Days get 60 s shorter each day: 8 h 3 min, 8 h 2 min, …
+      daylight_duration: dates.map((_, i) => 8 * 3600 + 180 - i * 60)
     },
     hourly: {
       time: hours,
@@ -80,7 +88,32 @@ export function makeForecastResponse(days = 3): ForecastResponse {
       precipitation: fillHours(() => 0.1),
       weather_code: fillHours(() => 3),
       wind_speed_10m: fillHours(() => 2),
-      is_day: fillHours(i => (i % 24 >= 8 && i % 24 < 16 ? 1 : 0))
+      is_day: fillHours(i => (i % 24 >= 8 && i % 24 < 16 ? 1 : 0)),
+      // Falling 0.5 hPa per hour, so the 3-hour trend at any hour is -1.5 hPa.
+      pressure_msl: fillHours(i => 1030 - i * 0.5)
+    }
+  };
+}
+
+export function makeAirQualityResponse(
+  overrides: Partial<AirQualityResponse['current']> = {}
+): AirQualityResponse {
+  return {
+    current: {
+      time: '2026-12-15T21:00',
+      european_aqi: 34,
+      us_aqi: 61,
+      pm2_5: 12.3,
+      pm10: 18.9,
+      ozone: 41,
+      nitrogen_dioxide: 22.5,
+      alder_pollen: null,
+      birch_pollen: null,
+      grass_pollen: null,
+      mugwort_pollen: null,
+      olive_pollen: null,
+      ragweed_pollen: null,
+      ...overrides
     }
   };
 }

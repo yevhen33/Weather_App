@@ -3,7 +3,7 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { WeatherView } from './WeatherView';
 import { FORECAST_REFRESH_MS } from '../../hooks/queries';
-import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
+import { callsTo, jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { kyivPlace, makeForecastResponse } from '../../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -111,7 +111,7 @@ describe('WeatherView', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 
-      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+      await vi.waitFor(() => expect(callsTo(fetchMock, 'v1/forecast')).toHaveLength(2));
     });
 
     it('refetches periodically while the tab is open', async () => {
@@ -122,7 +122,7 @@ describe('WeatherView', () => {
 
       await act(() => vi.advanceTimersByTimeAsync(FORECAST_REFRESH_MS + 1_000));
 
-      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(callsTo(fetchMock, 'v1/forecast')).toHaveLength(2);
     });
 
     it('refetches stale data when the window regains focus', async () => {
@@ -135,7 +135,7 @@ describe('WeatherView', () => {
       await act(() => vi.advanceTimersByTimeAsync(6 * 60_000));
       act(() => focusManager.setFocused(true));
 
-      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+      await vi.waitFor(() => expect(callsTo(fetchMock, 'v1/forecast')).toHaveLength(2));
     });
 
     it('keeps the last forecast on screen when a background refresh fails', async () => {
@@ -179,5 +179,30 @@ describe('WeatherView', () => {
       expect(screen.getByText(/offline, last checked just now/i)).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
     });
+  });
+});
+
+describe('WeatherView extra conditions', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows pressure with its trend, UV level, visibility, cloud cover and dew point', async () => {
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+    renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+    await screen.findByRole('heading', { name: 'Kyiv' });
+
+    const stat = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
+    expect(stat('Pressure')).toHaveTextContent('1019 hPafalling');
+    expect(stat('UV index')).toHaveTextContent('0Low');
+    expect(stat('Visibility')).toHaveTextContent('12.4 km');
+    expect(stat('Cloud cover')).toHaveTextContent('96%');
+    expect(stat('Dew point')).toHaveTextContent('-3°');
+    expect(stat('Gusts')).toHaveTextContent('4.2 m/s');
+  });
+
+  it('shows daylight duration in the detailed view', async () => {
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+    renderWithProviders(<WeatherView place={kyivPlace} days={3} detailed />);
+    await screen.findByRole('heading', { name: 'Kyiv' });
+    expect(screen.getAllByText('8 h 3 min').length).toBeGreaterThan(0);
   });
 });

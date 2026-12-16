@@ -1,6 +1,7 @@
 import vercelConfig from '../../vercel.json';
 import {
   FORECAST_URL,
+  AIR_QUALITY_URL,
   GEOCODING_GET_URL,
   GEOCODING_SEARCH_URL,
   REVERSE_GEOCODE_URL
@@ -28,6 +29,7 @@ describe('production security headers (vercel.json)', () => {
       FORECAST_URL,
       GEOCODING_SEARCH_URL,
       GEOCODING_GET_URL,
+      AIR_QUALITY_URL,
       REVERSE_GEOCODE_URL
     ]) {
       expect(connectSrc).toContain(new URL(url).origin);

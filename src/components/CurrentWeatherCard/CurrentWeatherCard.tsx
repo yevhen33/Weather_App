@@ -4,6 +4,7 @@ import { describeWeatherCode } from '../../lib/weatherCode';
 import {
   describeTemperature,
   formatClockInTimeZone,
+  formatNumber,
   formatPercent,
   formatPlaceSubtitle,
   formatTemperature,
@@ -13,10 +14,24 @@ import {
 } from '../../lib/format';
 import { useNow } from '../../hooks/useNow';
 import { useUnits } from '../../store/unitsStore';
-import { formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
+import {
+  formatPressure,
+  formatVisibility,
+  formatWindSpeed,
+  TEMPERATURE_LABELS
+} from '../../lib/units';
+import { describePressureTrend, uvLevel } from '../../lib/indices';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
-import { Icon } from '../Icon/Icon';
+import { Icon, type IconName } from '../Icon/Icon';
 import './CurrentWeatherCard.scss';
+
+interface Stat {
+  icon: IconName;
+  label: string;
+  value: string;
+  /** Short qualifier shown after the value, e.g. "Moderate" or "falling". */
+  note?: string;
+}
 
 interface CurrentWeatherCardProps {
   place: Place;
@@ -46,6 +61,31 @@ export function CurrentWeatherCard({
   const now = useNow();
   const units = useUnits();
   const temperatureUnit = TEMPERATURE_LABELS[units.temperature];
+  const pressureTrend = describePressureTrend(current.pressureTrend);
+  const extraStats: Stat[] = [
+    { icon: 'wind', label: 'Gusts', value: formatWindSpeed(current.windGusts, units) },
+    { icon: 'droplet', label: 'Humidity', value: formatPercent(current.humidity) },
+    {
+      icon: 'umbrella',
+      label: 'Precipitation',
+      value: formatPercent(current.precipitationProbability)
+    },
+    {
+      icon: 'uv',
+      label: 'UV index',
+      value: current.uvIndex === null ? '—' : formatNumber(current.uvIndex, 0),
+      note: current.uvIndex === null ? undefined : uvLevel(current.uvIndex).label
+    },
+    {
+      icon: 'gauge',
+      label: 'Pressure',
+      value: formatPressure(current.pressure),
+      note: pressureTrend ?? undefined
+    },
+    { icon: 'eye', label: 'Visibility', value: formatVisibility(current.visibility, units) },
+    { icon: 'cloud', label: 'Cloud cover', value: formatPercent(current.cloudCover) },
+    { icon: 'thermometer', label: 'Dew point', value: formatTemperature(current.dewPoint) }
+  ];
   const localClock = formatClockInTimeZone(now, timezone);
 
   let freshness = `updated ${formatTimeAgo(updatedAt, now.getTime())}`;
@@ -110,18 +150,6 @@ export function CurrentWeatherCard({
         </div>
         <div className="current__stat">
           <dt>
-            <Icon name="droplet" size={18} /> Humidity
-          </dt>
-          <dd>{formatPercent(current.humidity)}</dd>
-        </div>
-        <div className="current__stat">
-          <dt>
-            <Icon name="umbrella" size={18} /> Precipitation
-          </dt>
-          <dd>{formatPercent(current.precipitationProbability)}</dd>
-        </div>
-        <div className="current__stat">
-          <dt>
             <Icon name="wind" size={18} /> Wind
           </dt>
           <dd>
@@ -139,6 +167,17 @@ export function CurrentWeatherCard({
               : `${formatWindSpeed(current.windSpeed, units)} ${windDirectionLabel(current.windDirection)}`.trim()}
           </dd>
         </div>
+        {extraStats.map(stat => (
+          <div key={stat.label} className="current__stat">
+            <dt>
+              <Icon name={stat.icon} size={18} /> {stat.label}
+            </dt>
+            <dd>
+              {stat.value}
+              {stat.note && <span className="current__stat-note">{stat.note}</span>}
+            </dd>
+          </div>
+        ))}
       </dl>
     </section>
   );

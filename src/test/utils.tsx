@@ -56,3 +56,10 @@ export function mockFetch(routes: Record<string, () => Response | Promise<Respon
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
+
+/** URLs a fetch mock was called with that contain `fragment` (pages fetch several APIs). */
+export function callsTo(fetchMock: ReturnType<typeof mockFetch>, fragment: string): URL[] {
+  return fetchMock.mock.calls
+    .map(([input]) => new URL(input.toString()))
+    .filter(url => url.href.includes(fragment));
+}

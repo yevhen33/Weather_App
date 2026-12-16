@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  getAirQuality,
   getForecast,
   getPlaceById,
   MIN_SEARCH_LENGTH,
@@ -94,6 +95,17 @@ export function useForecast(place: Place | undefined, days: number) {
       if (!place) throw new Error('Place is required');
       return getForecast(place.latitude, place.longitude, days, units, signal);
     }
+  });
+}
+
+export function useAirQuality(place: Place) {
+  return useQuery({
+    queryKey: ['air-quality', place.latitude, place.longitude],
+    staleTime: FIVE_MINUTES,
+    refetchOnWindowFocus: true,
+    // Air-quality models update hourly.
+    refetchInterval: FORECAST_REFRESH_MS * 4,
+    queryFn: ({ signal }) => getAirQuality(place.latitude, place.longitude, signal)
   });
 }
 

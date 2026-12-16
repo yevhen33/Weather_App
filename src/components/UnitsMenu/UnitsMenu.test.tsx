@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { UnitsMenu } from './UnitsMenu';
 import { WeatherView } from '../WeatherView/WeatherView';
 import { useUnitsStore } from '../../store/unitsStore';
-import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
+import { callsTo, jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { kyivPlace, makeForecastResponse } from '../../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -59,9 +59,9 @@ describe('UnitsMenu', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'mph' }));
 
     await vi.waitFor(() => {
-      const url = new URL(String(fetchMock.mock.calls.at(-1)?.[0]));
-      expect(url.searchParams.get('temperature_unit')).toBe('fahrenheit');
-      expect(url.searchParams.get('wind_speed_unit')).toBe('mph');
+      const url = callsTo(fetchMock, 'v1/forecast').at(-1);
+      expect(url?.searchParams.get('temperature_unit')).toBe('fahrenheit');
+      expect(url?.searchParams.get('wind_speed_unit')).toBe('mph');
     });
     expect(await screen.findByText(/1\.8 mph WNW/)).toBeInTheDocument();
     expect(screen.getByTestId('current-temp')).toHaveTextContent('°F');
