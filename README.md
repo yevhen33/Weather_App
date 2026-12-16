@@ -31,6 +31,16 @@ Installed automatically by `npm install`.
 - **pre-commit**: lint-staged (ESLint `--fix` + Prettier on staged files), typecheck, tests
 - **pre-push**: full `npm run check` + production build
 
+## Deployment
+
+The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel.json`:
+
+- **SPA fallback:** every path except `/assets/*` is rewritten to `index.html`, so deep links like `/search/703448` survive a reload.
+- **Security headers:** a strict Content-Security-Policy (`script-src 'self'`, only the weather APIs in `connect-src`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, HSTS.
+- **Caching:** hashed files in `/assets/` are cached for a year; `index.html` is revalidated on every visit.
+
+`npm run preview` serves the build with the same headers, so CSP problems show up locally. When the app starts calling a new origin, add it to `connect-src` in `vercel.json` (a test fails if an API URL is missing).
+
 ## Features
 
 1. **Home**: weather where you are (browser geolocation). If you deny location access, it falls back to Kyiv and tells you why.

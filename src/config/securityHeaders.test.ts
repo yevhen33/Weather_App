@@ -1,0 +1,57 @@
+import vercelConfig from '../../vercel.json';
+import {
+  FORECAST_URL,
+  GEOCODING_GET_URL,
+  GEOCODING_SEARCH_URL,
+  REVERSE_GEOCODE_URL
+} from '../api/openMeteo';
+
+function globalHeader(key: string): string | undefined {
+  return vercelConfig.headers
+    .find(rule => rule.source === '/(.*)')
+    ?.headers.find(header => header.key === key)?.value;
+}
+
+function cspDirective(name: string): string[] {
+  const csp = globalHeader('Content-Security-Policy') ?? '';
+  const directive = csp
+    .split(';')
+    .map(part => part.trim().split(/\s+/))
+    .find(([directiveName]) => directiveName === name);
+  return directive?.slice(1) ?? [];
+}
+
+describe('production security headers (vercel.json)', () => {
+  it('allows every API origin the app calls in connect-src', () => {
+    const connectSrc = cspDirective('connect-src');
+    for (const url of [
+      FORECAST_URL,
+      GEOCODING_SEARCH_URL,
+      GEOCODING_GET_URL,
+      REVERSE_GEOCODE_URL
+    ]) {
+      expect(connectSrc).toContain(new URL(url).origin);
+    }
+  });
+
+  it('keeps scripts same-origin with no inline or eval escape hatches', () => {
+    expect(cspDirective('script-src')).toEqual(["'self'"]);
+    expect(cspDirective('object-src')).toEqual(["'none'"]);
+    expect(cspDirective('frame-ancestors')).toEqual(["'none'"]);
+  });
+
+  it('sets the baseline hardening headers', () => {
+    expect(globalHeader('X-Content-Type-Options')).toBe('nosniff');
+    expect(globalHeader('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+    expect(globalHeader('Permissions-Policy')).toContain('geolocation=(self)');
+    expect(globalHeader('Strict-Transport-Security')).toMatch(/max-age=\d+/);
+  });
+
+  it('falls back to index.html for client-side routes but not for hashed assets', () => {
+    const [rewrite] = vercelConfig.rewrites;
+    expect(rewrite?.destination).toBe('/index.html');
+    const source = new RegExp(`^${rewrite?.source ?? ''}$`);
+    expect(source.test('/search/703448')).toBe(true);
+    expect(source.test('/assets/index-abc123.js')).toBe(false);
+  });
+});

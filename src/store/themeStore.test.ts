@@ -17,7 +17,7 @@ describe('resolveTheme', () => {
 });
 
 describe('useThemeStore', () => {
-  it('defaults to system and persists the choice in the shape index.html expects', () => {
+  it('defaults to system and persists the choice in the shape public/theme-init.js expects', () => {
     expect(useThemeStore.getState().mode).toBe('system');
 
     act(() => useThemeStore.getState().setMode('dark'));
