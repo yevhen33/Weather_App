@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FeedbackForm } from './FeedbackForm';
 import { readSubmissions } from '../../lib/submissions';
+import { renderWithProviders } from '../../test/utils';
 
 async function fillValidForm() {
   await userEvent.type(screen.getByLabelText(/full name/i), 'Yevhen');
@@ -13,7 +14,7 @@ async function fillValidForm() {
 
 describe('FeedbackForm', () => {
   it('shows accessible validation errors for an empty form', async () => {
-    render(<FeedbackForm />);
+    renderWithProviders(<FeedbackForm />);
 
     await userEvent.click(screen.getByRole('button', { name: /send/i }));
 
@@ -27,7 +28,7 @@ describe('FeedbackForm', () => {
   });
 
   it('validates the email format and the optional message length', async () => {
-    render(<FeedbackForm />);
+    renderWithProviders(<FeedbackForm />);
 
     await userEvent.type(screen.getByLabelText(/email/i), 'not-an-email');
     await userEvent.type(screen.getByLabelText(/your message/i), 'short');
@@ -38,7 +39,7 @@ describe('FeedbackForm', () => {
   });
 
   it('saves a valid submission, trims values and resets the form', async () => {
-    render(<FeedbackForm />);
+    renderWithProviders(<FeedbackForm />);
     await fillValidForm();
     await userEvent.type(screen.getByLabelText(/full name/i), '  ');
 
@@ -61,11 +62,19 @@ describe('FeedbackForm', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
-    render(<FeedbackForm />);
+    renderWithProviders(<FeedbackForm />);
     await fillValidForm();
 
     await userEvent.click(screen.getByRole('button', { name: /send/i }));
 
     expect(await screen.findByText(/could not save your feedback/i)).toBeInTheDocument();
+  });
+
+  it('links the consent checkbox to our own privacy page', () => {
+    renderWithProviders(<FeedbackForm />);
+    expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute(
+      'href',
+      '/privacy'
+    );
   });
 });

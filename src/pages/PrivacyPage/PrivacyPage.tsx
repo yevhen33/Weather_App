@@ -1,5 +1,10 @@
 import type { ReactElement } from 'react';
-import { SUBMISSIONS_STORAGE_PREFIX } from '../../lib/submissions';
+import {
+  MAX_SUBMISSIONS_PER_KEY,
+  SUBMISSION_MAX_AGE_DAYS,
+  SUBMISSIONS_STORAGE_PREFIX
+} from '../../lib/submissions';
+import { SavedSubmissions } from '../../components/SavedSubmissions/SavedSubmissions';
 import { COORDINATE_PRECISION } from '../../lib/geolocation';
 import { THEME_STORAGE_KEY } from '../../store/themeStore';
 import './PrivacyPage.scss';
@@ -78,9 +83,11 @@ export default function PrivacyPage(): ReactElement {
           ))}
         </ul>
         <p>
-          To delete them, clear this site&apos;s data in your browser settings (for example, in
-          Chrome: Settings → Privacy and security → Site data).
+          Form submissions are kept only on this device, at most {MAX_SUBMISSIONS_PER_KEY} per form
+          and for {SUBMISSION_MAX_AGE_DAYS} days. You can delete them here, or remove everything by
+          clearing this site&apos;s data in your browser settings.
         </p>
+        <SavedSubmissions />
       </section>
     </div>
   );

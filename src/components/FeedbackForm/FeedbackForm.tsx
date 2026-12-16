@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { saveSubmission } from '../../lib/submissions';
@@ -89,10 +90,7 @@ export function FeedbackForm(): ReactElement {
             {...register('terms')}
           />
           <span>
-            I agree with the{' '}
-            <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">
-              privacy policy
-            </a>
+            I agree with the <Link to="/privacy">privacy policy</Link>
           </span>
         </label>
         {errors.terms && (
