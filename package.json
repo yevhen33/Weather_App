@@ -42,7 +42,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@sentry/vite-plugin": "^11.27.0",
     "@testing-library/jest-dom": "^8.0.0",
@@ -55,7 +55,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -81,5 +81,10 @@
       "prettier --write"
     ],
     "!(*.{ts,tsx,js,jsx,mjs,cjs})": "prettier --write --ignore-unknown"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

@@ -13,6 +13,10 @@ updates:
       # Minor and patch bumps land together; majors get their own PR for a proper review.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types must match the Node major we run on (22 in CI and engines); bump them together.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
