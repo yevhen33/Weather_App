@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 // Decorative background as a plain image: inlining it as a component added 24 kB to the JS chunk.
 import circleUrl from '../../assets/images/circle.svg';
 import { FeedbackForm } from '../../components/FeedbackForm/FeedbackForm';
-import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
+import { ProjectLinks } from '../../components/ProjectLinks/ProjectLinks';
 import './ContactsPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
@@ -17,7 +17,7 @@ export default function ContactsPage(): ReactElement {
         no server behind this demo, so your message is stored locally in your browser.
       </p>
       <FeedbackForm />
-      <SocialLinks />
+      <ProjectLinks />
     </div>
   );
 }
