@@ -43,7 +43,7 @@ Installed automatically by `npm install`.
 
 ### Performance budgets
 
-CI fails when the build goes over budget (`scripts/check-bundle-size.mjs`): initial JS ≤ 125 kB gzip, initial CSS ≤ 8 kB, forms chunk ≤ 20 kB. A Lighthouse job (`lighthouserc.json`, mobile, 3 runs) requires Performance ≥ 90, Accessibility ≥ 95, CLS < 0.1 and LCP < 2.5 s on Home and the city page. Both post their numbers to the job summary.
+CI fails when the build goes over budget (`scripts/check-bundle-size.mjs`): initial JS ≤ 125 kB gzip, initial CSS ≤ 8 kB, forms chunk ≤ 20 kB. A Lighthouse job (`lighthouserc.json`, mobile, 3 runs) requires Performance ≥ 90, Accessibility ≥ 95, CLS < 0.1 and LCP < 2.5 s on the city page (Home and Contacts only warn: Home's LCP depends on how fast the browser answers the location prompt). Both post their numbers to the job summary.
 
 ## Deployment
 
