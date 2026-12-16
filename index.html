@@ -6,10 +6,14 @@
     <meta
       name="description"
       content="Current weather and a 14-day forecast for your location or any city in the world." />
-    <meta name="theme-color" content="#00d54b" />
+    <!-- Match --color-bg; src/lib/themeColor.ts overrides these when a theme is picked manually. -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1a1a" media="(prefers-color-scheme: dark)" />
     <title>Weather App</title>
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link
       rel="preload"
       href="/node_modules/@fontsource/prosto-one/files/prosto-one-latin-400-normal.woff2"

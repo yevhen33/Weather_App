@@ -1,4 +1,10 @@
-import { onlineManager, QueryClient } from '@tanstack/react-query';
+import { onlineManager, QueryClient, type Query } from '@tanstack/react-query';
+import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
+import {
+  removeOldestQuery,
+  type PersistQueryClientOptions
+} from '@tanstack/react-query-persist-client';
+import { CURRENT_PLACE_QUERY_KEY } from '../hooks/queries';
 import { HttpError, InvalidResponseError } from '../api/http';
 
 function isPermanentFailure(error: Error): boolean {
@@ -14,10 +20,45 @@ export function createQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,
+        // Kept as long as the persisted copy, so a restored forecast isn't garbage-collected.
+        gcTime: PERSIST_MAX_AGE_MS,
         // Client errors (bad id, bad query) and malformed payloads won't fix themselves;
         // only retry network/5xx failures.
         retry: (failureCount, error) => !isPermanentFailure(error) && failureCount < 2
       }
     }
   });
+}
+
+export const QUERY_CACHE_STORAGE_KEY = 'weather-app:query-cache';
+const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/** Data worth showing again offline or on the next visit; searches are not. */
+const PERSISTED_QUERY_ROOTS = new Set<unknown>([
+  'forecast',
+  'air-quality',
+  'place',
+  CURRENT_PLACE_QUERY_KEY[0]
+]);
+
+export function shouldPersistQuery(
+  query: Pick<Query, 'queryKey'> & { state: { status: string } }
+): boolean {
+  return query.state.status === 'success' && PERSISTED_QUERY_ROOTS.has(query.queryKey[0]);
+}
+
+export function createPersistOptions(
+  storage: Storage | undefined = typeof window === 'undefined' ? undefined : window.localStorage
+): Omit<PersistQueryClientOptions, 'queryClient'> {
+  return {
+    persister: createSyncStoragePersister({
+      storage,
+      key: QUERY_CACHE_STORAGE_KEY,
+      // On a full quota, drop the oldest query and try again instead of failing to save.
+      retry: removeOldestQuery
+    }),
+    maxAge: PERSIST_MAX_AGE_MS,
+    buster: __BUILD_ID__,
+    dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery }
+  };
 }

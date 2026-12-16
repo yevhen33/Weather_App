@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { useCurrentPlace } from './queries';
-import { createTestQueryClient } from '../test/utils';
+import { createTestQueryClient, jsonResponse } from '../test/utils';
 
 function stubGeolocation() {
   vi.stubGlobal('navigator', {
@@ -44,5 +44,36 @@ describe('useCurrentPlace', () => {
 
     expect(queryClient.getQueryData(['current-place'])).toBeUndefined();
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('still resolves offline, as an unnamed place that is refetched on reconnect', async () => {
+    stubGeolocation();
+    onlineManager.setOnline(false);
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue(
+        jsonResponse({
+          city: 'Lviv',
+          locality: 'Lviv',
+          principalSubdivision: 'Lviv Oblast',
+          countryName: 'Ukraine'
+        })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const queryClient = createTestQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useCurrentPlace(), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.place.name).toBe('Your location'));
+    expect(result.current.data?.nameUnresolved).toBe(true);
+
+    onlineManager.setOnline(true);
+    await waitFor(() => expect(result.current.data?.place.name).toBe('Lviv'));
+    expect(result.current.data?.nameUnresolved).toBeUndefined();
   });
 });
