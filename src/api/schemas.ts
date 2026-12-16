@@ -55,6 +55,16 @@ export const forecastResponseSchema = z.object({
     // Polar day/night has no sunrise or sunset.
     sunrise: z.array(z.nullable(z.string())),
     sunset: z.array(z.nullable(z.string()))
+  }),
+  hourly: z.object({
+    time: z.array(z.string()),
+    temperature_2m: nullableNumbers,
+    apparent_temperature: nullableNumbers,
+    precipitation_probability: nullableNumbers,
+    precipitation: nullableNumbers,
+    weather_code: nullableNumbers,
+    wind_speed_10m: nullableNumbers,
+    is_day: nullableNumbers
   })
 });
 

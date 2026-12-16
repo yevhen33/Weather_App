@@ -1,5 +1,6 @@
 .day-details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   align-content: start;
 
@@ -63,5 +64,19 @@
     dd {
       font-weight: 600;
     }
+  }
+
+  &__toggle {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
 }

@@ -4,6 +4,8 @@ import { useForecast } from '../../hooks/queries';
 import { CurrentWeatherCard } from '../CurrentWeatherCard/CurrentWeatherCard';
 import { DailyForecastList } from '../DailyForecastList/DailyForecastList';
 import { DayDetailsCard } from '../DayDetailsCard/DayDetailsCard';
+import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
+import { hoursForDate, upcomingHours, UPCOMING_HOURS } from '../../lib/hourly';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { toUserMessage } from '../../lib/errorMessages';
@@ -60,6 +62,11 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
           if (!isFetching) void refetch();
         }}
       />
+      <HourlyForecast
+        hours={upcomingHours(data.hourly, data.current.time)}
+        title={`Next ${UPCOMING_HOURS} hours`}
+        startsNow
+      />
       {detailed ? (
         <section aria-labelledby="details-title">
           <h2 id="details-title" className="section-title">
@@ -67,7 +74,12 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
           </h2>
           <div className="weather-view__details">
             {data.daily.map((day, index) => (
-              <DayDetailsCard key={day.date} day={day} index={index} />
+              <DayDetailsCard
+                key={day.date}
+                day={day}
+                index={index}
+                hours={hoursForDate(data.hourly, day.date)}
+              />
             ))}
           </div>
         </section>

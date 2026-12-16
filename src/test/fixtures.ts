@@ -37,6 +37,10 @@ export function makeForecastResponse(days = 3): ForecastResponse {
     (_, i) => `2026-12-${String(15 + i).padStart(2, '0')}`
   );
   const fill = <T>(value: T) => dates.map(() => value);
+  const hours = dates.flatMap(date =>
+    Array.from({ length: 24 }, (_, h) => `${date}T${String(h).padStart(2, '0')}:00`)
+  );
+  const fillHours = <T>(value: (index: number) => T) => hours.map((_, i) => value(i));
   return {
     timezone: 'Europe/Kyiv',
     current: {
@@ -66,6 +70,17 @@ export function makeForecastResponse(days = 3): ForecastResponse {
       uv_index_max: fill(0.5),
       sunrise: dates.map(d => `${d}T07:51`),
       sunset: dates.map(d => `${d}T15:54`)
+    },
+    hourly: {
+      time: hours,
+      // A simple, recognisable curve: -5° at midnight rising by 0.5° per hour of the day.
+      temperature_2m: fillHours(i => -5 + (i % 24) * 0.5),
+      apparent_temperature: fillHours(i => -8 + (i % 24) * 0.5),
+      precipitation_probability: fillHours(i => (i % 24) * 4),
+      precipitation: fillHours(() => 0.1),
+      weather_code: fillHours(() => 3),
+      wind_speed_10m: fillHours(() => 2),
+      is_day: fillHours(i => (i % 24 >= 8 && i % 24 < 16 ? 1 : 0))
     }
   };
 }
