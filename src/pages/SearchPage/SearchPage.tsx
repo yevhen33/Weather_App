@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react';
 import { PlaceSearch } from '../../components/PlaceSearch/PlaceSearch';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 export default function SearchPage(): ReactElement {
+  usePageTitle('Search cities');
   return (
     <div className="page">
       <h1 className="page__title">See the weather in any city in the world</h1>
