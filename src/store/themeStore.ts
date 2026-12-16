@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
-// Keep in sync with the inline script in index.html that applies the theme before first paint.
+// Keep in sync with public/theme-init.js, which applies the theme before first paint.
 export const THEME_STORAGE_KEY = 'weather-app:theme';
 
 interface ThemeState {

@@ -9,11 +9,11 @@ import type {
   ReverseGeocodeResponse
 } from './types';
 
-const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
-const GEOCODING_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
-const GEOCODING_GET_URL = 'https://geocoding-api.open-meteo.com/v1/get';
+export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+export const GEOCODING_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+export const GEOCODING_GET_URL = 'https://geocoding-api.open-meteo.com/v1/get';
 // Open-Meteo has no reverse geocoding; this endpoint is free and keyless for client-side use.
-const REVERSE_GEOCODE_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
+export const REVERSE_GEOCODE_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
 
 const CURRENT_FIELDS = [
   'temperature_2m',
