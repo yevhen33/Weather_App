@@ -25,3 +25,7 @@ Thumbs.db
 .claude/worktrees/
 .claude/scheduled_tasks.lock
 .lighthouseci/
+
+# Playwright
+test-results/
+playwright-report/

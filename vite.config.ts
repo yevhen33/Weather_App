@@ -111,12 +111,17 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // e2e/*.spec.ts are Playwright tests (npm run e2e).
+    include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/**/*.d.ts']
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      reporter: ['text-summary', 'html'],
+      // CI fails below these (npm run test:coverage). Current: ~94 / 88 / 93 / 95.
+      thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 }
     }
   }
 });

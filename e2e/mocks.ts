@@ -1,0 +1,72 @@
+import { expect, test as base, type Page } from '@playwright/test';
+import {
+  kyivResult,
+  lvivResult,
+  makeAirQualityResponse,
+  makeForecastResponse
+} from '../src/test/fixtures';
+
+export const LVIV_COORDS = { latitude: 49.84, longitude: 24.03 };
+
+const json = (body: unknown) => ({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify(body)
+});
+
+/**
+ * Answers every external API call with fixtures. Anything else leaving localhost is blocked
+ * and returned, so the test can assert that nothing unexpected was called.
+ */
+async function mockApis(page: Page): Promise<string[]> {
+  const unexpected: string[] = [];
+  // Registered first, so it has the lowest priority (Playwright matches the newest route first).
+  await page.route(/^https?:\/\/(?!localhost)/, route => {
+    unexpected.push(route.request().url());
+    return route.abort('blockedbyclient');
+  });
+
+  await page.route('https://api.open-meteo.com/v1/forecast?**', route => {
+    const days = Number(new URL(route.request().url()).searchParams.get('forecast_days') ?? 7);
+    return route.fulfill(json(makeForecastResponse(days)));
+  });
+  await page.route('https://air-quality-api.open-meteo.com/v1/air-quality?**', route =>
+    route.fulfill(json(makeAirQualityResponse({ birch_pollen: 25 })))
+  );
+  await page.route('https://geocoding-api.open-meteo.com/v1/search?**', route =>
+    route.fulfill(json({ results: [kyivResult, lvivResult] }))
+  );
+  await page.route('https://geocoding-api.open-meteo.com/v1/get?**', route => {
+    const id = Number(new URL(route.request().url()).searchParams.get('id'));
+    const result = [kyivResult, lvivResult].find(place => place.id === id);
+    return result
+      ? route.fulfill(json(result))
+      : route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":true}' });
+  });
+  await page.route('https://api.bigdatacloud.net/**', route =>
+    route.fulfill(
+      json({
+        city: 'Lviv',
+        locality: 'Lviv',
+        principalSubdivision: 'Lviv Oblast',
+        countryName: 'Ukraine'
+      })
+    )
+  );
+
+  return unexpected;
+}
+
+/** `test` with all external APIs mocked for every page. */
+export const test = base.extend<{ mockedApis: undefined }>({
+  mockedApis: [
+    async ({ page }, use) => {
+      const unexpected = await mockApis(page);
+      await use(undefined);
+      expect(unexpected, 'external requests without a mock').toEqual([]);
+    },
+    { auto: true }
+  ]
+});
+
+export { expect };

@@ -1,0 +1,21 @@
+import { expect, LVIV_COORDS, test } from './mocks';
+
+test.describe('Home', () => {
+  test.describe('with location access', () => {
+    test.use({ geolocation: LVIV_COORDS, permissions: ['geolocation'] });
+
+    test('shows the weather where the user is', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'Lviv', level: 2 })).toBeVisible();
+      await expect(page.getByText('Location access was denied')).toHaveCount(0);
+      await expect(page.getByTestId('current-temp')).toContainText('°C');
+      await expect(page.getByRole('region', { name: 'Air quality' })).toContainText('Fair');
+    });
+  });
+
+  test('falls back to Kyiv and explains why when location is denied', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText(/Location access was denied/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kyiv', level: 2 })).toBeVisible();
+  });
+});
