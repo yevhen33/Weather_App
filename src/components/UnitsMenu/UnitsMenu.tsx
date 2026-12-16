@@ -71,7 +71,9 @@ export function UnitsMenu(): ReactElement {
     }
   };
 
-  const summary = `°${TEMPERATURE_LABELS[units.temperature].symbol}, ${WIND_SPEED_LABELS[units.windSpeed]}`;
+  const temperatureLabel = `°${TEMPERATURE_LABELS[units.temperature].symbol}`;
+  const windLabel = WIND_SPEED_LABELS[units.windSpeed];
+  const summary = `${temperatureLabel}, ${windLabel}`;
 
   return (
     // Escape is handled for the whole popover, wherever focus is inside it.
@@ -85,7 +87,9 @@ export function UnitsMenu(): ReactElement {
         aria-controls={panelId}
         aria-label={`Units: ${summary}`}
         onClick={() => setIsOpen(open => !open)}>
-        {summary}
+        {temperatureLabel}
+        {/* Hidden on phones so the header fits 320–375 px; the aria-label keeps the full text. */}
+        <span className="units-menu__toggle-extra">, {windLabel}</span>
       </button>
       <div id={panelId} className="units-menu__panel" hidden={!isOpen}>
         <UnitGroup

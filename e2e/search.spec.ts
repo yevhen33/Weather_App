@@ -1,0 +1,56 @@
+import { expect, test } from './mocks';
+
+test('search by keyboard, open the city, then reload the deep link', async ({ page }) => {
+  await page.goto('/search');
+  const search = page.getByRole('combobox');
+  await search.fill('Ky');
+  await expect(page.getByRole('option', { name: /Kyiv/ })).toBeVisible();
+
+  await search.press('ArrowDown');
+  await search.press('Enter');
+
+  await expect(page).toHaveURL(/\/search\/703448$/);
+  await expect(page.getByRole('heading', { name: 'Weather in Kyiv', level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle('Weather in Kyiv · Weather App');
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Weather in Kyiv', level: 1 })).toBeVisible();
+});
+
+test('an unknown city id shows a not-found state', async ({ page }) => {
+  await page.goto('/search/999');
+  await expect(page.getByText(/couldn.t find|not found/i).first()).toBeVisible();
+});
+
+for (const width of [320, 375]) {
+  test.describe(`on a ${width} px phone`, () => {
+    test.use({ viewport: { width, height: 800 } });
+
+    test('the city page never scrolls horizontally', async ({ page }) => {
+      await page.goto('/search/703448');
+      await expect(page.getByRole('heading', { name: 'Weather in Kyiv' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Air quality' })).toBeVisible();
+
+      // Elements sticking out of the viewport, ignoring content of horizontal scrollers
+      // (the hourly forecast scrolls on purpose): this is the failure message when it breaks.
+      const offenders = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth;
+        const insideScroller = (el: Element) => {
+          for (let node = el.parentElement; node; node = node.parentElement) {
+            const { overflowX } = getComputedStyle(node);
+            if (overflowX === 'auto' || overflowX === 'scroll') return true;
+          }
+          return false;
+        };
+        return Array.from(document.querySelectorAll('body *'))
+          .filter(el => el.getBoundingClientRect().right > viewport + 0.5 && !insideScroller(el))
+          .map(el => {
+            const { right } = el.getBoundingClientRect();
+            const label = el.getAttribute('class') ?? '';
+            return `${el.tagName.toLowerCase()}.${label.split(' ')[0]} right=${Math.round(right)} "${(el.textContent ?? '').trim().slice(0, 40)}"`;
+          });
+      });
+      expect(offenders).toEqual([]);
+    });
+  });
+}

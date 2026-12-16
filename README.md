@@ -20,12 +20,17 @@ npm run dev        # http://localhost:8008
 | `npm run build`               | Type-check and build to `dist/`                         |
 | `npm run preview`             | Serve the production build                              |
 | `npm test`                    | Run unit and component tests (Vitest)                   |
-| `npm run test:coverage`       | Tests with coverage report                              |
+| `npm run test:coverage`       | Tests with coverage; fails below 90/85/90/90 %          |
+| `npm run e2e`                 | Playwright E2E smoke tests (run `npm run build` first)  |
 | `npm run lint`                | ESLint (TypeScript, React Hooks, a11y)                  |
 | `npm run check`               | Typecheck + lint + format check + tests (CI)            |
 | `npm run generate-pwa-assets` | Regenerate favicon and PWA icons from `public/icon.svg` |
 | `npm run size`                | Check gzip bundle budgets (run after `build`)           |
 | `npm run analyze`             | Build with a bundle treemap in `dist/stats.html`        |
+
+### E2E tests
+
+`e2e/` holds Playwright smoke tests that run against the production build (`vite preview`) with every external API mocked (`e2e/mocks.ts`; a request without a mock fails the test). They cover geolocation granted and denied, keyboard search → city page → deep-link reload, the theme surviving a reload before the app runs, form validation, the 404 page, and no horizontal scroll at 375 px. First run: `npx playwright install chromium`. CI uploads the report and traces when a test fails.
 
 ## Git hooks (husky)
 
