@@ -1,7 +1,7 @@
 import { useEffect, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import { usePlace } from '../../hooks/queries';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { usePlacesStore } from '../../store/placesStore';
 import { FavoriteButton } from '../../components/FavoriteButton/FavoriteButton';
 import { WeatherView } from '../../components/WeatherView/WeatherView';
@@ -25,9 +25,15 @@ export default function CityPage(): ReactElement {
     error instanceof InvalidResponseError ||
     (error instanceof HttpError && error.status >= 400 && error.status < 500);
   let pageTitle = 'City forecast';
-  if (id === undefined || isNotFound) pageTitle = 'City not found';
-  else if (place) pageTitle = `Weather in ${place.name}`;
-  usePageTitle(pageTitle);
+  let description = 'Current weather, hourly and 7-day forecast for any city in the world.';
+  if (id === undefined || isNotFound) {
+    pageTitle = 'City not found';
+  } else if (place) {
+    const placeName = [place.name, place.country].filter(Boolean).join(', ');
+    pageTitle = `Weather in ${place.name}`;
+    description = `${CITY_FORECAST_DAYS}-day forecast for ${placeName}: current conditions, hourly forecast, air quality and pollen.`;
+  }
+  usePageMeta(pageTitle, description);
 
   const addRecent = usePlacesStore(state => state.addRecent);
   useEffect(() => {

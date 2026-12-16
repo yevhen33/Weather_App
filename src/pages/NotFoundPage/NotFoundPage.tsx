@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router';
 import errorImage from '../../assets/images/error.png';
 import { Button } from '../../components/Button/Button';
 import './NotFoundPage.scss';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export default function NotFoundPage(): ReactElement {
-  usePageTitle('Page not found');
+  usePageMeta('Page not found', 'This page does not exist. Search for a city or go back home.');
   const navigate = useNavigate();
   return (
     <div className="page not-found">

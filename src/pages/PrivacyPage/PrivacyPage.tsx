@@ -11,7 +11,7 @@ import { UNITS_STORAGE_KEY } from '../../store/unitsStore';
 import { PLACES_STORAGE_KEY } from '../../store/placesStore';
 import { QUERY_CACHE_STORAGE_KEY } from '../../app/queryClient';
 import './PrivacyPage.scss';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const THIRD_PARTIES = [
   {
@@ -46,7 +46,10 @@ const STORED_KEYS = [
 ] as const;
 
 export default function PrivacyPage(): ReactElement {
-  usePageTitle('Privacy');
+  usePageMeta(
+    'Privacy',
+    'What Weather App stores in your browser and which weather services receive your location.'
+  );
   return (
     <div className="page privacy">
       <h1 className="page__title">Privacy</h1>

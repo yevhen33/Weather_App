@@ -9,7 +9,7 @@ import { Button } from '../../components/Button/Button';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
 import { SocialLinks } from '../../components/SocialLinks/SocialLinks';
 import './AboutPage.scss';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const ILLUSTRATIONS: Record<AboutIllustration, string> = {
   result: resultUrl,
@@ -18,7 +18,10 @@ const ILLUSTRATIONS: Record<AboutIllustration, string> = {
 };
 
 export default function AboutPage(): ReactElement {
-  usePageTitle('About');
+  usePageMeta(
+    'About',
+    'What Weather App does, where its forecast data comes from and how it protects your privacy.'
+  );
   const navigate = useNavigate();
 
   return (

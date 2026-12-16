@@ -58,6 +58,8 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 - **Security headers:** a strict Content-Security-Policy (`script-src 'self'`, only the weather APIs in `connect-src`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, HSTS.
 - **Caching:** hashed files in `/assets/` are cached for a year; `index.html` is revalidated on every visit.
 
+- **SEO:** set `SITE_URL` (e.g. `https://weather.example`) for production builds. On Vercel it falls back to the project's production domain. It is needed for the absolute `og:image` / `og:url` tags, `sitemap.xml` and the `Sitemap:` line in `robots.txt`; without it the build warns and leaves them out. Each page sets its own title, meta description and canonical URL at runtime. Link-preview bots don't run JS, so they see the static Open Graph tags from `index.html` and `public/og-image.png`.
+
 `npm run preview` serves the build with the same headers, so CSP problems show up locally. When the app starts calling a new origin, add it to `connect-src` in `vercel.json` (a test fails if an API URL is missing).
 
 ## Features
