@@ -5,6 +5,7 @@ import { CurrentWeatherCard } from '../CurrentWeatherCard/CurrentWeatherCard';
 import { DailyForecastList } from '../DailyForecastList/DailyForecastList';
 import { DayDetailsCard } from '../DayDetailsCard/DayDetailsCard';
 import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
+import { AirQualityCard } from '../AirQualityCard/AirQualityCard';
 import { hoursForDate, upcomingHours, UPCOMING_HOURS } from '../../lib/hourly';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
@@ -67,6 +68,7 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
         title={`Next ${UPCOMING_HOURS} hours`}
         startsNow
       />
+      <AirQualityCard place={place} />
       {detailed ? (
         <section aria-labelledby="details-title">
           <h2 id="details-title" className="section-title">

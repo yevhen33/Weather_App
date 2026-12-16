@@ -33,3 +33,16 @@ export function formatPrecipitation(value: number | null, units: Units): string 
   const digits = units.precipitation === 'inch' ? 2 : 1;
   return `${formatNumber(value, digits)} ${PRECIPITATION_LABELS[units.precipitation]}`;
 }
+
+const METRES_PER_MILE = 1609.344;
+
+/** Visibility follows the distance system implied by the wind unit (mph → miles). */
+export function formatVisibility(metres: number | null, units: Units): string {
+  if (metres === null) return '—';
+  if (units.windSpeed === 'mph') return `${formatNumber(metres / METRES_PER_MILE)} mi`;
+  return metres < 1000 ? `${Math.round(metres)} m` : `${formatNumber(metres / 1000)} km`;
+}
+
+export function formatPressure(hpa: number | null): string {
+  return hpa === null ? '—' : `${Math.round(hpa)} hPa`;
+}

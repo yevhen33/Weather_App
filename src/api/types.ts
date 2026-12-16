@@ -1,5 +1,6 @@
 import type * as z from 'zod/mini';
 import type {
+  airQualityResponseSchema,
   forecastResponseSchema,
   geocodingResultSchema,
   geocodingSearchResponseSchema,
@@ -12,6 +13,7 @@ export type GeocodingResult = z.infer<typeof geocodingResultSchema>;
 export type GeocodingSearchResponse = z.infer<typeof geocodingSearchResponseSchema>;
 export type ForecastResponse = z.infer<typeof forecastResponseSchema>;
 export type ReverseGeocodeResponse = z.infer<typeof reverseGeocodeResponseSchema>;
+export type AirQualityResponse = z.infer<typeof airQualityResponseSchema>;
 
 /* Domain models used by the UI. */
 
@@ -35,6 +37,16 @@ export interface CurrentWeather {
   windSpeed: number | null;
   windDirection: number | null;
   precipitationProbability: number | null;
+  /** Mean sea-level pressure, hPa. */
+  pressure: number | null;
+  /** Change over the last 3 hours, hPa; null if unknown. */
+  pressureTrend: number | null;
+  cloudCover: number | null;
+  /** Metres. */
+  visibility: number | null;
+  windGusts: number | null;
+  uvIndex: number | null;
+  dewPoint: number | null;
 }
 
 export interface DailyForecast {
@@ -53,6 +65,8 @@ export interface DailyForecast {
   uvIndexMax: number | null;
   sunrise: string;
   sunset: string;
+  /** Seconds of daylight. */
+  daylightDuration: number | null;
 }
 
 export interface HourlyForecast {
@@ -65,6 +79,7 @@ export interface HourlyForecast {
   weatherCode: number | null;
   windSpeed: number | null;
   isDay: boolean;
+  pressure: number | null;
 }
 
 export interface Forecast {
@@ -73,4 +88,18 @@ export interface Forecast {
   daily: DailyForecast[];
   /** Every hour of every forecast day, starting at local midnight of the first day. */
   hourly: HourlyForecast[];
+}
+
+export type PollenType = 'alder' | 'birch' | 'grass' | 'mugwort' | 'olive' | 'ragweed';
+
+export interface AirQuality {
+  time: string;
+  europeanAqi: number | null;
+  usAqi: number | null;
+  pm25: number | null;
+  pm10: number | null;
+  ozone: number | null;
+  nitrogenDioxide: number | null;
+  /** Grains/m³ per pollen type; empty outside Europe, where pollen isn't modelled. */
+  pollen: Partial<Record<PollenType, number>>;
 }

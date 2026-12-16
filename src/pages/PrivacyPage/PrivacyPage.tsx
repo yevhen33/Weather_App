@@ -16,7 +16,7 @@ const THIRD_PARTIES = [
   {
     name: 'Open-Meteo',
     href: 'https://open-meteo.com/en/terms',
-    data: 'the coordinates of the place you are viewing (to get the forecast) and the text you type into city search'
+    data: 'the coordinates of the place you are viewing (to get the forecast and air quality) and the text you type into city search'
   },
   {
     name: 'BigDataCloud',
