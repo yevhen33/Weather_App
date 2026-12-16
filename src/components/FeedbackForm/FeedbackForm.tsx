@@ -6,6 +6,7 @@ import { saveSubmission } from '../../lib/submissions';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
 import { reportError } from '../../lib/monitoring';
+import { LocalSaveNote } from '../FormField/LocalSaveNote';
 import {
   feedbackSchema,
   RATINGS,
@@ -49,7 +50,8 @@ export function FeedbackForm(): ReactElement {
 
   return (
     <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2 className="form__title text-gradient">Send feedback</h2>
+      <h2 className="form__title text-gradient">Leave feedback</h2>
+      <LocalSaveNote />
 
       <FormField id="feedback-name" label="Full name" required error={errors.name?.message}>
         <input type="text" autoComplete="name" {...register('name')} />
@@ -103,14 +105,14 @@ export function FeedbackForm(): ReactElement {
 
       <div className="form__actions">
         <Button type="submit" disabled={isSubmitting}>
-          Send
+          Save
         </Button>
       </div>
 
       <p
         className={`form__status form__status--${status === 'error' ? 'error' : 'success'}`}
         role="status">
-        {status === 'success' && 'Thank you! Your feedback has been saved.'}
+        {status === 'success' && 'Thank you! Your feedback is saved in this browser.'}
         {status === 'error' && 'Could not save your feedback. Please try again.'}
       </p>
     </form>

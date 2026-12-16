@@ -6,6 +6,7 @@ import { saveSubmission } from '../../lib/submissions';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
 import { reportError } from '../../lib/monitoring';
+import { LocalSaveNote } from '../FormField/LocalSaveNote';
 
 const ideaSchema = z.object({
   name: z.string().check(z.trim(), z.minLength(2, 'Please enter at least 2 characters')),
@@ -42,7 +43,8 @@ export function IdeaForm(): ReactElement {
 
   return (
     <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2 className="form__title text-gradient">Send us your ideas</h2>
+      <h2 className="form__title text-gradient">Share your ideas</h2>
+      <LocalSaveNote />
 
       <FormField id="idea-name" label="Full name" required error={errors.name?.message}>
         <input type="text" autoComplete="name" {...register('name')} />
@@ -54,12 +56,12 @@ export function IdeaForm(): ReactElement {
 
       <div className="form__actions">
         <Button type="submit" disabled={isSubmitting}>
-          Send
+          Save
         </Button>
       </div>
 
       <p className={`form__status form__status--${saveError ? 'error' : 'success'}`} role="status">
-        {isSaved && !saveError && 'Thanks! We received your idea.'}
+        {isSaved && !saveError && 'Thanks! Your idea is saved in this browser.'}
         {saveError && 'Could not save your idea. Please try again.'}
       </p>
     </form>

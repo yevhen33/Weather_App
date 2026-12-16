@@ -16,7 +16,7 @@ describe('FeedbackForm', () => {
   it('shows accessible validation errors for an empty form', async () => {
     renderWithProviders(<FeedbackForm />);
 
-    await userEvent.click(screen.getByRole('button', { name: /send/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const name = screen.getByLabelText(/full name/i);
     expect(name).toHaveAttribute('aria-invalid', 'true');
@@ -33,7 +33,7 @@ describe('FeedbackForm', () => {
 
     await userEvent.type(screen.getByLabelText(/email/i), 'not-an-email');
     await userEvent.type(screen.getByLabelText(/your message/i), 'short');
-    await userEvent.click(screen.getByRole('button', { name: /send/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument();
     expect(screen.getByText('Message should be at least 10 characters')).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('FeedbackForm', () => {
     await fillValidForm();
     await userEvent.type(screen.getByLabelText(/full name/i), '  ');
 
-    await userEvent.click(screen.getByRole('button', { name: /send/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText(/thank you/i)).toBeInTheDocument();
     const [saved] = readSubmissions('feedback');
@@ -66,7 +66,7 @@ describe('FeedbackForm', () => {
     renderWithProviders(<FeedbackForm />);
     await fillValidForm();
 
-    await userEvent.click(screen.getByRole('button', { name: /send/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText(/could not save your feedback/i)).toBeInTheDocument();
   });

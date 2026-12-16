@@ -2,7 +2,7 @@ import { expect, test } from './mocks';
 
 test('feedback form validates, then saves a valid message', async ({ page }) => {
   await page.goto('/contacts');
-  await page.getByRole('button', { name: 'Send' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByText('Please enter at least 2 characters')).toBeVisible();
   await expect(page.getByText('You need to accept the privacy policy')).toBeVisible();
@@ -13,7 +13,7 @@ test('feedback form validates, then saves a valid message', async ({ page }) => 
   await page.getByLabel(/How would you rate/).selectOption('good');
   await page.getByLabel(/Your message/).fill('Great app, thanks a lot!');
   await page.getByRole('checkbox', { name: /privacy policy/ }).check();
-  await page.getByRole('button', { name: 'Send' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByRole('status').filter({ hasText: 'Thank you!' })).toBeVisible();
 });
