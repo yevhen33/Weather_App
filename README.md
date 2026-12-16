@@ -31,6 +31,13 @@ Installed automatically by `npm install`.
 - **pre-commit**: lint-staged (ESLint `--fix` + Prettier on staged files), typecheck, tests
 - **pre-push**: full `npm run check` + production build
 
+## CI and security
+
+- **CI** (`.github/workflows/ci.yml`): `npm audit` on production deps (fails on high/critical), then typecheck, lint, format check, tests and build
+- **CodeQL** (`.github/workflows/codeql.yml`): `security-extended` analysis on PRs, `main` and weekly
+- **Dependabot**: weekly npm updates (minor/patch grouped, majors separate) and GitHub Actions updates; actions are pinned to commit SHAs
+- Secret scanning with push protection is enabled for the repository
+
 ## Deployment
 
 The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel.json`:
