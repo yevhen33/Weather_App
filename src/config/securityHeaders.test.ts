@@ -40,6 +40,11 @@ describe('production security headers (vercel.json)', () => {
     expect(cspDirective('frame-ancestors')).toEqual(["'none'"]);
   });
 
+  it('loads styles and fonts only from our own origin (no third-party font CDN)', () => {
+    expect(cspDirective('style-src')).toEqual(["'self'"]);
+    expect(cspDirective('font-src')).toEqual(["'self'"]);
+  });
+
   it('sets the baseline hardening headers', () => {
     expect(globalHeader('X-Content-Type-Options')).toBe('nosniff');
     expect(globalHeader('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
