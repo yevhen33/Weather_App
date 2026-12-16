@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient, type Query } from '@tanstack/react-query';
 import {
   getAirQuality,
   getForecast,
@@ -30,6 +30,8 @@ export interface CurrentPlace {
   place: Place;
   /** Why we fell back to DEFAULT_PLACE; undefined when the user's location was used. */
   fallbackReason?: string;
+  /** Reverse geocoding failed (e.g. offline): the place is only coordinates for now. */
+  nameUnresolved?: boolean;
 }
 
 export const CURRENT_PLACE_QUERY_KEY = ['current-place'] as const;
@@ -37,8 +39,14 @@ export const CURRENT_PLACE_QUERY_KEY = ['current-place'] as const;
 export function useCurrentPlace() {
   return useQuery({
     queryKey: CURRENT_PLACE_QUERY_KEY,
-    staleTime: Infinity,
+    // A resolved place is kept for the session; an unnamed one is retried on reconnect.
+    staleTime: (query: Query<CurrentPlace>) => (query.state.data?.nameUnresolved ? 0 : Infinity),
     retry: false,
+    // Geolocation works offline and the lookup below has its own fallback, so never pause:
+    // a paused query would leave Home on "Detecting your location…" with no network.
+    networkMode: 'always',
+    // React Query turns this off by default for networkMode 'always'.
+    refetchOnReconnect: true,
     queryFn: async ({ signal }): Promise<CurrentPlace> => {
       let coords;
       try {
@@ -55,7 +63,7 @@ export function useCurrentPlace() {
         if (signal.aborted) throw error;
         // The forecast only needs coordinates, so a failed name lookup is not fatal.
         console.warn('Reverse geocoding failed', error);
-        return { place: { name: 'Your location', ...coords } };
+        return { place: { name: 'Your location', ...coords }, nameUnresolved: true };
       }
     }
   });

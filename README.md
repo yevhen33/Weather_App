@@ -14,15 +14,16 @@ npm run dev        # http://localhost:8008
 
 ## Scripts
 
-| Command                 | What it does                                 |
-| ----------------------- | -------------------------------------------- |
-| `npm run dev`           | Dev server with HMR                          |
-| `npm run build`         | Type-check and build to `dist/`              |
-| `npm run preview`       | Serve the production build                   |
-| `npm test`              | Run unit and component tests (Vitest)        |
-| `npm run test:coverage` | Tests with coverage report                   |
-| `npm run lint`          | ESLint (TypeScript, React Hooks, a11y)       |
-| `npm run check`         | Typecheck + lint + format check + tests (CI) |
+| Command                       | What it does                                            |
+| ----------------------------- | ------------------------------------------------------- |
+| `npm run dev`                 | Dev server with HMR                                     |
+| `npm run build`               | Type-check and build to `dist/`                         |
+| `npm run preview`             | Serve the production build                              |
+| `npm test`                    | Run unit and component tests (Vitest)                   |
+| `npm run test:coverage`       | Tests with coverage report                              |
+| `npm run lint`                | ESLint (TypeScript, React Hooks, a11y)                  |
+| `npm run check`               | Typecheck + lint + format check + tests (CI)            |
+| `npm run generate-pwa-assets` | Regenerate favicon and PWA icons from `public/icon.svg` |
 
 ## Git hooks (husky)
 
@@ -55,6 +56,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 3. **City page** (`/search/:id`): a detailed 7-day forecast.
 4. **About** and **Contacts**: forms with validation. Submissions are saved to `localStorage` (no backend).
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
+6. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`weather-app:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
 
 ## Tech stack
 
