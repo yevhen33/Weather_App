@@ -27,13 +27,18 @@
 
   &__inner {
     display: grid;
-    grid-template-columns: 1fr auto;
+    // minmax(0, …): the logo column may shrink instead of pushing the header past the viewport.
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'logo theme'
       'nav nav';
     align-items: center;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-2);
     padding-block: var(--space-2);
+
+    @include bp.up(sm) {
+      column-gap: var(--space-3);
+    }
 
     @include bp.up(md) {
       grid-template-columns: auto 1fr auto;
@@ -45,7 +50,9 @@
   &__logo {
     grid-area: logo;
     font-family: var(--font-display);
-    font-size: var(--font-size-xl);
+    // Fluid between 320 px phones (where the header is tight) and wider screens.
+    font-size: clamp(var(--font-size-lg), 5.5vw, var(--font-size-xl));
+    white-space: nowrap;
 
     @include bp.up(md) {
       font-size: 1.75rem;
