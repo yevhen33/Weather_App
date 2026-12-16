@@ -12,6 +12,8 @@ import {
 } from '../../lib/format';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
+import { useUnits } from '../../store/unitsStore';
+import { formatPrecipitation, formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
 import './DayDetailsCard.scss';
 
 interface DayDetailsCardProps {
@@ -19,10 +21,6 @@ interface DayDetailsCardProps {
   index: number;
   /** This day's hours; enables the "Hourly forecast" disclosure. */
   hours?: HourlyForecastEntry[];
-}
-
-function withUnit(value: string, unit: string): string {
-  return value === '—' ? value : `${value} ${unit}`;
 }
 
 interface Detail {
@@ -36,6 +34,8 @@ export function DayDetailsCard({ day, index, hours = [] }: DayDetailsCardProps):
   const hourlyId = useId();
   const [showHourly, setShowHourly] = useState(false);
   const dayLabel = formatDayLabel(day.date, index);
+  const units = useUnits();
+  const unitName = TEMPERATURE_LABELS[units.temperature].name;
 
   const details: Detail[] = [
     {
@@ -47,9 +47,9 @@ export function DayDetailsCard({ day, index, hours = [] }: DayDetailsCardProps):
       value: `${formatPercent(day.humidityMin)} … ${formatPercent(day.humidityMax)}`
     },
     { label: 'Precip. chance', value: formatPercent(day.precipitationProbability) },
-    { label: 'Precipitation', value: withUnit(formatNumber(day.precipitationSum), 'mm') },
-    { label: 'Max wind', value: withUnit(formatNumber(day.windSpeedMax), 'm/s') },
-    { label: 'Wind gusts', value: withUnit(formatNumber(day.windGustsMax), 'm/s') },
+    { label: 'Precipitation', value: formatPrecipitation(day.precipitationSum, units) },
+    { label: 'Max wind', value: formatWindSpeed(day.windSpeedMax, units) },
+    { label: 'Wind gusts', value: formatWindSpeed(day.windGustsMax, units) },
     { label: 'Sunrise', value: formatTime(day.sunrise) },
     { label: 'Sunset', value: formatTime(day.sunset) },
     {
@@ -75,7 +75,8 @@ export function DayDetailsCard({ day, index, hours = [] }: DayDetailsCardProps):
               {formatTemperature(day.tempMin)}
             </span>
             <span className="visually-hidden">
-              High {describeTemperature(day.tempMax)}, low {describeTemperature(day.tempMin)}
+              High {describeTemperature(day.tempMax, unitName)}, low{' '}
+              {describeTemperature(day.tempMin, unitName)}
             </span>
           </p>
           <p className="day-details__phrase">{label}</p>

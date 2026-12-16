@@ -3,7 +3,6 @@ import type { DailyForecast } from '../../api/types';
 import {
   describeTemperature,
   formatDayLabel,
-  formatNumber,
   formatPercent,
   formatShortDate,
   formatTemperature,
@@ -11,6 +10,8 @@ import {
 } from '../../lib/format';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { Icon } from '../Icon/Icon';
+import { useUnits } from '../../store/unitsStore';
+import { formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
 import './DailyForecastList.scss';
 
 interface DailyForecastListProps {
@@ -18,6 +19,8 @@ interface DailyForecastListProps {
 }
 
 export function DailyForecastList({ days }: DailyForecastListProps): ReactElement {
+  const units = useUnits();
+  const unitName = TEMPERATURE_LABELS[units.temperature].name;
   return (
     <section className="daily card" aria-labelledby="daily-title">
       <h2 id="daily-title" className="section-title">
@@ -34,11 +37,15 @@ export function DailyForecastList({ days }: DailyForecastListProps): ReactElemen
             <div className="daily__temps">
               <span className="daily__max">
                 <span aria-hidden="true">{formatTemperature(day.tempMax)}</span>
-                <span className="visually-hidden">High {describeTemperature(day.tempMax)},</span>
+                <span className="visually-hidden">
+                  High {describeTemperature(day.tempMax, unitName)},
+                </span>
               </span>
               <span className="daily__min">
                 <span aria-hidden="true">{formatTemperature(day.tempMin)}</span>
-                <span className="visually-hidden">low {describeTemperature(day.tempMin)}</span>
+                <span className="visually-hidden">
+                  low {describeTemperature(day.tempMin, unitName)}
+                </span>
               </span>
             </div>
             <dl className="daily__extra">
@@ -52,7 +59,7 @@ export function DailyForecastList({ days }: DailyForecastListProps): ReactElemen
                 <dt>
                   <Icon name="wind" size={14} title="Maximum wind speed" />
                 </dt>
-                <dd>{day.windSpeedMax === null ? '—' : `${formatNumber(day.windSpeedMax)} m/s`}</dd>
+                <dd>{formatWindSpeed(day.windSpeedMax, units)}</dd>
               </div>
               <div>
                 <dt>
