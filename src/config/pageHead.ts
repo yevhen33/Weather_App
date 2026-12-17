@@ -61,13 +61,16 @@ function replaceMeta(html: string, attribute: 'name' | 'property', key: string, 
   if (matches !== 1) {
     throw new Error(`Expected one <meta ${attribute}="${key}"> in index.html, found ${matches}`);
   }
-  return html.replace(pattern, `$1${escapeHtml(value)}$2`);
+  // A function replacement: `$&`, `$'` etc. in a place name must stay literal text.
+  const escaped = escapeHtml(value);
+  return html.replace(pattern, (_match, start: string, end: string) => start + escaped + end);
 }
 
 /** index.html with this page's title, description, Open Graph / Twitter tags and canonical URL. */
 export function applyPageHead(html: string, head: PageHead): string {
   if (!/<title>[^<]*<\/title>/.test(html)) throw new Error('index.html has no <title>');
-  let result = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(head.title)}</title>`);
+  const title = escapeHtml(head.title);
+  let result = html.replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`);
   result = replaceMeta(result, 'name', 'description', head.description);
   result = replaceMeta(result, 'property', 'og:title', head.title);
   result = replaceMeta(result, 'property', 'og:description', head.description);
@@ -79,7 +82,7 @@ export function applyPageHead(html: string, head: PageHead): string {
     if (result.includes('property="og:url"')) {
       result = replaceMeta(result, 'property', 'og:url', head.url);
     }
-    result = result.replace('</head>', `  <link rel="canonical" href="${url}" />\n  </head>`);
+    result = result.replace('</head>', () => `  <link rel="canonical" href="${url}" />\n  </head>`);
   }
   return result;
 }

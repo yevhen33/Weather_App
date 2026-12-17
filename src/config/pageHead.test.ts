@@ -58,6 +58,22 @@ describe('applyPageHead', () => {
     expect(escapeHtml(`<a href="x">&</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
   });
 
+  it("keeps `$` sequences in a place name literal ($&, $', $1)", () => {
+    const title = "Weather in $& $' $` $1";
+    const html = applyPageHead(indexHtml, {
+      title,
+      description: title,
+      url: 'https://weather.example/search/1?$&'
+    });
+    const escaped = escapeHtml(title);
+    expect(html).toContain(`<title>${escaped}</title>`);
+    expect(meta(html, 'property', 'og:title')).toBe(escaped);
+    expect(meta(html, 'name', 'twitter:description')).toBe(escaped);
+    expect(html).toContain(
+      '<link rel="canonical" href="https://weather.example/search/1?$&amp;" />'
+    );
+  });
+
   it('fails when index.html no longer has a tag it must replace', () => {
     const broken = indexHtml.replace(/<meta\s+property="og:title"[^>]*>/, '');
     expect(() => applyPageHead(broken, { title: 't', description: 'd' })).toThrow(/og:title/);

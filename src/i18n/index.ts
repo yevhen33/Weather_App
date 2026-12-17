@@ -28,9 +28,14 @@ export function messagesFor(language: Language): Messages {
   return loaded[language] ?? en;
 }
 
+// The language the user picked last; an earlier pick whose dictionary arrives later must not win.
+let latestRequest: Language | undefined;
+
 /** Loads the dictionary, then switches the UI, so there is never a half-translated frame. */
 export async function changeLanguage(language: Language): Promise<void> {
+  latestRequest = language;
   await loadMessages(language);
+  if (latestRequest !== language) return;
   useLanguageStore.getState().setLanguage(language);
 }
 

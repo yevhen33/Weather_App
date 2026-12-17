@@ -27,6 +27,8 @@ export const geocodingSearchResponseSchema = z.object({
 // Open-Meteo returns null where a model has no data (often the last days of a long range).
 export const forecastResponseSchema = z.object({
   timezone: z.string(),
+  // With precipitation_unit=inch Open-Meteo switches visibility to feet and says so only here.
+  current_units: z.optional(z.object({ visibility: z.optional(z.string()) })),
   current: z.object({
     time: z.string(),
     temperature_2m: nullableNumber,

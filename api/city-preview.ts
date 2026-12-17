@@ -52,7 +52,10 @@ function html(body: string, cacheSeconds: number): Response {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       // Shared by every bot asking for this city; names don't change.
-      'Cache-Control': `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=86400`
+      'Cache-Control': `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=86400`,
+      // vercel.json matches headers on the requested path (/search/:id), not on this function,
+      // so its `no-cache` rule overrides Cache-Control. Vercel's CDN reads this header first.
+      'Vercel-CDN-Cache-Control': `max-age=${cacheSeconds}, stale-while-revalidate=86400`
     }
   });
 }
