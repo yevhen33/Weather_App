@@ -9,7 +9,7 @@ import {
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { HourlyChart } from './HourlyChart';
 import { useUnits } from '../../store/unitsStore';
-import { TEMPERATURE_LABELS } from '../../lib/units';
+import { useT } from '../../i18n';
 import './HourlyForecast.scss';
 
 interface HourlyForecastProps {
@@ -28,7 +28,8 @@ export function HourlyForecast({
   embedded = false
 }: HourlyForecastProps): ReactElement | null {
   const headingId = useId();
-  const unitName = TEMPERATURE_LABELS[useUnits().temperature].name;
+  const t = useT();
+  const unit = useUnits().temperature;
   if (hours.length === 0) return null;
 
   const Heading = embedded ? 'h4' : 'h2';
@@ -45,26 +46,26 @@ export function HourlyForecast({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="region"
-        aria-label={`${title}, scroll horizontally for more hours`}>
+        aria-label={t.hourly.scrollHint(title)}>
         <div className="hourly__track">
           <HourlyChart hours={hours} />
           <ol className="hourly__list">
             {hours.map((hour, index) => (
               <li key={hour.time} className="hourly__item">
                 <span className="hourly__time">
-                  {startsNow && index === 0 ? 'Now' : formatTime(hour.time)}
+                  {startsNow && index === 0 ? t.hourly.now : formatTime(hour.time)}
                 </span>
                 <WeatherIcon code={hour.weatherCode} isDay={hour.isDay} size={32} />
                 <span className="hourly__temp">
                   <span aria-hidden="true">{formatTemperature(hour.temperature)}</span>
                   <span className="visually-hidden">
-                    {describeTemperature(hour.temperature, unitName)},
+                    {describeTemperature(hour.temperature, unit, t)},
                   </span>
                 </span>
                 <span className="hourly__precip">
                   <span aria-hidden="true">{formatPercent(hour.precipitationProbability)}</span>
                   <span className="visually-hidden">
-                    {formatPercent(hour.precipitationProbability)} chance of precipitation
+                    {t.hourly.precipitationChance(formatPercent(hour.precipitationProbability))}
                   </span>
                 </span>
               </li>

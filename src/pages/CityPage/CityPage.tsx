@@ -9,6 +9,7 @@ import { Spinner } from '../../components/Spinner/Spinner';
 import { ErrorState } from '../../components/ErrorState/ErrorState';
 import { HttpError, InvalidResponseError } from '../../api/http';
 import { toUserMessage } from '../../lib/errorMessages';
+import { useT } from '../../i18n';
 
 export const CITY_FORECAST_DAYS = 7;
 
@@ -18,20 +19,22 @@ function parseId(raw: string | undefined): number | undefined {
 }
 
 export default function CityPage(): ReactElement {
+  const t = useT();
+  const text = t.city;
   const id = parseId(useParams().id);
   const { data: place, isPending, isError, error, refetch, fetchStatus } = usePlace(id);
   // A bad or unknown id comes back as a 4xx or an error body; anything else is a connection problem.
   const isNotFound =
     error instanceof InvalidResponseError ||
     (error instanceof HttpError && error.status >= 400 && error.status < 500);
-  let pageTitle = 'City forecast';
-  let description = 'Current weather, hourly and 7-day forecast for any city in the world.';
+  let pageTitle = text.metaTitle;
+  let description = text.metaDescription;
   if (id === undefined || isNotFound) {
-    pageTitle = 'City not found';
+    pageTitle = text.notFound;
   } else if (place) {
     const placeName = [place.name, place.country].filter(Boolean).join(', ');
-    pageTitle = `Weather in ${place.name}`;
-    description = `${CITY_FORECAST_DAYS}-day forecast for ${placeName}: current conditions, hourly forecast, air quality and pollen.`;
+    pageTitle = text.weatherIn(place.name);
+    description = text.placeDescription(CITY_FORECAST_DAYS, placeName);
   }
   usePageMeta(pageTitle, description);
 
@@ -43,9 +46,9 @@ export default function CityPage(): ReactElement {
   if (id === undefined) {
     return (
       <div className="page">
-        <ErrorState title="Unknown city" message="This link does not point to a valid city." />
+        <ErrorState title={text.unknown} message={text.invalidLink} />
         <p className="text-center">
-          <Link to="/search">Back to search</Link>
+          <Link to="/search">{text.backToSearch}</Link>
         </p>
       </div>
     );
@@ -53,27 +56,20 @@ export default function CityPage(): ReactElement {
 
   return (
     <div className="page">
-      <h1 className="page__title">{place ? `Weather in ${place.name}` : 'Weather forecast'}</h1>
+      <h1 className="page__title">{place ? text.weatherIn(place.name) : text.heading}</h1>
       {place?.id !== undefined && (
         <div className="text-center">
           <FavoriteButton place={{ ...place, id: place.id }} />
         </div>
       )}
       {isPending && fetchStatus === 'paused' ? (
-        <ErrorState
-          title="You're offline"
-          message="This city will load as soon as you're back online."
-        />
+        <ErrorState title={t.common.offlineTitle} message={text.offline} />
       ) : isPending ? (
-        <Spinner label="Loading city…" />
+        <Spinner label={text.loading} />
       ) : isError ? (
         <ErrorState
-          title={isNotFound ? 'City not found' : 'Could not load this city'}
-          message={
-            isNotFound
-              ? "We couldn't find this city. Check the link or search again."
-              : toUserMessage(error)
-          }
+          title={isNotFound ? text.notFound : text.loadFailed}
+          message={isNotFound ? text.notFoundMessage : toUserMessage(error, t)}
           onRetry={() => void refetch()}
         />
       ) : (

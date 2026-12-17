@@ -8,12 +8,13 @@ import { Button } from '../../components/Button/Button';
 import { FavoriteLinks } from '../../components/SavedPlaces/SavedPlaces';
 import './HomePage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { STATIC_PAGES } from '../../config/pageHead';
+import { useT } from '../../i18n';
 
 export const HOME_FORECAST_DAYS = 14;
 
 export default function HomePage(): ReactElement {
-  usePageMeta(STATIC_PAGES['/'].title, STATIC_PAGES['/'].description);
+  const t = useT();
+  usePageMeta(t.home.meta.title, t.home.meta.description);
   const { data, isPending } = useCurrentPlace();
   const redetectLocation = useRedetectLocation();
   const isFallback = data?.fallbackReason !== undefined;
@@ -22,20 +23,20 @@ export default function HomePage(): ReactElement {
 
   return (
     <div className="page">
-      <h1 className="visually-hidden">Weather for your location</h1>
+      <h1 className="visually-hidden">{t.home.heading}</h1>
       <FavoriteLinks />
       {isPending || !data ? (
-        <Spinner label="Detecting your location…" />
+        <Spinner label={t.home.detecting} />
       ) : (
         <>
           {data.fallbackReason && (
             <div className="home__notice">
               <p role="status">
-                {data.fallbackReason} Showing weather for {data.place.name}.{' '}
-                <Link to="/search">Search for your city</Link>
+                {t.home.fallback(t.geolocation[data.fallbackReason], data.place.name)}{' '}
+                <Link to="/search">{t.home.searchForCity}</Link>
               </p>
               <Button variant="secondary" onClick={() => void redetectLocation()}>
-                Use my location
+                {t.home.useMyLocation}
               </Button>
             </div>
           )}

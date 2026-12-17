@@ -6,12 +6,14 @@ import { formatPlaceSubtitle } from '../../lib/format';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { usePlaceSearch, useRedetectLocation } from '../../hooks/queries';
 import { Icon } from '../Icon/Icon';
+import { useT } from '../../i18n';
 import './PlaceSearch.scss';
 
 const DEBOUNCE_MS = 300;
 
 export function PlaceSearch(): ReactElement {
   const navigate = useNavigate();
+  const t = useT();
   const redetectLocation = useRedetectLocation();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,17 +82,16 @@ export function PlaceSearch(): ReactElement {
   let status: string | null = null;
   if (showPanel) {
     if (fetchStatus === 'paused' && visibleResults.length === 0) {
-      status = "You're offline. City search needs an internet connection.";
-    } else if (isError) status = 'Search is unavailable right now. Please try again.';
-    else if (isFetching && visibleResults.length === 0) status = 'Searching…';
-    else if (visibleResults.length === 0)
-      status = `No cities found for “${debouncedQuery.trim()}”.`;
+      status = t.search.offline;
+    } else if (isError) status = t.search.unavailable;
+    else if (isFetching && visibleResults.length === 0) status = t.search.searching;
+    else if (visibleResults.length === 0) status = t.search.noResults(debouncedQuery.trim());
   }
 
   return (
     <div className="place-search" ref={rootRef}>
       <label className="visually-hidden" htmlFor={`${listboxId}-input`}>
-        Search for a city
+        {t.search.inputLabel}
       </label>
       <div className="place-search__field">
         <Icon name="search" size={20} className="place-search__icon" />
@@ -101,7 +102,7 @@ export function PlaceSearch(): ReactElement {
           role="combobox"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Start typing a city, e.g. Lviv"
+          placeholder={t.search.placeholder}
           aria-autocomplete="list"
           aria-expanded={showPanel && visibleResults.length > 0}
           aria-controls={listboxId}
@@ -123,8 +124,8 @@ export function PlaceSearch(): ReactElement {
             void redetectLocation();
             navigate('/');
           }}
-          aria-label="Weather for my location"
-          title="Weather for my location">
+          aria-label={t.search.myLocation}
+          title={t.search.myLocation}>
           <Icon name="location" size={20} />
         </button>
       </div>
@@ -132,7 +133,7 @@ export function PlaceSearch(): ReactElement {
       <ul
         id={listboxId}
         role="listbox"
-        aria-label="Cities"
+        aria-label={t.search.results}
         className="place-search__list"
         hidden={!showPanel || visibleResults.length === 0}>
         {visibleResults.map((place, index) => (

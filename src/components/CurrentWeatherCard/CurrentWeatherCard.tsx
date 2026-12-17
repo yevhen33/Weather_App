@@ -18,8 +18,9 @@ import {
   formatPressure,
   formatVisibility,
   formatWindSpeed,
-  TEMPERATURE_LABELS
+  TEMPERATURE_SYMBOLS
 } from '../../lib/units';
+import { useT } from '../../i18n';
 import { describePressureTrend, uvLevel } from '../../lib/indices';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { Icon, type IconName } from '../Icon/Icon';
@@ -56,66 +57,67 @@ export function CurrentWeatherCard({
   isOffline,
   onRefresh
 }: CurrentWeatherCardProps): ReactElement {
-  const { label } = describeWeatherCode(current.weatherCode);
+  const t = useT();
+  const { label } = describeWeatherCode(current.weatherCode, t);
   const subtitle = formatPlaceSubtitle(place);
   const now = useNow();
   const units = useUnits();
-  const temperatureUnit = TEMPERATURE_LABELS[units.temperature];
+  const temperatureSymbol = TEMPERATURE_SYMBOLS[units.temperature];
   const pressureTrend = describePressureTrend(current.pressureTrend);
   const extraStats: Stat[] = [
-    { icon: 'wind', label: 'Gusts', value: formatWindSpeed(current.windGusts, units) },
-    { icon: 'droplet', label: 'Humidity', value: formatPercent(current.humidity) },
+    { icon: 'wind', label: t.current.gusts, value: formatWindSpeed(current.windGusts, units, t) },
+    { icon: 'droplet', label: t.current.humidity, value: formatPercent(current.humidity) },
     {
       icon: 'umbrella',
-      label: 'Precipitation',
+      label: t.current.precipitation,
       value: formatPercent(current.precipitationProbability)
     },
     {
       icon: 'uv',
-      label: 'UV index',
-      value: current.uvIndex === null ? '—' : formatNumber(current.uvIndex, 0),
-      note: current.uvIndex === null ? undefined : uvLevel(current.uvIndex).label
+      label: t.current.uvIndex,
+      value: current.uvIndex === null ? '—' : formatNumber(current.uvIndex, 0, t),
+      note: current.uvIndex === null ? undefined : uvLevel(current.uvIndex, t).label
     },
     {
       icon: 'gauge',
-      label: 'Pressure',
-      value: formatPressure(current.pressure),
-      note: pressureTrend ?? undefined
+      label: t.current.pressure,
+      value: formatPressure(current.pressure, t),
+      note: pressureTrend === null ? undefined : t.pressureTrend[pressureTrend]
     },
-    { icon: 'eye', label: 'Visibility', value: formatVisibility(current.visibility, units) },
-    { icon: 'cloud', label: 'Cloud cover', value: formatPercent(current.cloudCover) },
-    { icon: 'thermometer', label: 'Dew point', value: formatTemperature(current.dewPoint) }
+    {
+      icon: 'eye',
+      label: t.current.visibility,
+      value: formatVisibility(current.visibility, units, t)
+    },
+    { icon: 'cloud', label: t.current.cloudCover, value: formatPercent(current.cloudCover) },
+    { icon: 'thermometer', label: t.current.dewPoint, value: formatTemperature(current.dewPoint) }
   ];
   const localClock = formatClockInTimeZone(now, timezone);
 
-  let freshness = `updated ${formatTimeAgo(updatedAt, now.getTime())}`;
-  if (isOffline) freshness = `offline, last checked ${formatTimeAgo(updatedAt, now.getTime())}`;
-  else if (isRefreshing) freshness = 'updating…';
-  else if (refreshFailed)
-    freshness = `couldn't update, last checked ${formatTimeAgo(updatedAt, now.getTime())}`;
+  const ago = formatTimeAgo(updatedAt, now.getTime(), t);
+  let freshness = t.current.updated(ago);
+  if (isOffline) freshness = t.current.offline(ago);
+  else if (isRefreshing) freshness = t.current.updating;
+  else if (refreshFailed) freshness = t.current.refreshFailed(ago);
 
   return (
     <section className="current card" aria-labelledby="current-title">
       <header className="current__header">
         <h2 id="current-title" className="current__place">
-          {place.name}
+          {place.name || t.current.yourLocation}
         </h2>
         {subtitle && <p className="current__subtitle">{subtitle}</p>}
-        {localClock && (
-          <p className="current__meta">
-            Local time {localClock} · {timezone}
-          </p>
-        )}
+        {localClock && <p className="current__meta">{t.current.localTime(localClock, timezone)}</p>}
         <p className="current__meta current__freshness">
           <span>
-            Conditions as of {formatTime(current.time)} · {freshness}
+            {t.current.conditionsAsOf(formatTime(current.time))} · {freshness}
           </span>
           <button
             type="button"
             className="current__refresh"
             onClick={onRefresh}
             aria-disabled={isRefreshing || undefined}>
-            Refresh
+            {t.current.refresh}
           </button>
         </p>
       </header>
@@ -126,10 +128,10 @@ export function CurrentWeatherCard({
           <p className="current__temp" data-testid="current-temp">
             <span aria-hidden="true">
               {formatTemperature(current.temperature)}
-              <span className="current__unit">{temperatureUnit.symbol}</span>
+              <span className="current__unit">{temperatureSymbol}</span>
             </span>
             <span className="visually-hidden">
-              {describeTemperature(current.temperature, temperatureUnit.name)}
+              {describeTemperature(current.temperature, units.temperature, t)}
             </span>
           </p>
           <p className="current__summary">{label}</p>
@@ -139,18 +141,18 @@ export function CurrentWeatherCard({
       <dl className="current__stats">
         <div className="current__stat">
           <dt>
-            <Icon name="thermometer" size={18} /> Feels like
+            <Icon name="thermometer" size={18} /> {t.current.feelsLike}
           </dt>
           <dd>
             <span aria-hidden="true">{formatTemperature(current.feelsLike)}</span>
             <span className="visually-hidden">
-              {describeTemperature(current.feelsLike, temperatureUnit.name)}
+              {describeTemperature(current.feelsLike, units.temperature, t)}
             </span>
           </dd>
         </div>
         <div className="current__stat">
           <dt>
-            <Icon name="wind" size={18} /> Wind
+            <Icon name="wind" size={18} /> {t.current.wind}
           </dt>
           <dd>
             {current.windDirection !== null && (
@@ -164,7 +166,7 @@ export function CurrentWeatherCard({
             )}
             {current.windSpeed === null
               ? '—'
-              : `${formatWindSpeed(current.windSpeed, units)} ${windDirectionLabel(current.windDirection)}`.trim()}
+              : `${formatWindSpeed(current.windSpeed, units, t)} ${windDirectionLabel(current.windDirection, t)}`.trim()}
           </dd>
         </div>
         {extraStats.map(stat => (

@@ -11,7 +11,8 @@ import {
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { Icon } from '../Icon/Icon';
 import { useUnits } from '../../store/unitsStore';
-import { formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
+import { formatWindSpeed } from '../../lib/units';
+import { useT } from '../../i18n';
 import './DailyForecastList.scss';
 
 interface DailyForecastListProps {
@@ -21,57 +22,58 @@ interface DailyForecastListProps {
 }
 
 export function DailyForecastList({ days, today }: DailyForecastListProps): ReactElement {
+  const t = useT();
   const units = useUnits();
-  const unitName = TEMPERATURE_LABELS[units.temperature].name;
+  const unit = units.temperature;
   return (
     <section className="daily card" aria-labelledby="daily-title">
       <h2 id="daily-title" className="section-title">
-        {days.length}-day forecast
+        {t.daily.title(days.length)}
       </h2>
       <ol className="daily__list">
         {days.map(day => (
           <li key={day.date} className="daily__item" data-testid="daily-item">
             <div className="daily__day">
-              <span className="daily__day-name">{formatDayLabel(day.date, today)}</span>
-              <span className="daily__date">{formatShortDate(day.date)}</span>
+              <span className="daily__day-name">{formatDayLabel(day.date, today, t)}</span>
+              <span className="daily__date">{formatShortDate(day.date, t)}</span>
             </div>
             <WeatherIcon code={day.weatherCode} size={44} />
             <div className="daily__temps">
               <span className="daily__max">
                 <span aria-hidden="true">{formatTemperature(day.tempMax)}</span>
                 <span className="visually-hidden">
-                  High {describeTemperature(day.tempMax, unitName)},
+                  {t.daily.high(describeTemperature(day.tempMax, unit, t))}
                 </span>
               </span>
               <span className="daily__min">
                 <span aria-hidden="true">{formatTemperature(day.tempMin)}</span>
                 <span className="visually-hidden">
-                  low {describeTemperature(day.tempMin, unitName)}
+                  {t.daily.low(describeTemperature(day.tempMin, unit, t))}
                 </span>
               </span>
             </div>
             <dl className="daily__extra">
               <div>
                 <dt>
-                  <Icon name="umbrella" size={14} title="Precipitation probability" />
+                  <Icon name="umbrella" size={14} title={t.daily.precipitationProbability} />
                 </dt>
                 <dd>{formatPercent(day.precipitationProbability)}</dd>
               </div>
               <div>
                 <dt>
-                  <Icon name="wind" size={14} title="Maximum wind speed" />
+                  <Icon name="wind" size={14} title={t.daily.maxWind} />
                 </dt>
-                <dd>{formatWindSpeed(day.windSpeedMax, units)}</dd>
+                <dd>{formatWindSpeed(day.windSpeedMax, units, t)}</dd>
               </div>
               <div>
                 <dt>
-                  <Icon name="sunrise" size={14} title="Sunrise" />
+                  <Icon name="sunrise" size={14} title={t.daily.sunrise} />
                 </dt>
                 <dd>{formatTime(day.sunrise)}</dd>
               </div>
               <div>
                 <dt>
-                  <Icon name="sunset" size={14} title="Sunset" />
+                  <Icon name="sunset" size={14} title={t.daily.sunset} />
                 </dt>
                 <dd>{formatTime(day.sunset)}</dd>
               </div>

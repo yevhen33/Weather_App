@@ -3,6 +3,7 @@ import { clearSubmissions, countSubmissions } from '../../lib/submissions';
 import { Button } from '../Button/Button';
 import './SavedSubmissions.scss';
 import { reportError } from '../../lib/monitoring';
+import { useT } from '../../i18n';
 
 type ClearStatus = 'idle' | 'cleared' | 'error';
 
@@ -21,6 +22,8 @@ export function SavedSubmissions(): ReactElement {
   const [count, setCount] = useState(safeCount);
   const [status, setStatus] = useState<ClearStatus>('idle');
   const statusRef = useRef<HTMLParagraphElement>(null);
+  const t = useT();
+  const text = t.privacy;
 
   // The delete button disappears after a successful clear; keep keyboard focus nearby.
   useEffect(() => {
@@ -42,22 +45,19 @@ export function SavedSubmissions(): ReactElement {
     <div className="saved-submissions">
       {count > 0 ? (
         <>
-          <p>
-            This browser currently holds {count} saved {count === 1 ? 'submission' : 'submissions'}.
-          </p>
+          <p>{text.submissionsCount(count)}</p>
           <div>
             <Button variant="secondary" onClick={handleClear}>
-              Delete my saved submissions
+              {text.deleteSubmissions}
             </Button>
           </div>
         </>
       ) : (
-        status === 'idle' && <p>There are no saved submissions in this browser.</p>
+        status === 'idle' && <p>{text.noSubmissions}</p>
       )}
       <p role="status" ref={statusRef} tabIndex={-1}>
-        {status === 'cleared' && 'Your saved submissions have been deleted.'}
-        {status === 'error' &&
-          'Could not delete your submissions. Please clear site data in your browser.'}
+        {status === 'cleared' && text.submissionsDeleted}
+        {status === 'error' && text.deleteFailed}
       </p>
     </div>
   );

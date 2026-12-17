@@ -69,8 +69,9 @@ describe('useCurrentPlace', () => {
 
     const { result } = renderHook(() => useCurrentPlace(), { wrapper });
 
-    await waitFor(() => expect(result.current.data?.place.name).toBe('Your location'));
-    expect(result.current.data?.nameUnresolved).toBe(true);
+    // No name yet: the UI shows "Your location" in the current language.
+    await waitFor(() => expect(result.current.data?.nameUnresolved).toBe(true));
+    expect(result.current.data?.place.name).toBe('');
 
     onlineManager.setOnline(true);
     await waitFor(() => expect(result.current.data?.place.name).toBe('Lviv'));

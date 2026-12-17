@@ -1,23 +1,7 @@
-const MISSING = '—';
+import type { TemperatureUnit } from '../store/unitsStore';
+import { en, type Messages } from '../i18n/messages/en';
 
-const COMPASS_POINTS = [
-  'N',
-  'NNE',
-  'NE',
-  'ENE',
-  'E',
-  'ESE',
-  'SE',
-  'SSE',
-  'S',
-  'SSW',
-  'SW',
-  'WSW',
-  'W',
-  'WNW',
-  'NW',
-  'NNW'
-] as const;
+const MISSING = '—';
 
 // Open-Meteo returns plain dates ("2026-12-15"). Parsing them as UTC and formatting in UTC
 // keeps the weekday stable regardless of the viewer's own time zone.
@@ -31,15 +15,22 @@ function addDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** "Today", "Tomorrow" or the weekday, relative to `today`: the place's current local date. */
-export function formatDayLabel(isoDate: string, today: string, locale = 'en-US'): string {
-  if (isoDate === today) return 'Today';
-  if (isoDate === addDays(today, 1)) return 'Tomorrow';
-  return parseIsoDate(isoDate).toLocaleDateString(locale, { weekday: 'short', timeZone: 'UTC' });
+function capitalize(value: string): string {
+  return value.charAt(0).toLocaleUpperCase() + value.slice(1);
 }
 
-export function formatShortDate(isoDate: string, locale = 'en-US'): string {
-  return parseIsoDate(isoDate).toLocaleDateString(locale, {
+/** "Today", "Tomorrow" or the weekday, relative to `today`: the place's current local date. */
+export function formatDayLabel(isoDate: string, today: string, t: Messages = en): string {
+  if (isoDate === today) return t.time.today;
+  if (isoDate === addDays(today, 1)) return t.time.tomorrow;
+  // Some locales (Russian) write weekdays in lower case; this is a standalone label.
+  return capitalize(
+    parseIsoDate(isoDate).toLocaleDateString(t.locale, { weekday: 'short', timeZone: 'UTC' })
+  );
+}
+
+export function formatShortDate(isoDate: string, t: Messages = en): string {
+  return parseIsoDate(isoDate).toLocaleDateString(t.locale, {
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC'
@@ -92,11 +83,11 @@ export function formatClockInTimeZone(date: Date, timeZone: string): string | nu
 }
 
 /** "just now", "5 min ago", "2 h ago" for a past timestamp. */
-export function formatTimeAgo(timestamp: number, now: number): string {
+export function formatTimeAgo(timestamp: number, now: number, t: Messages = en): string {
   const minutes = Math.floor(Math.max(0, now - timestamp) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  return `${Math.floor(minutes / 60)} h ago`;
+  if (minutes < 1) return t.time.justNow;
+  if (minutes < 60) return t.time.minutesAgo(minutes);
+  return t.time.hoursAgo(Math.floor(minutes / 60));
 }
 
 export function formatTemperature(value: number | null): string {
@@ -108,27 +99,44 @@ export function formatTemperature(value: number | null): string {
 /** Spoken form of a temperature, e.g. "minus 3 degrees Celsius". */
 export function describeTemperature(
   value: number | null,
-  unitName: 'Celsius' | 'Fahrenheit' = 'Celsius'
+  unit: TemperatureUnit = 'celsius',
+  t: Messages = en
 ): string {
-  if (value === null) return 'not available';
-  const rounded = Math.round(value) + 0;
-  return `${rounded < 0 ? 'minus ' : ''}${Math.abs(rounded)} degrees ${unitName}`;
+  if (value === null) return t.temperature.notAvailable;
+  return t.temperature.spoken(Math.round(value) + 0, unit);
 }
 
 export function formatPercent(value: number | null): string {
   return value === null ? MISSING : `${Math.round(value)}%`;
 }
 
-export function formatNumber(value: number | null, fractionDigits = 1): string {
-  if (value === null) return MISSING;
-  return value.toFixed(fractionDigits).replace(/\.0+$/, '');
+// Building an Intl.NumberFormat is costly and the forecast formats hundreds of values.
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+function numberFormat(locale: string, fractionDigits: number): Intl.NumberFormat {
+  const key = `${locale}:${fractionDigits}`;
+  let format = numberFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: fractionDigits,
+      useGrouping: false
+    });
+    numberFormats.set(key, format);
+  }
+  return format;
 }
 
-export function windDirectionLabel(degrees: number | null): string {
+/** Rounds to at most `fractionDigits` and drops trailing zeros, with the locale's decimal sign. */
+export function formatNumber(value: number | null, fractionDigits = 1, t: Messages = en): string {
+  if (value === null) return MISSING;
+  return numberFormat(t.locale, fractionDigits).format(value);
+}
+
+export function windDirectionLabel(degrees: number | null, t: Messages = en): string {
   if (degrees === null) return '';
   const normalized = ((degrees % 360) + 360) % 360;
-  const index = Math.round(normalized / 22.5) % COMPASS_POINTS.length;
-  return COMPASS_POINTS[index] ?? 'N';
+  const index = Math.round(normalized / 22.5) % t.compass.length;
+  return t.compass[index] ?? '';
 }
 
 export function formatPlaceSubtitle(place: { region?: string; country?: string }): string {

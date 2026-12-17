@@ -1,48 +1,40 @@
-import type { PrecipitationUnit, TemperatureUnit, Units, WindSpeedUnit } from '../store/unitsStore';
+import type { TemperatureUnit, Units } from '../store/unitsStore';
+import { en, type Messages } from '../i18n/messages/en';
 import { formatNumber } from './format';
 
-export const TEMPERATURE_LABELS: Record<
-  TemperatureUnit,
-  { symbol: string; name: 'Celsius' | 'Fahrenheit' }
-> = {
-  celsius: { symbol: 'C', name: 'Celsius' },
-  fahrenheit: { symbol: 'F', name: 'Fahrenheit' }
-};
-
-export const WIND_SPEED_LABELS: Record<WindSpeedUnit, string> = {
-  ms: 'm/s',
-  kmh: 'km/h',
-  mph: 'mph'
-};
-
-export const PRECIPITATION_LABELS: Record<PrecipitationUnit, string> = {
-  mm: 'mm',
-  inch: 'in'
+/** Unit letter shown after the degree sign; the same in every supported language. */
+export const TEMPERATURE_SYMBOLS: Record<TemperatureUnit, string> = {
+  celsius: 'C',
+  fahrenheit: 'F'
 };
 
 const MISSING = '—';
 
-export function formatWindSpeed(value: number | null, units: Units): string {
+export function formatWindSpeed(value: number | null, units: Units, t: Messages = en): string {
   if (value === null) return MISSING;
-  return `${formatNumber(value)} ${WIND_SPEED_LABELS[units.windSpeed]}`;
+  return `${formatNumber(value, 1, t)} ${t.units.windSpeedLabels[units.windSpeed]}`;
 }
 
-export function formatPrecipitation(value: number | null, units: Units): string {
+export function formatPrecipitation(value: number | null, units: Units, t: Messages = en): string {
   if (value === null) return MISSING;
   // Inches need more precision: 0.04 in would otherwise show as "0".
   const digits = units.precipitation === 'inch' ? 2 : 1;
-  return `${formatNumber(value, digits)} ${PRECIPITATION_LABELS[units.precipitation]}`;
+  return `${formatNumber(value, digits, t)} ${t.units.precipitationLabels[units.precipitation]}`;
 }
 
 const METRES_PER_MILE = 1609.344;
 
 /** Visibility follows the distance system implied by the wind unit (mph → miles). */
-export function formatVisibility(metres: number | null, units: Units): string {
-  if (metres === null) return '—';
-  if (units.windSpeed === 'mph') return `${formatNumber(metres / METRES_PER_MILE)} mi`;
-  return metres < 1000 ? `${Math.round(metres)} m` : `${formatNumber(metres / 1000)} km`;
+export function formatVisibility(metres: number | null, units: Units, t: Messages = en): string {
+  if (metres === null) return MISSING;
+  if (units.windSpeed === 'mph') {
+    return `${formatNumber(metres / METRES_PER_MILE, 1, t)} ${t.units.miles}`;
+  }
+  return metres < 1000
+    ? `${Math.round(metres)} ${t.units.metres}`
+    : `${formatNumber(metres / 1000, 1, t)} ${t.units.kilometres}`;
 }
 
-export function formatPressure(hpa: number | null): string {
-  return hpa === null ? '—' : `${Math.round(hpa)} hPa`;
+export function formatPressure(hpa: number | null, t: Messages = en): string {
+  return hpa === null ? MISSING : `${Math.round(hpa)} ${t.units.hectopascals}`;
 }

@@ -13,6 +13,7 @@ import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { toUserMessage } from '../../lib/errorMessages';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { useT } from '../../i18n';
 import './WeatherView.scss';
 
 interface WeatherViewProps {
@@ -23,6 +24,7 @@ interface WeatherViewProps {
 }
 
 export function WeatherView({ place, days, detailed = false }: WeatherViewProps): ReactElement {
+  const t = useT();
   const { data, isPending, isError, error, refetch, isFetching, fetchStatus, dataUpdatedAt } =
     useForecast(place, days);
   const isOnline = useOnlineStatus();
@@ -32,22 +34,17 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
   if (isPending) {
     // Offline, React Query pauses the request instead of failing it.
     if (fetchStatus === 'paused') {
-      return (
-        <ErrorState
-          title="You're offline"
-          message="The forecast will load as soon as you're back online."
-        />
-      );
+      return <ErrorState title={t.common.offlineTitle} message={t.forecast.offline} />;
     }
-    return <Spinner label="Loading forecast…" />;
+    return <Spinner label={t.forecast.loading} />;
   }
   // A failed background refresh keeps the last good data on screen; only a first-load
   // failure replaces it with an error.
   if (isError && data === undefined) {
     return (
       <ErrorState
-        title="Could not load the forecast"
-        message={toUserMessage(error)}
+        title={t.forecast.loadFailed}
+        message={toUserMessage(error, t)}
         onRetry={() => void refetch()}
       />
     );
@@ -76,14 +73,14 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
       />
       <HourlyForecast
         hours={upcomingHours(data.hourly, localNow)}
-        title={`Next ${UPCOMING_HOURS} hours`}
+        title={t.hourly.upcomingTitle(UPCOMING_HOURS)}
         startsNow
       />
       <AirQualityCard place={place} />
       {detailed ? (
         <section aria-labelledby="details-title">
           <h2 id="details-title" className="section-title">
-            {daily.length}-day detailed forecast
+            {t.daily.detailedTitle(daily.length)}
           </h2>
           <div className="weather-view__details">
             {daily.map(day => (

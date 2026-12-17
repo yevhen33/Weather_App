@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { describeWeatherCode, type WeatherIconKind } from '../../lib/weatherCode';
+import { useT } from '../../i18n';
 import './WeatherIcon.scss';
 
 interface WeatherIconProps {
@@ -93,7 +94,7 @@ function renderKind(kind: WeatherIconKind, isDay: boolean): ReactElement {
 }
 
 export function WeatherIcon({ code, isDay = true, size = 64 }: WeatherIconProps): ReactElement {
-  const { icon, label } = describeWeatherCode(code);
+  const { icon, label } = describeWeatherCode(code, useT());
   return (
     <svg
       className="weather-icon"

@@ -1,0 +1,53 @@
+@use '../../styles/breakpoints' as bp;
+
+// Same pill segmented control as ThemeSwitcher, with text instead of icons.
+.language-switcher {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+
+  // Buttons touch on phones to save header width; the pill shapes keep them apart visually.
+  @include bp.up(sm) {
+    gap: var(--space-1);
+  }
+
+  &__option {
+    display: grid;
+    place-items: center;
+    // Matches ThemeSwitcher: compact on phones.
+    min-width: 32px;
+    height: 32px;
+
+    @include bp.up(sm) {
+      min-width: 36px;
+      height: 36px;
+    }
+
+    padding-inline: var(--space-1);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    transition:
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
+
+    &:hover {
+      color: var(--color-text);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-pill);
+    }
+  }
+}

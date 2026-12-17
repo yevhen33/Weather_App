@@ -1,19 +1,29 @@
+import { en } from '../i18n/messages/en';
+
 export interface Coordinates {
   latitude: number;
   longitude: number;
 }
 
+/** Why the location is unknown; the UI translates it (en.geolocation, ru.geolocation). */
+export type GeolocationFailure = 'denied' | 'unavailable' | 'timeout' | 'unsupported';
+
 export class GeolocationUnavailableError extends Error {
-  constructor(message: string) {
-    super(message);
+  readonly reason: GeolocationFailure;
+
+  constructor(reason: GeolocationFailure) {
+    // The message stays English: it is for logs, not for users.
+    super(en.geolocation[reason]);
     this.name = 'GeolocationUnavailableError';
+    this.reason = reason;
   }
 }
 
-const GEOLOCATION_MESSAGES: Record<number, string> = {
-  1: 'Location access was denied.',
-  2: 'Your location could not be determined.',
-  3: 'Getting your location took too long.'
+// GeolocationPositionError codes.
+const FAILURE_BY_CODE: Record<number, GeolocationFailure> = {
+  1: 'denied',
+  2: 'unavailable',
+  3: 'timeout'
 };
 
 /**
@@ -33,16 +43,14 @@ const PROMPT_GRACE_MS = 5_000;
 
 export function getCurrentCoordinates(timeoutMs = 10_000): Promise<Coordinates> {
   if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-    return Promise.reject(
-      new GeolocationUnavailableError('Geolocation is not supported by this browser.')
-    );
+    return Promise.reject(new GeolocationUnavailableError('unsupported'));
   }
 
   return new Promise((resolve, reject) => {
     // The native `timeout` only starts once permission is granted, so an ignored permission
     // prompt would never settle. This guard covers the whole call.
     const guard = setTimeout(
-      () => reject(new GeolocationUnavailableError(GEOLOCATION_MESSAGES[3] ?? 'Timed out.')),
+      () => reject(new GeolocationUnavailableError('timeout')),
       timeoutMs + PROMPT_GRACE_MS
     );
 
@@ -56,11 +64,7 @@ export function getCurrentCoordinates(timeoutMs = 10_000): Promise<Coordinates> 
       },
       error => {
         clearTimeout(guard);
-        reject(
-          new GeolocationUnavailableError(
-            GEOLOCATION_MESSAGES[error.code] ?? 'Your location is unavailable.'
-          )
-        );
+        reject(new GeolocationUnavailableError(FAILURE_BY_CODE[error.code] ?? 'unavailable'));
       },
       { timeout: timeoutMs, maximumAge: 10 * 60 * 1000 }
     );

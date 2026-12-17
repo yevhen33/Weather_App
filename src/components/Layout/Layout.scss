@@ -26,21 +26,26 @@
   border-bottom: 1px solid var(--color-border);
 
   &__inner {
-    display: grid;
-    // minmax(0, …): the logo column may shrink instead of pushing the header past the viewport.
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'logo theme'
-      'nav nav';
+    // Phones: logo and controls share a row when they fit, and the controls wrap onto their
+    // own row when they don't (320–400 px), instead of squeezing the logo to nothing.
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-2);
     padding-block: var(--space-2);
 
     @include bp.up(sm) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'logo theme'
+        'nav nav';
       column-gap: var(--space-3);
     }
 
-    @include bp.up(md) {
+    // One row only from lg: with units, language and theme controls the nav doesn't fit at md.
+    @include bp.up(lg) {
       grid-template-columns: auto 1fr auto;
       grid-template-areas: 'logo nav theme';
       min-height: var(--header-height);
@@ -50,9 +55,13 @@
   &__logo {
     grid-area: logo;
     font-family: var(--font-display);
-    // Fluid between 320 px phones (where the header is tight) and wider screens.
-    font-size: clamp(var(--font-size-lg), 5.5vw, var(--font-size-xl));
+    // Small on phones, so logo and controls share one row from 375 px up.
+    font-size: var(--font-size-lg);
     white-space: nowrap;
+
+    @include bp.up(sm) {
+      font-size: var(--font-size-xl);
+    }
 
     @include bp.up(md) {
       font-size: 1.75rem;
@@ -63,17 +72,29 @@
     grid-area: theme;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
+    margin-inline-start: auto;
+
+    @include bp.up(sm) {
+      gap: var(--space-2);
+    }
   }
 }
 
 .site-nav {
   grid-area: nav;
+  // Phones (flex layout): always the last, full-width row, after the controls.
+  order: 1;
+  flex-basis: 100%;
   overflow-x: auto;
 
   &__list {
     display: flex;
-    gap: var(--space-1);
+    // Links already have side padding; no extra gap on phones, where Russian labels are tight.
+
+    @include bp.up(sm) {
+      gap: var(--space-1);
+    }
 
     @include bp.up(md) {
       justify-content: center;

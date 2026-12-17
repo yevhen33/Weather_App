@@ -23,13 +23,13 @@ describe('getCurrentCoordinates', () => {
     await expect(getCurrentCoordinates()).resolves.toEqual({ latitude: 50.45, longitude: 30.52 });
   });
 
-  it('maps a permission error to a readable message', async () => {
+  it('maps a permission error to a reason the UI can translate', async () => {
     stubGeolocation((_success, failure) =>
       failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
     );
-    await expect(getCurrentCoordinates()).rejects.toEqual(
-      new GeolocationUnavailableError('Location access was denied.')
-    );
+    const error = await getCurrentCoordinates().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GeolocationUnavailableError);
+    expect(error).toMatchObject({ reason: 'denied', message: 'Location access was denied.' });
   });
 
   it('rejects when geolocation is not supported', async () => {

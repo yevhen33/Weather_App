@@ -1,15 +1,17 @@
 import type { ReactElement } from 'react';
 import { NEW_ISSUE_URL } from '../../config/project';
+import { useT } from '../../i18n';
 
 /** Forms only save to localStorage: say so up front, and where to actually reach the author. */
 export function LocalSaveNote(): ReactElement {
+  const t = useT();
   return (
     <p className="form__note">
-      This is saved only in your browser, and nothing is sent to us. To reach the author,{' '}
+      {t.forms.localNoteBefore}
       <a href={NEW_ISSUE_URL} target="_blank" rel="noreferrer">
-        open an issue on GitHub
+        {t.forms.localNoteLink}
       </a>
-      .
+      {t.forms.localNoteAfter}
     </p>
   );
 }

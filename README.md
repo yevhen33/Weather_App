@@ -30,7 +30,7 @@ npm run dev        # http://localhost:8008
 
 ### E2E tests
 
-`e2e/` holds Playwright smoke tests that run against the production build (`vite preview`) with every external API mocked (`e2e/mocks.ts`; a request without a mock fails the test). They cover geolocation granted and denied, keyboard search → city page → deep-link reload, the theme surviving a reload before the app runs, form validation, the 404 page, and no horizontal scroll at 375 px. First run: `npx playwright install chromium`. CI uploads the report and traces when a test fails.
+`e2e/` holds Playwright smoke tests that run against the production build (`vite preview`) with every external API mocked (`e2e/mocks.ts`; a request without a mock fails the test). They cover geolocation granted and denied, keyboard search → city page → deep-link reload, the theme and the language surviving a reload, a Russian browser getting the Russian UI, form validation, the 404 page, and no horizontal scroll at 320 and 375 px in both languages. First run: `npx playwright install chromium`. CI uploads the report and traces when a test fails.
 
 ## Git hooks (husky)
 
@@ -71,12 +71,13 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 3. **City page** (`/search/:id`): a detailed 7-day forecast.
 4. **About** and **Contacts**: forms with validation. Submissions are saved to `localStorage` (no backend).
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
-6. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`weather-app:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
+6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the EN / RU switch in the header is remembered in `localStorage` (`weather-app:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render.
+7. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`weather-app:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
 
 ## Tech stack
 
 - React 19, TypeScript 6, Vite 8
-- React Router 8, TanStack Query 5 (server state), Zustand 5 (theme)
+- React Router 8, TanStack Query 5 (server state), Zustand 5 (theme, language, units, places)
 - React Hook Form + Zod (forms)
 - Self-hosted `Prosto One` font (`@fontsource`), no third-party font CDN
 - Sass with design tokens (CSS custom properties) and a mobile-first layout
@@ -89,10 +90,11 @@ src/
   api/          Open-Meteo client, response → domain mapping
   app/          App shell, routes, QueryClient
   components/   UI components (one folder each: .tsx + .scss + tests)
-  hooks/        Data hooks (react-query), theme, debounce
+  hooks/        Data hooks (react-query), theme, language, debounce
+  i18n/         Languages and the en / ru message dictionaries (ru is typed against en)
   lib/          Pure helpers: formatting, WMO weather codes, geolocation, storage
   pages/        Route components (lazy-loaded except Home)
-  store/        Zustand theme store
+  store/        Zustand stores: theme, language, units, places
   styles/       design-system → base → layout → utilities
   test/         Test setup, fixtures, render helpers
 ```

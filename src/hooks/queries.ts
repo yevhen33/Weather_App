@@ -9,8 +9,14 @@ import {
   searchPlaces
 } from '../api/openMeteo';
 import type { Place } from '../api/types';
-import { getCurrentCoordinates } from '../lib/geolocation';
+import {
+  getCurrentCoordinates,
+  GeolocationUnavailableError,
+  type GeolocationFailure
+} from '../lib/geolocation';
 import { useUnits } from '../store/unitsStore';
+import { useLanguage } from '../i18n';
+import type { Language } from '../i18n/languages';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 /** Open-Meteo updates current conditions every 15 minutes. */
@@ -26,19 +32,32 @@ export const DEFAULT_PLACE: Place = {
   longitude: 30.5238
 };
 
+// Names as Open-Meteo's geocoding returns them for this id, so the fallback matches the city page.
+const DEFAULT_PLACE_NAMES: Record<Language, Pick<Place, 'name' | 'region' | 'country'>> = {
+  en: { name: DEFAULT_PLACE.name, region: DEFAULT_PLACE.region, country: DEFAULT_PLACE.country },
+  ru: { name: 'Киев', region: 'Киев', country: 'Украина' }
+};
+
+export function defaultPlace(language: Language): Place {
+  return { ...DEFAULT_PLACE, ...DEFAULT_PLACE_NAMES[language] };
+}
+
 export interface CurrentPlace {
   place: Place;
-  /** Why we fell back to DEFAULT_PLACE; undefined when the user's location was used. */
-  fallbackReason?: string;
+  /** Why we fell back to the default place; undefined when the user's location was used. */
+  fallbackReason?: GeolocationFailure;
   /** Reverse geocoding failed (e.g. offline): the place is only coordinates for now. */
   nameUnresolved?: boolean;
 }
 
+/** Prefix of every current-place query (one per language): use it to invalidate or reset. */
 export const CURRENT_PLACE_QUERY_KEY = ['current-place'] as const;
 
 export function useCurrentPlace() {
+  const language = useLanguage();
   return useQuery({
-    queryKey: CURRENT_PLACE_QUERY_KEY,
+    // Per language, because the place name comes back in it.
+    queryKey: [...CURRENT_PLACE_QUERY_KEY, language],
     // A resolved place is kept for the session; an unnamed one is retried on reconnect.
     staleTime: (query: Query<CurrentPlace>) => (query.state.data?.nameUnresolved ? 0 : Infinity),
     retry: false,
@@ -52,18 +71,21 @@ export function useCurrentPlace() {
       try {
         coords = await getCurrentCoordinates();
       } catch (error) {
-        const reason = error instanceof Error ? error.message : 'Your location is unavailable.';
-        return { place: DEFAULT_PLACE, fallbackReason: reason };
+        const reason = error instanceof GeolocationUnavailableError ? error.reason : 'unavailable';
+        return { place: defaultPlace(language), fallbackReason: reason };
       }
 
       try {
-        return { place: await reverseGeocode(coords.latitude, coords.longitude, signal) };
+        return {
+          place: await reverseGeocode(coords.latitude, coords.longitude, language, signal)
+        };
       } catch (error) {
         // A cancelled query must not be cached as a successful "Your location" result.
         if (signal.aborted) throw error;
         // The forecast only needs coordinates, so a failed name lookup is not fatal.
         console.warn('Reverse geocoding failed', error);
-        return { place: { name: 'Your location', ...coords }, nameUnresolved: true };
+        // No name: the UI shows "Your location" in the current language.
+        return { place: { name: '', ...coords }, nameUnresolved: true };
       }
     }
   });
@@ -118,24 +140,26 @@ export function useAirQuality(place: Place) {
 }
 
 export function usePlace(id: number | undefined) {
+  const language = useLanguage();
   return useQuery({
-    queryKey: ['place', id],
+    queryKey: ['place', id, language],
     enabled: id !== undefined,
     staleTime: Infinity,
     queryFn: ({ signal }) => {
       if (id === undefined) throw new Error('Place id is required');
-      return getPlaceById(id, signal);
+      return getPlaceById(id, language, signal);
     }
   });
 }
 
 export function usePlaceSearch(query: string) {
   const trimmed = query.trim();
+  const language = useLanguage();
   return useQuery({
-    queryKey: ['place-search', trimmed.toLowerCase()],
+    queryKey: ['place-search', language, trimmed.toLowerCase()],
     enabled: trimmed.length >= MIN_SEARCH_LENGTH,
     staleTime: FIVE_MINUTES,
     placeholderData: keepPreviousData,
-    queryFn: ({ signal }) => searchPlaces(trimmed, signal)
+    queryFn: ({ signal }) => searchPlaces(trimmed, language, signal)
   });
 }

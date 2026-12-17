@@ -9,7 +9,8 @@ import { Button } from '../../components/Button/Button';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
 import './AboutPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { STATIC_PAGES } from '../../config/pageHead';
+import { useT } from '../../i18n';
+import { isMonitoringEnabled } from '../../lib/monitoring';
 
 const ILLUSTRATIONS: Record<AboutIllustration, string> = {
   result: resultUrl,
@@ -18,36 +19,40 @@ const ILLUSTRATIONS: Record<AboutIllustration, string> = {
 };
 
 export default function AboutPage(): ReactElement {
-  usePageMeta(STATIC_PAGES['/about'].title, STATIC_PAGES['/about'].description);
+  const t = useT();
+  const text = t.about;
+  usePageMeta(text.meta.title, text.meta.description);
   const navigate = useNavigate();
 
   return (
     <div className="page about">
-      <h1 className="page__title">About the app</h1>
-      <p className="page__lead">
-        Weather App shows the weather where you are right now and lets you check any city in the
-        world. It started as a learning project and now runs on free, open weather data, so no API
-        key is required.
-      </p>
+      <h1 className="page__title">{text.title}</h1>
+      <p className="page__lead">{text.lead}</p>
 
       <section aria-labelledby="why-title">
         <h2 id="why-title" className="about__subtitle text-gradient">
-          Why choose us
+          {text.whyTitle}
         </h2>
         <ul className="about__features">
           {ABOUT_FEATURES.map(feature => {
+            const { title } = text.features[feature];
+            // The privacy card mentions error reports only in builds that send them.
+            const body =
+              feature === 'security' && isMonitoringEnabled()
+                ? text.features.security.textWithMonitoring
+                : text.features[feature].text;
             return (
-              <li key={feature.title} className="about__feature card">
+              <li key={feature} className="about__feature card">
                 <img
-                  src={ILLUSTRATIONS[feature.illustration]}
+                  src={ILLUSTRATIONS[feature]}
                   className="about__illustration"
                   alt=""
                   width={120}
                   height={120}
                   loading="lazy"
                 />
-                <h3 className="about__feature-title">{feature.title}</h3>
-                <p className="text-muted">{feature.text}</p>
+                <h3 className="about__feature-title">{title}</h3>
+                <p className="text-muted">{body}</p>
               </li>
             );
           })}
@@ -58,9 +63,9 @@ export default function AboutPage(): ReactElement {
 
       <div className="about__actions">
         <Button variant="secondary" onClick={() => navigate(-1)}>
-          Go back
+          {t.common.goBack}
         </Button>
-        <Button onClick={() => navigate('/')}>Go home</Button>
+        <Button onClick={() => navigate('/')}>{t.common.goHome}</Button>
       </div>
     </div>
   );

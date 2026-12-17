@@ -14,7 +14,8 @@ import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
 import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
 import { useUnits } from '../../store/unitsStore';
 import { formatDuration, uvLevel } from '../../lib/indices';
-import { formatPrecipitation, formatWindSpeed, TEMPERATURE_LABELS } from '../../lib/units';
+import { formatPrecipitation, formatWindSpeed } from '../../lib/units';
+import { useT } from '../../i18n';
 import './DayDetailsCard.scss';
 
 interface DayDetailsCardProps {
@@ -31,36 +32,38 @@ interface Detail {
 }
 
 export function DayDetailsCard({ day, today, hours = [] }: DayDetailsCardProps): ReactElement {
-  const { label } = describeWeatherCode(day.weatherCode);
+  const t = useT();
+  const { label } = describeWeatherCode(day.weatherCode, t);
   const headingId = `day-${day.date}`;
   const hourlyId = useId();
   const [showHourly, setShowHourly] = useState(false);
-  const dayLabel = formatDayLabel(day.date, today);
+  const dayLabel = formatDayLabel(day.date, today, t);
   const units = useUnits();
-  const unitName = TEMPERATURE_LABELS[units.temperature].name;
+  const unit = units.temperature;
+  const text = t.dayDetails;
 
   const details: Detail[] = [
     {
-      label: 'Feels like',
+      label: text.feelsLike,
       value: `${formatTemperature(day.feelsLikeMin)} … ${formatTemperature(day.feelsLikeMax)}`
     },
     {
-      label: 'Humidity',
+      label: text.humidity,
       value: `${formatPercent(day.humidityMin)} … ${formatPercent(day.humidityMax)}`
     },
-    { label: 'Precip. chance', value: formatPercent(day.precipitationProbability) },
-    { label: 'Precipitation', value: formatPrecipitation(day.precipitationSum, units) },
-    { label: 'Max wind', value: formatWindSpeed(day.windSpeedMax, units) },
-    { label: 'Wind gusts', value: formatWindSpeed(day.windGustsMax, units) },
-    { label: 'Sunrise', value: formatTime(day.sunrise) },
-    { label: 'Sunset', value: formatTime(day.sunset) },
-    { label: 'Daylight', value: formatDuration(day.daylightDuration) },
+    { label: text.precipitationChance, value: formatPercent(day.precipitationProbability) },
+    { label: text.precipitation, value: formatPrecipitation(day.precipitationSum, units, t) },
+    { label: text.maxWind, value: formatWindSpeed(day.windSpeedMax, units, t) },
+    { label: text.windGusts, value: formatWindSpeed(day.windGustsMax, units, t) },
+    { label: text.sunrise, value: formatTime(day.sunrise) },
+    { label: text.sunset, value: formatTime(day.sunset) },
+    { label: text.daylight, value: formatDuration(day.daylightDuration, t) },
     {
-      label: 'UV index',
+      label: text.uvIndex,
       value:
         day.uvIndexMax === null
           ? '—'
-          : `${formatNumber(day.uvIndexMax, 0)} · ${uvLevel(day.uvIndexMax).label}`
+          : `${formatNumber(day.uvIndexMax, 0, t)} · ${uvLevel(day.uvIndexMax, t).label}`
     }
   ];
 
@@ -70,7 +73,7 @@ export function DayDetailsCard({ day, today, hours = [] }: DayDetailsCardProps):
         <h3 id={headingId} className="day-details__title">
           {dayLabel}
         </h3>
-        <span className="day-details__date">{formatShortDate(day.date)}</span>
+        <span className="day-details__date">{formatShortDate(day.date, t)}</span>
       </header>
       <div className="day-details__summary">
         <WeatherIcon code={day.weatherCode} size={72} />
@@ -81,8 +84,10 @@ export function DayDetailsCard({ day, today, hours = [] }: DayDetailsCardProps):
               {formatTemperature(day.tempMin)}
             </span>
             <span className="visually-hidden">
-              High {describeTemperature(day.tempMax, unitName)}, low{' '}
-              {describeTemperature(day.tempMin, unitName)}
+              {text.highLow(
+                describeTemperature(day.tempMax, unit, t),
+                describeTemperature(day.tempMin, unit, t)
+              )}
             </span>
           </p>
           <p className="day-details__phrase">{label}</p>
@@ -104,11 +109,11 @@ export function DayDetailsCard({ day, today, hours = [] }: DayDetailsCardProps):
             aria-expanded={showHourly}
             aria-controls={hourlyId}
             onClick={() => setShowHourly(open => !open)}>
-            {showHourly ? 'Hide hourly forecast' : 'Show hourly forecast'}
+            {showHourly ? text.hideHourly : text.showHourly}
           </button>
           <div id={hourlyId} hidden={!showHourly}>
             {showHourly && (
-              <HourlyForecast hours={hours} title={`Hourly forecast, ${dayLabel}`} embedded />
+              <HourlyForecast hours={hours} title={t.hourly.dayTitle(dayLabel)} embedded />
             )}
           </div>
         </>
