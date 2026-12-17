@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
-import { useCurrentPlace } from './queries';
+import { useCurrentPlace, usePlace } from './queries';
+import { useLanguageStore } from '../store/languageStore';
+import { act } from '@testing-library/react';
 import { createTestQueryClient, jsonResponse } from '../test/utils';
 
 function stubGeolocation() {
@@ -14,7 +16,11 @@ function stubGeolocation() {
   });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  onlineManager.setOnline(true);
+  act(() => useLanguageStore.getState().setLanguage('en'));
+});
 
 describe('useCurrentPlace', () => {
   it('does not cache a cancelled reverse geocode as "Your location"', async () => {
@@ -76,5 +82,71 @@ describe('useCurrentPlace', () => {
     onlineManager.setOnline(true);
     await waitFor(() => expect(result.current.data?.place.name).toBe('Lviv'));
     expect(result.current.data?.nameUnresolved).toBeUndefined();
+  });
+});
+
+describe('language switch', () => {
+  it('keeps the detected coordinates and only translates the name of the current place', async () => {
+    useLanguageStore.getState().setLanguage('en');
+    const getCurrentPosition = vi.fn((success: PositionCallback) =>
+      success({ coords: { latitude: 1, longitude: 2 } } as GeolocationPosition)
+    );
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          jsonResponse({
+            city: new URL(url).searchParams.get('localityLanguage') === 'ru' ? 'Львов' : 'Lviv',
+            countryName: 'Ukraine'
+          })
+        )
+      )
+    );
+    const queryClient = createTestQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useCurrentPlace(), { wrapper });
+    await waitFor(() => expect(result.current.data?.place.name).toBe('Lviv'));
+
+    act(() => useLanguageStore.getState().setLanguage('ru'));
+    // The English place stands in while the Russian name loads: no spinner.
+    expect(result.current.data?.place.name).toBe('Lviv');
+    await waitFor(() => expect(result.current.data?.place.name).toBe('Львов'));
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps showing a cached city offline instead of the offline error', async () => {
+    useLanguageStore.getState().setLanguage('en');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse({
+            id: 702550,
+            name: 'Lviv',
+            latitude: 49.8,
+            longitude: 24.0,
+            country: 'Ukraine',
+            timezone: 'Europe/Kyiv'
+          })
+        )
+      )
+    );
+    const queryClient = createTestQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => usePlace(702550), { wrapper });
+    await waitFor(() => expect(result.current.data?.name).toBe('Lviv'));
+
+    onlineManager.setOnline(false);
+    act(() => useLanguageStore.getState().setLanguage('ru'));
+
+    expect(result.current.isPending).toBe(false);
+    expect(result.current.data?.name).toBe('Lviv');
   });
 });

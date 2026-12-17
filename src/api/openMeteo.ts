@@ -152,6 +152,13 @@ export function pressureTrend(
   return Math.round((currentPressure - earlier) * 10) / 10;
 }
 
+const METRES_PER_FOOT = 0.3048;
+
+function visibilityInMetres(value: number | null, unit: string | undefined): number | null {
+  if (value === null) return null;
+  return unit === 'ft' ? value * METRES_PER_FOOT : value;
+}
+
 export function toForecast(data: ForecastResponse): Forecast {
   const { current, daily, hourly } = data;
 
@@ -202,7 +209,7 @@ export function toForecast(data: ForecastResponse): Forecast {
       pressure: current.pressure_msl,
       pressureTrend: pressureTrend(hours, current.time, current.pressure_msl),
       cloudCover: current.cloud_cover,
-      visibility: current.visibility,
+      visibility: visibilityInMetres(current.visibility, data.current_units?.visibility),
       windGusts: current.wind_gusts_10m,
       uvIndex: current.uv_index,
       dewPoint: current.dew_point_2m

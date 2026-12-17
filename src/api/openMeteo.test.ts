@@ -193,6 +193,16 @@ describe('getAirQuality', () => {
 });
 
 describe('toForecast', () => {
+  it('converts visibility to metres when Open-Meteo reports it in feet (imperial units)', () => {
+    const raw = makeForecastResponse(1);
+    raw.current.visibility = 10000;
+    raw.current_units = { visibility: 'ft' };
+    expect(toForecast(raw).current.visibility).toBeCloseTo(3048);
+
+    raw.current_units = { visibility: 'm' };
+    expect(toForecast(raw).current.visibility).toBe(10000);
+  });
+
   it('maps the column-oriented daily data to one object per day', () => {
     const forecast = toForecast(makeForecastResponse(2));
 

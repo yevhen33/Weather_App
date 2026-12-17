@@ -42,6 +42,8 @@ describe('city preview function', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
     expect(response.headers.get('Cache-Control')).toContain('s-maxage=604800');
+    // vercel.json's no-cache rule matches /search/:id too, so the CDN needs its own header.
+    expect(response.headers.get('Vercel-CDN-Cache-Control')).toContain('max-age=604800');
     expect(ogTitle(html)).toBe('Weather in Lviv, Ukraine · Weather App');
     expect(html).toContain('<title>Weather in Lviv, Ukraine · Weather App</title>');
     expect(html).toContain('<link rel="canonical" href="https://weather.example/search/702550" />');

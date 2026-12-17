@@ -1,5 +1,11 @@
 import { useCallback } from 'react';
-import { keepPreviousData, useQuery, useQueryClient, type Query } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+  type Query,
+  type QueryClient
+} from '@tanstack/react-query';
 import {
   getAirQuality,
   getForecast,
@@ -53,8 +59,16 @@ export interface CurrentPlace {
 /** Prefix of every current-place query (one per language): use it to invalidate or reset. */
 export const CURRENT_PLACE_QUERY_KEY = ['current-place'] as const;
 
+/** Any language's cached current place: its coordinates and fallback hold for every language. */
+function cachedCurrentPlace(queryClient: QueryClient): CurrentPlace | undefined {
+  return queryClient
+    .getQueriesData<CurrentPlace>({ queryKey: CURRENT_PLACE_QUERY_KEY })
+    .find(([, data]) => data !== undefined)?.[1];
+}
+
 export function useCurrentPlace() {
   const language = useLanguage();
+  const queryClient = useQueryClient();
   return useQuery({
     // Per language, because the place name comes back in it.
     queryKey: [...CURRENT_PLACE_QUERY_KEY, language],
@@ -66,13 +80,27 @@ export function useCurrentPlace() {
     networkMode: 'always',
     // React Query turns this off by default for networkMode 'always'.
     refetchOnReconnect: true,
+    // After a language switch keep showing the forecast while the name is translated.
+    placeholderData: () => cachedCurrentPlace(queryClient),
     queryFn: async ({ signal }): Promise<CurrentPlace> => {
+      // A language switch only needs the name again: don't ask the browser for the location twice.
+      // useRedetectLocation resets every entry, so a deliberate retry still gets fresh coordinates.
+      const cached = cachedCurrentPlace(queryClient);
+      if (cached?.fallbackReason) {
+        return { place: defaultPlace(language), fallbackReason: cached.fallbackReason };
+      }
+
       let coords;
-      try {
-        coords = await getCurrentCoordinates();
-      } catch (error) {
-        const reason = error instanceof GeolocationUnavailableError ? error.reason : 'unavailable';
-        return { place: defaultPlace(language), fallbackReason: reason };
+      if (cached) {
+        coords = { latitude: cached.place.latitude, longitude: cached.place.longitude };
+      } else {
+        try {
+          coords = await getCurrentCoordinates();
+        } catch (error) {
+          const reason =
+            error instanceof GeolocationUnavailableError ? error.reason : 'unavailable';
+          return { place: defaultPlace(language), fallbackReason: reason };
+        }
       }
 
       try {
@@ -141,10 +169,17 @@ export function useAirQuality(place: Place) {
 
 export function usePlace(id: number | undefined) {
   const language = useLanguage();
-  return useQuery({
+  const queryClient = useQueryClient();
+  return useQuery<Place>({
     queryKey: ['place', id, language],
     enabled: id !== undefined,
     staleTime: Infinity,
+    // The same place in another language stands in until (or, offline, instead of) the
+    // translated name, so a language switch never hides a forecast that is already cached.
+    placeholderData: () =>
+      queryClient
+        .getQueriesData<Place>({ queryKey: ['place', id] })
+        .find(([, data]) => data !== undefined)?.[1],
     queryFn: ({ signal }) => {
       if (id === undefined) throw new Error('Place id is required');
       return getPlaceById(id, language, signal);
