@@ -12,6 +12,13 @@ function leafPaths(value: unknown, prefix = ''): string[] {
   );
 }
 
+function leafEntries(value: unknown, prefix = ''): [string, unknown][] {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return [[prefix, value]];
+  return Object.entries(value).flatMap(([key, child]) =>
+    leafEntries(child, prefix ? `${prefix}.${key}` : key)
+  );
+}
+
 function leafValues(value: unknown): unknown[] {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return [value];
   return Object.values(value).flatMap(leafValues);
@@ -29,6 +36,18 @@ describe.each(LANGUAGES)('%s messages', language => {
   it('has no empty strings', () => {
     const empty = leafValues(messages).filter(value => value === '');
     expect(empty).toEqual([]);
+  });
+
+  // Every template renders: no missing interpolation, no "undefined" or "NaN" in the text.
+  it.each(
+    leafEntries(MESSAGES[language]).filter(
+      (entry): entry is [string, (...args: unknown[]) => unknown] => typeof entry[1] === 'function'
+    )
+  )('renders %s', (_path, template) => {
+    // Numbers come first in every template; 'celsius' covers the temperature unit argument.
+    const text = template(2, 'celsius');
+    expect(typeof text).toBe('string');
+    expect(text).not.toMatch(/undefined|NaN|^$/);
   });
 
   it('has all 16 compass points', () => {
