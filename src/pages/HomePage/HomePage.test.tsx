@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import HomePage, { HOME_FORECAST_DAYS } from './HomePage';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { makeForecastResponse } from '../../test/fixtures';
+import { useLanguageStore } from '../../store/languageStore';
 
 function stubGeolocation(impl: Geolocation['getCurrentPosition']) {
   vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: impl } });
@@ -47,6 +48,46 @@ describe('HomePage', () => {
       '/search'
     );
     expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
+  });
+
+  it('explains the fallback in Russian and names the default city in Russian', async () => {
+    useLanguageStore.setState({ language: 'ru' });
+    stubGeolocation((_success, failure) =>
+      failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
+    );
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS)) });
+
+    renderWithProviders(<HomePage />);
+
+    expect(await screen.findByText(/доступ к местоположению запрещён/i)).toHaveTextContent(
+      'Показываем погоду для города Киев.'
+    );
+    expect(await screen.findByRole('heading', { name: 'Киев' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: `Прогноз на ${HOME_FORECAST_DAYS} дней` })
+    ).toBeInTheDocument();
+  });
+
+  it('asks for the city name again in the new language after a switch', async () => {
+    stubGeolocation(success =>
+      success({ coords: { latitude: 49.84, longitude: 24.03 } } as GeolocationPosition)
+    );
+    const fetchMock = mockFetch({
+      'localityLanguage=ru': () => jsonResponse({ city: 'Львов', countryName: 'Украина' }),
+      'reverse-geocode-client': () => jsonResponse({ city: 'Lviv', countryName: 'Ukraine' }),
+      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+    });
+
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Lviv' })).toBeInTheDocument();
+
+    act(() => useLanguageStore.setState({ language: 'ru' }));
+
+    expect(await screen.findByRole('heading', { name: 'Львов' })).toBeInTheDocument();
+    // The forecast itself doesn't depend on the language and isn't fetched again.
+    expect(
+      fetchMock.mock.calls.filter(([url]) => String(url).includes('v1/forecast'))
+    ).toHaveLength(1);
   });
 
   it('still shows the forecast when reverse geocoding fails', async () => {

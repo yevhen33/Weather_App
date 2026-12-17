@@ -147,7 +147,7 @@ describe('unit formatting', () => {
     expect(formatPrecipitation(0.04, imperial)).toBe('0.04 in');
     expect(formatPrecipitation(1.2, { ...imperial, precipitation: 'mm' })).toBe('1.2 mm');
     expect(formatWindSpeed(null, imperial)).toBe('—');
-    expect(describeTemperature(-4, 'Fahrenheit')).toBe('minus 4 degrees Fahrenheit');
+    expect(describeTemperature(-4, 'fahrenheit')).toBe('minus 4 degrees Fahrenheit');
   });
 });
 

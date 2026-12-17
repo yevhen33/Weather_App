@@ -84,6 +84,37 @@ describe('reverseGeocode', () => {
   });
 });
 
+describe('language', () => {
+  it('asks every geocoding service for names in the UI language', async () => {
+    const fetchMock = mockFetch({
+      'v1/search': () => jsonResponse({ results: [kyivResult] }),
+      'v1/get': () => jsonResponse(kyivResult),
+      'reverse-geocode-client': () => jsonResponse({ city: 'Львов', countryName: 'Украина' })
+    });
+
+    await searchPlaces('Киев', 'ru');
+    await getPlaceById(703448, 'ru');
+    await reverseGeocode(49.84, 24.03, 'ru');
+
+    const [search, get, reverse] = fetchMock.mock.calls.map(([input]) => new URL(String(input)));
+    expect(search?.searchParams.get('language')).toBe('ru');
+    expect(get?.searchParams.get('language')).toBe('ru');
+    expect(reverse?.searchParams.get('localityLanguage')).toBe('ru');
+  });
+
+  it('defaults to English', async () => {
+    const fetchMock = mockFetch({ 'v1/search': () => jsonResponse({ results: [] }) });
+    await searchPlaces('Kyiv');
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(url.searchParams.get('language')).toBe('en');
+  });
+
+  it('leaves the name empty when the service has none, for the UI to fill in', async () => {
+    mockFetch({ 'reverse-geocode-client': () => jsonResponse({ countryName: 'Ukraine' }) });
+    await expect(reverseGeocode(50, 30)).resolves.toMatchObject({ name: '' });
+  });
+});
+
 describe('getForecast', () => {
   it('requests metric wind speed, local timezone and the given number of days', async () => {
     const fetchMock = mockFetch({

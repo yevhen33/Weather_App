@@ -1,4 +1,5 @@
 import type { PollenType } from '../api/types';
+import { en, type Messages } from '../i18n/messages/en';
 
 /** Visual severity shared by UV, AQI and pollen badges. */
 export type Severity = 'good' | 'moderate' | 'poor';
@@ -8,53 +9,67 @@ export interface Level {
   severity: Severity;
 }
 
-interface Band extends Level {
+interface Band<K extends string> {
   /** Upper bound, exclusive. */
   below: number;
+  key: K;
+  severity: Severity;
 }
 
-function classify(value: number, bands: Band[], top: Level): Level {
-  const band = bands.find(candidate => value < candidate.below);
-  return band ? { label: band.label, severity: band.severity } : top;
+function classify<K extends string>(
+  value: number,
+  bands: Band<K>[],
+  top: Band<K>,
+  labels: Record<K, string>
+): Level {
+  const band = bands.find(candidate => value < candidate.below) ?? top;
+  return { label: labels[band.key], severity: band.severity };
 }
+
+type UvKey = keyof Messages['levels']['uv'];
+type AqiKey = keyof Messages['levels']['aqi'];
+type PollenLevelKey = keyof Messages['levels']['pollen'];
 
 // WHO UV index categories.
-const UV_BANDS: Band[] = [
-  { below: 3, label: 'Low', severity: 'good' },
-  { below: 6, label: 'Moderate', severity: 'moderate' },
-  { below: 8, label: 'High', severity: 'poor' },
-  { below: 11, label: 'Very high', severity: 'poor' }
+const UV_BANDS: Band<UvKey>[] = [
+  { below: 3, key: 'low', severity: 'good' },
+  { below: 6, key: 'moderate', severity: 'moderate' },
+  { below: 8, key: 'high', severity: 'poor' },
+  { below: 11, key: 'veryHigh', severity: 'poor' }
 ];
+const UV_TOP: Band<UvKey> = { below: Infinity, key: 'extreme', severity: 'poor' };
 
-export function uvLevel(value: number): Level {
+export function uvLevel(value: number, t: Messages = en): Level {
   // UV is reported with decimals; the scale is defined on whole numbers.
-  return classify(Math.round(value), UV_BANDS, { label: 'Extreme', severity: 'poor' });
+  return classify(Math.round(value), UV_BANDS, UV_TOP, t.levels.uv);
 }
 
 // European Air Quality Index bands (EEA).
-const EUROPEAN_AQI_BANDS: Band[] = [
-  { below: 20, label: 'Good', severity: 'good' },
-  { below: 40, label: 'Fair', severity: 'good' },
-  { below: 60, label: 'Moderate', severity: 'moderate' },
-  { below: 80, label: 'Poor', severity: 'poor' },
-  { below: 100, label: 'Very poor', severity: 'poor' }
+const EUROPEAN_AQI_BANDS: Band<AqiKey>[] = [
+  { below: 20, key: 'good', severity: 'good' },
+  { below: 40, key: 'fair', severity: 'good' },
+  { below: 60, key: 'moderate', severity: 'moderate' },
+  { below: 80, key: 'poor', severity: 'poor' },
+  { below: 100, key: 'veryPoor', severity: 'poor' }
 ];
+const EUROPEAN_AQI_TOP: Band<AqiKey> = { below: Infinity, key: 'extremelyPoor', severity: 'poor' };
 
 // US EPA AQI categories.
-const US_AQI_BANDS: Band[] = [
-  { below: 51, label: 'Good', severity: 'good' },
-  { below: 101, label: 'Moderate', severity: 'moderate' },
-  { below: 151, label: 'Unhealthy for sensitive groups', severity: 'poor' },
-  { below: 201, label: 'Unhealthy', severity: 'poor' },
-  { below: 301, label: 'Very unhealthy', severity: 'poor' }
+const US_AQI_BANDS: Band<AqiKey>[] = [
+  { below: 51, key: 'good', severity: 'good' },
+  { below: 101, key: 'moderate', severity: 'moderate' },
+  { below: 151, key: 'unhealthyForSensitive', severity: 'poor' },
+  { below: 201, key: 'unhealthy', severity: 'poor' },
+  { below: 301, key: 'veryUnhealthy', severity: 'poor' }
 ];
+const US_AQI_TOP: Band<AqiKey> = { below: Infinity, key: 'hazardous', severity: 'poor' };
 
 export type AqiScale = 'european' | 'us';
 
-export function aqiLevel(value: number, scale: AqiScale): Level {
+export function aqiLevel(value: number, scale: AqiScale, t: Messages = en): Level {
   return scale === 'european'
-    ? classify(value, EUROPEAN_AQI_BANDS, { label: 'Extremely poor', severity: 'poor' })
-    : classify(value, US_AQI_BANDS, { label: 'Hazardous', severity: 'poor' });
+    ? classify(value, EUROPEAN_AQI_BANDS, EUROPEAN_AQI_TOP, t.levels.aqi)
+    : classify(value, US_AQI_BANDS, US_AQI_TOP, t.levels.aqi);
 }
 
 // Approximate allergy thresholds in grains/m³; tree pollen needs far higher counts than weeds or grass.
@@ -67,41 +82,37 @@ const POLLEN_THRESHOLDS: Record<PollenType, { low: number; high: number }> = {
   ragweed: { low: 5, high: 50 }
 };
 
-export function pollenLevel(type: PollenType, value: number): Level {
+export function pollenLevel(type: PollenType, value: number, t: Messages = en): Level {
   const { low, high } = POLLEN_THRESHOLDS[type];
+  const bands: Band<PollenLevelKey>[] = [
+    { below: low, key: 'low', severity: 'good' },
+    { below: high, key: 'moderate', severity: 'moderate' }
+  ];
   return classify(
     value,
-    [
-      { below: low, label: 'Low', severity: 'good' },
-      { below: high, label: 'Moderate', severity: 'moderate' }
-    ],
-    { label: 'High', severity: 'poor' }
+    bands,
+    { below: Infinity, key: 'high', severity: 'poor' },
+    t.levels.pollen
   );
 }
-
-export const POLLEN_LABELS: Record<PollenType, string> = {
-  alder: 'Alder',
-  birch: 'Birch',
-  olive: 'Olive',
-  grass: 'Grass',
-  mugwort: 'Mugwort',
-  ragweed: 'Ragweed'
-};
 
 /** Below this change over 3 hours (hPa) pressure counts as steady. */
 const STEADY_PRESSURE_DELTA = 1;
 
-export function describePressureTrend(trend: number | null): string | null {
+export type PressureTrend = keyof Messages['pressureTrend'];
+
+export function describePressureTrend(trend: number | null): PressureTrend | null {
   if (trend === null) return null;
   if (Math.abs(trend) < STEADY_PRESSURE_DELTA) return 'steady';
   return trend > 0 ? 'rising' : 'falling';
 }
 
 /** "8 h 3 min" */
-export function formatDuration(seconds: number | null): string {
+export function formatDuration(seconds: number | null, t: Messages = en): string {
   if (seconds === null) return '—';
   const totalMinutes = Math.round(seconds / 60);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+  const { hours: h, minutes: min } = t.units;
+  return minutes === 0 ? `${hours} ${h}` : `${hours} ${h} ${minutes} ${min}`;
 }

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { FeedbackForm } from './FeedbackForm';
 import { readSubmissions } from '../../lib/submissions';
 import { renderWithProviders } from '../../test/utils';
+import { act } from '@testing-library/react';
+import { useLanguageStore } from '../../store/languageStore';
 
 async function fillValidForm() {
   await userEvent.type(screen.getByLabelText(/full name/i), 'Yevhen');
@@ -69,6 +71,20 @@ describe('FeedbackForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText(/could not save your feedback/i)).toBeInTheDocument();
+  });
+
+  it('translates validation errors already on screen when the language changes', async () => {
+    renderWithProviders(<FeedbackForm />);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Email is required')).toBeInTheDocument();
+
+    act(() => useLanguageStore.setState({ language: 'ru' }));
+
+    expect(screen.getByText('Укажите email')).toBeInTheDocument();
+    expect(screen.getByLabelText(/имя и фамилия/i)).toHaveAccessibleDescription(
+      'Введите не меньше 2 символов'
+    );
+    expect(screen.getByRole('button', { name: 'Сохранить' })).toBeInTheDocument();
   });
 
   it('links the consent checkbox to our own privacy page', () => {

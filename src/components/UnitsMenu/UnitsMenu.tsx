@@ -7,7 +7,8 @@ import {
   WIND_SPEED_UNITS,
   type Units
 } from '../../store/unitsStore';
-import { PRECIPITATION_LABELS, TEMPERATURE_LABELS, WIND_SPEED_LABELS } from '../../lib/units';
+import { TEMPERATURE_SYMBOLS } from '../../lib/units';
+import { useT } from '../../i18n';
 import './UnitsMenu.scss';
 
 interface UnitGroupProps<K extends keyof Units> {
@@ -49,6 +50,7 @@ function UnitGroup<K extends keyof Units>({
 
 /** Header popover for °C/°F, wind speed and precipitation units. */
 export function UnitsMenu(): ReactElement {
+  const t = useT();
   const units = useUnits();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -71,8 +73,8 @@ export function UnitsMenu(): ReactElement {
     }
   };
 
-  const temperatureLabel = `°${TEMPERATURE_LABELS[units.temperature].symbol}`;
-  const windLabel = WIND_SPEED_LABELS[units.windSpeed];
+  const temperatureLabel = `°${TEMPERATURE_SYMBOLS[units.temperature]}`;
+  const windLabel = t.units.windSpeedLabels[units.windSpeed];
   const summary = `${temperatureLabel}, ${windLabel}`;
 
   return (
@@ -85,7 +87,7 @@ export function UnitsMenu(): ReactElement {
         className="units-menu__toggle"
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-label={`Units: ${summary}`}
+        aria-label={t.units.menuLabel(summary)}
         onClick={() => setIsOpen(open => !open)}>
         {temperatureLabel}
         {/* Hidden on phones so the header fits 320–375 px; the aria-label keeps the full text. */}
@@ -94,21 +96,21 @@ export function UnitsMenu(): ReactElement {
       <div id={panelId} className="units-menu__panel" hidden={!isOpen}>
         <UnitGroup
           name="temperature"
-          legend="Temperature"
+          legend={t.units.temperature}
           options={TEMPERATURE_UNITS}
-          labelFor={unit => `°${TEMPERATURE_LABELS[unit].symbol}`}
+          labelFor={unit => `°${TEMPERATURE_SYMBOLS[unit]}`}
         />
         <UnitGroup
           name="windSpeed"
-          legend="Wind speed"
+          legend={t.units.windSpeed}
           options={WIND_SPEED_UNITS}
-          labelFor={unit => WIND_SPEED_LABELS[unit]}
+          labelFor={unit => t.units.windSpeedLabels[unit]}
         />
         <UnitGroup
           name="precipitation"
-          legend="Precipitation"
+          legend={t.units.precipitation}
           options={PRECIPITATION_UNITS}
-          labelFor={unit => PRECIPITATION_LABELS[unit]}
+          labelFor={unit => t.units.precipitationLabels[unit]}
         />
       </div>
     </div>

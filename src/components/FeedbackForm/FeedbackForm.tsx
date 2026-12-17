@@ -7,6 +7,8 @@ import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
 import { reportError } from '../../lib/monitoring';
 import { LocalSaveNote } from '../FormField/LocalSaveNote';
+import { useT } from '../../i18n';
+import { translateValidation } from '../../i18n/validation';
 import {
   feedbackSchema,
   RATINGS,
@@ -26,6 +28,8 @@ const DEFAULT_VALUES: FeedbackFormInput = {
 
 export function FeedbackForm(): ReactElement {
   const [status, setStatus] = useState<SubmitStatus>('idle');
+  const t = useT();
+  const text = t.forms.feedback;
   const {
     register,
     handleSubmit,
@@ -50,27 +54,35 @@ export function FeedbackForm(): ReactElement {
 
   return (
     <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2 className="form__title text-gradient">Leave feedback</h2>
+      <h2 className="form__title text-gradient">{text.title}</h2>
       <LocalSaveNote />
 
-      <FormField id="feedback-name" label="Full name" required error={errors.name?.message}>
+      <FormField
+        id="feedback-name"
+        label={t.forms.fullName}
+        required
+        error={translateValidation(errors.name?.message, t)}>
         <input type="text" autoComplete="name" {...register('name')} />
       </FormField>
 
-      <FormField id="feedback-email" label="Email" required error={errors.email?.message}>
+      <FormField
+        id="feedback-email"
+        label={text.email}
+        required
+        error={translateValidation(errors.email?.message, t)}>
         <input type="email" autoComplete="email" {...register('email')} />
       </FormField>
 
       <FormField
         id="feedback-rating"
-        label="How would you rate the app?"
+        label={text.rating}
         required
-        error={errors.rating?.message}>
+        error={translateValidation(errors.rating?.message, t)}>
         <select {...register('rating')}>
-          <option value="">Choose one of the options</option>
+          <option value="">{text.ratingPlaceholder}</option>
           {RATINGS.map(rating => (
-            <option key={rating.value} value={rating.value}>
-              {rating.label}
+            <option key={rating} value={rating}>
+              {text.ratings[rating]}
             </option>
           ))}
         </select>
@@ -78,9 +90,9 @@ export function FeedbackForm(): ReactElement {
 
       <FormField
         id="feedback-message"
-        label="Your message"
-        hint="Optional, at least 10 characters."
-        error={errors.message?.message}>
+        label={text.message}
+        hint={text.messageHint}
+        error={translateValidation(errors.message?.message, t)}>
         <textarea {...register('message')} />
       </FormField>
 
@@ -93,27 +105,28 @@ export function FeedbackForm(): ReactElement {
             {...register('terms')}
           />
           <span>
-            I agree with the <Link to="/privacy">privacy policy</Link>
+            {text.termsBefore}
+            <Link to="/privacy">{text.termsLink}</Link>
           </span>
         </label>
         {errors.terms && (
           <p id="feedback-terms-error" className="form-field__error">
-            {errors.terms.message}
+            {translateValidation(errors.terms.message, t)}
           </p>
         )}
       </div>
 
       <div className="form__actions">
         <Button type="submit" disabled={isSubmitting}>
-          Save
+          {t.common.save}
         </Button>
       </div>
 
       <p
         className={`form__status form__status--${status === 'error' ? 'error' : 'success'}`}
         role="status">
-        {status === 'success' && 'Thank you! Your feedback is saved in this browser.'}
-        {status === 'error' && 'Could not save your feedback. Please try again.'}
+        {status === 'success' && text.saved}
+        {status === 'error' && text.saveFailed}
       </p>
     </form>
   );

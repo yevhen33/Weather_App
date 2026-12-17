@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { useIsFavorite, usePlacesStore, type SavedPlace } from '../../store/placesStore';
 import { Icon } from '../Icon/Icon';
+import { useT } from '../../i18n';
 import './FavoriteButton.scss';
 
 interface FavoriteButtonProps {
@@ -11,6 +12,7 @@ interface FavoriteButtonProps {
 export function FavoriteButton({ place }: FavoriteButtonProps): ReactElement {
   const isFavorite = useIsFavorite(place.id);
   const toggleFavorite = usePlacesStore(state => state.toggleFavorite);
+  const t = useT();
 
   return (
     <button
@@ -19,7 +21,7 @@ export function FavoriteButton({ place }: FavoriteButtonProps): ReactElement {
       aria-pressed={isFavorite}
       onClick={() => toggleFavorite(place)}>
       <Icon name="star" size={18} className="favorite-button__icon" />
-      Favorite
+      {t.places.favorite}
     </button>
   );
 }

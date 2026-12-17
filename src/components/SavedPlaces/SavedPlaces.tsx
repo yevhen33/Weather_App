@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { usePlacesStore } from '../../store/placesStore';
 import { formatPlaceSubtitle } from '../../lib/format';
 import { Icon } from '../Icon/Icon';
+import { useT } from '../../i18n';
 import './SavedPlaces.scss';
 
 /** Favorites (with reorder/remove) and recently viewed cities, shown on the Search page. */
@@ -12,6 +13,7 @@ export function SavedPlaces(): ReactElement | null {
   const removeFavorite = usePlacesStore(state => state.removeFavorite);
   const moveFavorite = usePlacesStore(state => state.moveFavorite);
   const clearRecents = usePlacesStore(state => state.clearRecents);
+  const t = useT();
 
   if (favorites.length === 0 && recents.length === 0) return null;
 
@@ -20,7 +22,7 @@ export function SavedPlaces(): ReactElement | null {
       {favorites.length > 0 && (
         <section className="saved-places__section" aria-labelledby="favorites-title">
           <h2 id="favorites-title" className="saved-places__title">
-            Favorites
+            {t.places.favorites}
           </h2>
           <ul className="saved-places__favorites">
             {favorites.map((place, index) => (
@@ -33,7 +35,7 @@ export function SavedPlaces(): ReactElement | null {
                   <button
                     type="button"
                     className="saved-places__icon-button"
-                    aria-label={`Move ${place.name} up`}
+                    aria-label={t.places.moveUp(place.name)}
                     aria-disabled={index === 0 || undefined}
                     onClick={() => moveFavorite(place.id, -1)}>
                     <Icon name="chevron-up" size={18} />
@@ -41,7 +43,7 @@ export function SavedPlaces(): ReactElement | null {
                   <button
                     type="button"
                     className="saved-places__icon-button"
-                    aria-label={`Move ${place.name} down`}
+                    aria-label={t.places.moveDown(place.name)}
                     aria-disabled={index === favorites.length - 1 || undefined}
                     onClick={() => moveFavorite(place.id, 1)}>
                     <Icon name="chevron-down" size={18} />
@@ -49,7 +51,7 @@ export function SavedPlaces(): ReactElement | null {
                   <button
                     type="button"
                     className="saved-places__icon-button"
-                    aria-label={`Remove ${place.name} from favorites`}
+                    aria-label={t.places.remove(place.name)}
                     onClick={() => removeFavorite(place.id)}>
                     <Icon name="close" size={18} />
                   </button>
@@ -64,10 +66,10 @@ export function SavedPlaces(): ReactElement | null {
         <section className="saved-places__section" aria-labelledby="recents-title">
           <div className="saved-places__heading-row">
             <h2 id="recents-title" className="saved-places__title">
-              Recently viewed
+              {t.places.recent}
             </h2>
             <button type="button" className="saved-places__clear" onClick={clearRecents}>
-              Clear
+              {t.places.clear}
             </button>
           </div>
           <ul className="saved-places__chips">
@@ -89,10 +91,11 @@ export function SavedPlaces(): ReactElement | null {
 /** Compact quick links to favorite cities (Home page). */
 export function FavoriteLinks(): ReactElement | null {
   const favorites = usePlacesStore(state => state.favorites);
+  const t = useT();
   if (favorites.length === 0) return null;
 
   return (
-    <nav className="saved-places__quick" aria-label="Favorite cities">
+    <nav className="saved-places__quick" aria-label={t.places.favoriteCities}>
       <ul className="saved-places__chips">
         {favorites.map(place => (
           <li key={place.id}>

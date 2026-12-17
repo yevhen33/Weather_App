@@ -1,5 +1,6 @@
 import { buildUrl, fetchJson } from './http';
 import type { Units } from '../store/unitsStore';
+import { DEFAULT_LANGUAGE, type Language } from '../i18n/languages';
 import {
   airQualityResponseSchema,
   forecastResponseSchema,
@@ -86,35 +87,49 @@ export function toPlace(result: GeocodingResult): Place {
   };
 }
 
-export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+export async function searchPlaces(
+  query: string,
+  language: Language = DEFAULT_LANGUAGE,
+  signal?: AbortSignal
+): Promise<Place[]> {
   const name = query.trim();
   if (name.length < MIN_SEARCH_LENGTH) return [];
 
   const data = await fetchJson(
-    buildUrl(GEOCODING_SEARCH_URL, { name, count: 10, language: 'en', format: 'json' }),
+    buildUrl(GEOCODING_SEARCH_URL, { name, count: 10, language, format: 'json' }),
     geocodingSearchResponseSchema,
     signal
   );
   return (data.results ?? []).map(toPlace);
 }
 
-export async function getPlaceById(id: number, signal?: AbortSignal): Promise<Place> {
-  const data = await fetchJson(buildUrl(GEOCODING_GET_URL, { id }), geocodingResultSchema, signal);
+export async function getPlaceById(
+  id: number,
+  language: Language = DEFAULT_LANGUAGE,
+  signal?: AbortSignal
+): Promise<Place> {
+  const data = await fetchJson(
+    buildUrl(GEOCODING_GET_URL, { id, language }),
+    geocodingResultSchema,
+    signal
+  );
   return toPlace(data);
 }
 
 export async function reverseGeocode(
   latitude: number,
   longitude: number,
+  language: Language = DEFAULT_LANGUAGE,
   signal?: AbortSignal
 ): Promise<Place> {
   const data = await fetchJson(
-    buildUrl(REVERSE_GEOCODE_URL, { latitude, longitude, localityLanguage: 'en' }),
+    buildUrl(REVERSE_GEOCODE_URL, { latitude, longitude, localityLanguage: language }),
     reverseGeocodeResponseSchema,
     signal
   );
   return {
-    name: data.city || data.locality || 'Your location',
+    // Empty when the service knows no name here; the UI shows "Your location" in its language.
+    name: data.city || data.locality || '',
     country: data.countryName,
     region: data.principalSubdivision,
     latitude,

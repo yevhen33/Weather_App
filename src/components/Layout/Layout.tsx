@@ -5,6 +5,8 @@ import { reportError } from '../../lib/monitoring';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
+import { LanguageSwitcher } from '../LanguageSwitcher/LanguageSwitcher';
+import { useT } from '../../i18n';
 import { UnitsMenu } from '../UnitsMenu/UnitsMenu';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
@@ -14,10 +16,10 @@ import { useRouteAnnouncerStore } from '../../store/routeAnnouncerStore';
 import './Layout.scss';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home' },
-  { to: '/search', label: 'Search' },
-  { to: '/about', label: 'About' },
-  { to: '/contacts', label: 'Contacts' }
+  { to: '/', key: 'home' },
+  { to: '/search', key: 'search' },
+  { to: '/about', key: 'about' },
+  { to: '/contacts', key: 'contacts' }
 ] as const;
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
@@ -25,6 +27,7 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
 }
 
 export function Layout(): ReactElement {
+  const t = useT();
   const location = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const previousPathRef = useRef(location.pathname);
@@ -41,14 +44,14 @@ export function Layout(): ReactElement {
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t.layout.skipToContent}
       </a>
       <header className="site-header">
         <div className="container site-header__inner">
           <Link to="/" className="site-header__logo text-gradient">
             Weather
           </Link>
-          <nav className="site-nav" aria-label="Main">
+          <nav className="site-nav" aria-label={t.layout.mainNav}>
             <ul className="site-nav__list">
               {NAV_ITEMS.map(item => (
                 <li key={item.to}>
@@ -58,7 +61,7 @@ export function Layout(): ReactElement {
                     end={item.to === '/'}
                     onPointerEnter={() => prefetchRoute(item.to)}
                     onFocus={() => prefetchRoute(item.to)}>
-                    {item.label}
+                    {t.layout.nav[item.key]}
                   </NavLink>
                 </li>
               ))}
@@ -66,6 +69,7 @@ export function Layout(): ReactElement {
           </nav>
           <div className="site-header__actions">
             <UnitsMenu />
+            <LanguageSwitcher />
             <ThemeSwitcher />
           </div>
         </div>
@@ -87,7 +91,7 @@ export function Layout(): ReactElement {
                 })
               }
               fallbackRender={({ error, resetErrorBoundary }) => (
-                <ErrorState message={toUserMessage(error)} onRetry={resetErrorBoundary} />
+                <ErrorState message={toUserMessage(error, t)} onRetry={resetErrorBoundary} />
               )}>
               <Suspense fallback={<Spinner />}>
                 <Outlet />
@@ -100,10 +104,11 @@ export function Layout(): ReactElement {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <span>
-            Weather App © {new Date().getFullYear()} · <Link to="/privacy">Privacy</Link>
+            {t.layout.copyright(new Date().getFullYear())} ·{' '}
+            <Link to="/privacy">{t.layout.privacy}</Link>
           </span>
           <span>
-            Weather data by{' '}
+            {t.layout.weatherDataBy}{' '}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
               Open-Meteo.com
             </a>
