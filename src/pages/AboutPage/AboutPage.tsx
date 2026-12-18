@@ -10,6 +10,7 @@ import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
 import './AboutPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useT } from '../../i18n';
+import { usePageT } from '../../i18n/pages';
 import { isMonitoringEnabled } from '../../lib/monitoring';
 
 const ILLUSTRATIONS: Record<AboutIllustration, string> = {
@@ -20,7 +21,8 @@ const ILLUSTRATIONS: Record<AboutIllustration, string> = {
 
 export default function AboutPage(): ReactElement {
   const t = useT();
-  const text = t.about;
+  const pageText = usePageT();
+  const text = pageText.about;
   usePageMeta(text.meta.title, text.meta.description);
   const navigate = useNavigate();
 

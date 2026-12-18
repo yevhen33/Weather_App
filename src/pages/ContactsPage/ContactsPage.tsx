@@ -5,10 +5,10 @@ import { FeedbackForm } from '../../components/FeedbackForm/FeedbackForm';
 import { ProjectLinks } from '../../components/ProjectLinks/ProjectLinks';
 import './ContactsPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { useT } from '../../i18n';
+import { usePageT } from '../../i18n/pages';
 
 export default function ContactsPage(): ReactElement {
-  const t = useT();
+  const t = usePageT();
   usePageMeta(t.contacts.meta.title, t.contacts.meta.description);
   return (
     <div className="page contacts">

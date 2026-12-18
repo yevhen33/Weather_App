@@ -1,3 +1,6 @@
+import * as i18n from '../i18n';
+import * as monitoring from '../lib/monitoring';
+import { useLanguageStore } from '../store/languageStore';
 import { prefetchLikelyRoutes, prefetchRoute, routeModules } from './routeModules';
 
 describe('route prefetching', () => {
@@ -33,5 +36,21 @@ describe('route prefetching', () => {
     vi.spyOn(routeModules, 'contacts').mockRejectedValue(new Error('chunk 404'));
     prefetchRoute('/contacts');
     await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+  });
+});
+
+describe('texts of secondary pages', () => {
+  it('load together with the page, in the selected language', async () => {
+    useLanguageStore.setState({ language: 'ru' });
+    const load = vi.spyOn(i18n, 'loadPageMessages');
+    await routeModules.about();
+    expect(load).toHaveBeenCalledWith('ru');
+  });
+
+  it('do not block the page when they fail to load', async () => {
+    const report = vi.spyOn(monitoring, 'reportError').mockImplementation(() => {});
+    vi.spyOn(i18n, 'loadPageMessages').mockRejectedValue(new Error('chunk 404'));
+    await expect(routeModules.privacy()).resolves.toHaveProperty('default');
+    expect(report).toHaveBeenCalled();
   });
 });
