@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { TextArea, TextField } from './TextField.tsx';
+import { Select, TextArea, TextField } from './TextField.tsx';
 
 describe('TextField', () => {
   it('connects the label, hint and error to the input', () => {
@@ -29,5 +29,17 @@ describe('TextField', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAccessibleDescription(
       'Goes to the author Optional'
     );
+  });
+
+  it('wraps a native list', () => {
+    render(
+      <Select label="Where" hint="Your cities" defaultValue="b">
+        <option value="a">Kyiv</option>
+        <option value="b">Lviv</option>
+      </Select>
+    );
+    const select = screen.getByRole('combobox', { name: 'Where' });
+    expect(select).toHaveDisplayValue('Lviv');
+    expect(select).toHaveAccessibleDescription('Your cities');
   });
 });

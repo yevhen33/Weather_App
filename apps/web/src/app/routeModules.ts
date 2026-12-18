@@ -32,7 +32,8 @@ export const lazyModules = {
   searchPanel: () => import('../components/SearchBox/SearchPanel'),
   settingsPanel: () => import('../components/SettingsMenu/SettingsPanel'),
   settingsSheet: () => import('../components/SettingsMenu/SettingsSheet'),
-  loadedWeather: () => import('../components/WeatherView/LoadedWeather')
+  loadedWeather: () => import('../components/WeatherView/LoadedWeather'),
+  nearbyNews: () => withPageMessages(import('../components/NearbyNews/NearbyNews'))
 } as const;
 
 const PATH_MODULES: Record<string, keyof typeof routeModules> = {

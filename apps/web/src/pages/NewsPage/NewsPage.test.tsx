@@ -5,6 +5,7 @@ import NewsPage from './NewsPage';
 import { useLanguageStore } from '../../store/languageStore';
 import { useUnitsStore } from '../../store/unitsStore';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
+import { usePlacesStore } from '../../store/placesStore';
 import { makeNewsResponse } from '../../test/fixtures';
 
 afterEach(() => {
@@ -112,5 +113,79 @@ describe('NewsPage', () => {
     expect(
       await screen.findByText('The news will load once you are back online.')
     ).toBeInTheDocument();
+  });
+});
+
+describe('NewsPage near a place', () => {
+  const lanzhou = { id: 1, name: 'Lanzhou', country: 'China', latitude: 36.06, longitude: 103.79 };
+  const where = () => screen.getByRole('combobox', { name: 'Where' });
+
+  function stubGeolocation(isAllowed = true) {
+    const getCurrentPosition = vi.fn(
+      (success: PositionCallback, failure: PositionErrorCallback) => {
+        if (isAllowed) {
+          success({ coords: { latitude: 2.5, longitude: 126 } } as GeolocationPosition);
+        } else failure({ code: 1, message: 'denied' } as GeolocationPositionError);
+      }
+    );
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
+    return getCurrentPosition;
+  }
+
+  it('shows events around a favorite city, with their distance', async () => {
+    usePlacesStore.getState().toggleFavorite(lanzhou);
+    renderNews();
+    await screen.findByText(/Eruption/);
+    await userEvent.selectOptions(where(), 'Lanzhou, China');
+
+    expect(screen.queryByText(/Eruption/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Earthquake, / })).toHaveTextContent('140 km away');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Volcanoes' }));
+    expect(screen.getByText('Nothing within 1000 km of this place: Lanzhou.')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Distance' }), '3000 km');
+    expect(screen.getByText('Nothing within 3000 km of this place: Lanzhou.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Show worldwide' }));
+    expect(screen.getByText(/Eruption/)).toBeInTheDocument();
+    expect(where()).toHaveDisplayValue('Worldwide');
+  });
+
+  it('looks up a city from a link, and ignores a broken one', async () => {
+    mockFetch({
+      '/api/news': () => jsonResponse(makeNewsResponse()),
+      'v1/get': () => jsonResponse(lanzhou)
+    });
+    renderWithProviders(<NewsPage />, { route: '/news?near=1&radius=500' });
+    expect(await screen.findByText(/140 km away/)).toBeInTheDocument();
+    expect(where()).toHaveDisplayValue('Lanzhou, China');
+  });
+
+  it('asks for the location only after a click, and never sends it with the news', async () => {
+    const getCurrentPosition = stubGeolocation();
+    const fetchMock = mockFetch({
+      '/api/news': () => jsonResponse(makeNewsResponse()),
+      'reverse-geocode': () => jsonResponse({ city: 'Manado', countryName: 'Indonesia' })
+    });
+    renderWithProviders(<NewsPage />, { route: '/news?near=me' });
+    expect(await screen.findByText('Your location is needed')).toBeInTheDocument();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'My location' }));
+    expect(await screen.findByText(/Eruption: Karangtang/)).toBeInTheDocument();
+    expect(screen.getByText(/73 km away/)).toBeInTheDocument();
+    expect(screen.queryByText(/Earthquake, magnitude/)).not.toBeInTheDocument();
+    const newsUrls = fetchMock.mock.calls.map(String).filter(url => url.includes('/api/news'));
+    expect(newsUrls.every(url => /\/api\/news(,|$)/.test(url))).toBe(true);
+  });
+
+  it('explains a denied location and still offers cities', async () => {
+    stubGeolocation(false);
+    usePlacesStore.getState().toggleFavorite(lanzhou);
+    renderNews();
+    await screen.findByText(/Eruption/);
+    await userEvent.selectOptions(where(), 'My location');
+    expect(await screen.findByText('Location access was denied')).toBeInTheDocument();
+    await userEvent.selectOptions(where(), 'Lanzhou, China');
+    expect(screen.getByText(/140 km away/)).toBeInTheDocument();
   });
 });

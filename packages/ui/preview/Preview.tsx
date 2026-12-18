@@ -8,6 +8,7 @@ import {
   Popover,
   RadioPills,
   SegmentedControl,
+  Select,
   TextArea,
   TextField
 } from '../src/index.ts';
@@ -73,6 +74,10 @@ function ThemePanel({ theme }: ThemePanelProps): ReactElement {
       <TextField label="Name" required />
       <TextField label="Email" type="email" defaultValue="anna@" error="Enter a valid email" />
       <TextField label="City" defaultValue="Lviv" disabled />
+      <Select label="Where" defaultValue="lviv">
+        <option value="kyiv">Kyiv</option>
+        <option value="lviv">Lviv</option>
+      </Select>
       <TextArea label="Message" hint="Optional, at least 10 characters." />
       <div className="flex flex-wrap gap-4">
         <Popover trigger="°C · EN" label="Settings">

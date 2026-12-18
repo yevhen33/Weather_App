@@ -6,7 +6,7 @@ import { usePageT } from '../../i18n/pages';
 import { formatNumber } from '../../lib/format';
 import type { NewsEvent } from '../../lib/newsSchema';
 import { oceanAt } from '../../lib/oceans';
-import { formatWindSpeed, toMetresPerSecond } from '../../lib/units';
+import { formatDistance, formatWindSpeed, toMetresPerSecond } from '../../lib/units';
 import { useUnits, type Units } from '../../store/unitsStore';
 import { EventIcon } from './EventIcon';
 
@@ -46,14 +46,20 @@ function EventTime({ event }: { event: NewsEvent }): ReactElement {
       ? { timeZone: 'UTC' }
       : { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
   return (
-    <time dateTime={event.time}>
+    <time dateTime={event.time} className="whitespace-nowrap">
       {new Date(event.time).toLocaleString(t.locale, { day: 'numeric', month: 'long', ...options })}
     </time>
   );
 }
 
+interface EventItemProps {
+  event: NewsEvent;
+  /** From the chosen place, km. */
+  distance?: number;
+}
+
 /** One event: what, where and when, with a link to its page at the source. */
-export function EventItem({ event }: { event: NewsEvent }): ReactElement {
+export function EventItem({ event, distance }: EventItemProps): ReactElement {
   const t = useT();
   const text = usePageT().news;
   const units = useUnits();
@@ -90,6 +96,14 @@ export function EventItem({ event }: { event: NewsEvent }): ReactElement {
           </span>
           <span className="text-sm text-text-muted">
             <EventTime event={event} />
+            {distance !== undefined && (
+              <>
+                {' · '}
+                <span className="whitespace-nowrap">
+                  {text.away(formatDistance(distance, units, t))}
+                </span>
+              </>
+            )}
           </span>
           <span className="sr-only">{t.common.opensInNewTab}</span>
         </span>

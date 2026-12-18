@@ -34,3 +34,28 @@ test('the last news opens offline and says how old it is', async ({ page }) => {
   await expect(page.getByText('Tropical cyclone Bertrand')).toBeVisible();
   await expect(page.getByText('Updated 10 min ago')).toBeVisible();
 });
+
+test.describe('near the user', () => {
+  // Close to the volcano of the fixtures.
+  const manado = { latitude: 2.5, longitude: 126 };
+  test.use({ geolocation: manado, permissions: ['geolocation'] });
+
+  test('the home page shows a nearby event and leads to the others', async ({ page }) => {
+    const newsUrls: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/api/news')) newsUrls.push(request.url());
+    });
+    await page.goto('/');
+    const card = page.getByRole('region', { name: 'Near here' });
+    await expect(card).toContainText('Eruption: Karangtang');
+    await card.getByRole('link', { name: 'All nearby events' }).click();
+
+    await expect(page).toHaveURL(/\/news\?near=me$/);
+    await expect(page.getByText(/73 km away/)).toBeVisible();
+    await expect(page.getByText('Earthquake, magnitude 6.5')).toHaveCount(0);
+    await page.getByRole('combobox', { name: 'Where' }).selectOption('Worldwide');
+    await expect(page.getByText('Earthquake, magnitude 6.5')).toBeVisible();
+    // The location stays in the browser.
+    expect(newsUrls.map(url => new URL(url).search)).toEqual(newsUrls.map(() => ''));
+  });
+});
