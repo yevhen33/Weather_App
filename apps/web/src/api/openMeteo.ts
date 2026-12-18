@@ -71,7 +71,8 @@ const HOURLY_FIELDS = [
   'weather_code',
   'wind_speed_10m',
   'is_day',
-  'pressure_msl'
+  'pressure_msl',
+  'uv_index'
 ].join(',');
 
 export const MIN_SEARCH_LENGTH = 2;
@@ -192,7 +193,8 @@ export function toForecast(data: ForecastResponse): Forecast {
     windSpeed: hourly.wind_speed_10m[i] ?? null,
     // Unknown counts as day: a sun icon is a safer default than a moon at noon.
     isDay: (hourly.is_day[i] ?? 1) !== 0,
-    pressure: hourly.pressure_msl[i] ?? null
+    pressure: hourly.pressure_msl[i] ?? null,
+    uvIndex: hourly.uv_index[i] ?? null
   }));
 
   return {
@@ -278,7 +280,7 @@ const POLLEN_FIELDS: Record<PollenType, keyof AirQualityResponse['current']> = {
 };
 
 export function toAirQuality(data: AirQualityResponse): AirQuality {
-  const { current } = data;
+  const { current, hourly } = data;
   const pollen: AirQuality['pollen'] = {};
   for (const [type, field] of Object.entries(POLLEN_FIELDS) as [
     PollenType,
@@ -295,7 +297,12 @@ export function toAirQuality(data: AirQualityResponse): AirQuality {
     pm10: current.pm10,
     ozone: current.ozone,
     nitrogenDioxide: current.nitrogen_dioxide,
-    pollen
+    pollen,
+    hourly: hourly.time.map((time, i) => ({
+      time,
+      europeanAqi: hourly.european_aqi[i] ?? null,
+      usAqi: hourly.us_aqi[i] ?? null
+    }))
   };
 }
 
@@ -319,6 +326,8 @@ export async function getAirQuality(
       latitude,
       longitude,
       current: AIR_QUALITY_FIELDS,
+      hourly: 'european_aqi,us_aqi',
+      forecast_days: 2,
       timezone: 'auto'
     }),
     airQualityResponseSchema,

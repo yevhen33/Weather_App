@@ -80,6 +80,7 @@ export interface HourlyForecast {
   windSpeed: number | null;
   isDay: boolean;
   pressure: number | null;
+  uvIndex: number | null;
 }
 
 export interface Forecast {
@@ -102,4 +103,6 @@ export interface AirQuality {
   nitrogenDioxide: number | null;
   /** Grains/m³ per pollen type; empty outside Europe, where pollen isn't modelled. */
   pollen: Partial<Record<PollenType, number>>;
+  /** Today and tomorrow, in local time of the place. */
+  hourly: { time: string; europeanAqi: number | null; usAqi: number | null }[];
 }

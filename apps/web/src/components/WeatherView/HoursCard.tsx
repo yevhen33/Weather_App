@@ -54,6 +54,8 @@ interface HoursCardProps {
   /** The measured temperature, so that "Now" is the same as above. */
   currentTemperature: number | null;
   note: string;
+  /** When to go outside. Null while it's unknown: its line stays empty, so nothing moves. */
+  advice: string | null;
   className?: string;
 }
 
@@ -61,6 +63,7 @@ export function HoursCard({
   hours,
   currentTemperature,
   note,
+  advice,
   className
 }: HoursCardProps): ReactElement | null {
   const t = useT();
@@ -127,6 +130,7 @@ export function HoursCard({
           </ol>
         </div>
       </div>
+      <p className="mt-4 min-h-5 text-sm">{advice}</p>
     </Card>
   );
 }

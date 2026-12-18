@@ -93,7 +93,8 @@ export function makeForecastResponse(days = 3): ForecastResponse {
       wind_speed_10m: fillHours(() => 2),
       is_day: fillHours(i => (i % 24 >= 8 && i % 24 < 16 ? 1 : 0)),
       // Falling 0.5 hPa per hour, so the 3-hour trend at any hour is -1.5 hPa.
-      pressure_msl: fillHours(i => 1030 - i * 0.5)
+      pressure_msl: fillHours(i => 1030 - i * 0.5),
+      uv_index: fillHours(() => 0)
     }
   };
 }
@@ -117,6 +118,11 @@ export function makeAirQualityResponse(
       olive_pollen: null,
       ragweed_pollen: null,
       ...overrides
+    },
+    hourly: {
+      time: ['2026-12-16T10:00', '2026-12-16T11:00'],
+      european_aqi: [34, 35],
+      us_aqi: [61, 62]
     }
   };
 }

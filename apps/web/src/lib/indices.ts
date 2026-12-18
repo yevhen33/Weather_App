@@ -1,4 +1,5 @@
 import type { PollenType } from '../api/types';
+import type { Units } from '../store/unitsStore';
 import { en, type Messages } from '../i18n/messages/en';
 
 /** Visual severity shared by UV, AQI and pollen badges. */
@@ -16,13 +17,17 @@ interface Band<K extends string> {
   severity: Severity;
 }
 
+function findBand<K extends string>(value: number, bands: Band<K>[], top: Band<K>): Band<K> {
+  return bands.find(candidate => value < candidate.below) ?? top;
+}
+
 function classify<K extends string>(
   value: number,
   bands: Band<K>[],
   top: Band<K>,
   labels: Record<K, string>
 ): Level {
-  const band = bands.find(candidate => value < candidate.below) ?? top;
+  const band = findBand(value, bands, top);
   return { label: labels[band.key], severity: band.severity };
 }
 
@@ -66,10 +71,44 @@ const US_AQI_TOP: Band<AqiKey> = { below: Infinity, key: 'hazardous', severity: 
 
 export type AqiScale = 'european' | 'us';
 
-export function aqiLevel(value: number, scale: AqiScale, t: Messages = en): Level {
+/** US visitors know the EPA scale; everyone else gets the European index. */
+export function aqiScaleFor(units: Pick<Units, 'temperature'>): AqiScale {
+  return units.temperature === 'fahrenheit' ? 'us' : 'european';
+}
+
+function aqiBand(value: number, scale: AqiScale): Band<AqiKey> {
   return scale === 'european'
-    ? classify(value, EUROPEAN_AQI_BANDS, EUROPEAN_AQI_TOP, t.levels.aqi)
-    : classify(value, US_AQI_BANDS, US_AQI_TOP, t.levels.aqi);
+    ? findBand(value, EUROPEAN_AQI_BANDS, EUROPEAN_AQI_TOP)
+    : findBand(value, US_AQI_BANDS, US_AQI_TOP);
+}
+
+export function aqiLevel(value: number, scale: AqiScale, t: Messages = en): Level {
+  const { key, severity } = aqiBand(value, scale);
+  return { label: t.levels.aqi[key], severity };
+}
+
+export function aqiSeverity(value: number, scale: AqiScale): Severity {
+  return aqiBand(value, scale).severity;
+}
+
+export type AirAdvice = keyof Messages['airQuality']['advice'];
+
+const AIR_ADVICE: Record<AqiKey, AirAdvice> = {
+  good: 'fine',
+  fair: 'fine',
+  moderate: 'sensitive',
+  unhealthyForSensitive: 'sensitive',
+  poor: 'less',
+  unhealthy: 'less',
+  veryPoor: 'stayIn',
+  extremelyPoor: 'stayIn',
+  veryUnhealthy: 'stayIn',
+  hazardous: 'stayIn'
+};
+
+/** What the air quality means for going outside, after the EEA and EPA recommendations. */
+export function airAdvice(value: number, scale: AqiScale): AirAdvice {
+  return AIR_ADVICE[aqiBand(value, scale).key];
 }
 
 // Approximate allergy thresholds in grains/m³; tree pollen needs far higher counts than weeds or grass.

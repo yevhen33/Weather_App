@@ -206,6 +206,17 @@ export const en = {
     }
   },
 
+  /** The best time for a walk or a run. */
+  outside: {
+    today: (time: string) => `Best time to go out: ${time}`,
+    tomorrow: (time: string) => `Best time tomorrow: ${time}`,
+    now: (until: string) => `Best time to go out: now, until ${until}`,
+    none: {
+      today: 'No good time for a walk today',
+      tomorrow: 'No good time for a walk tomorrow'
+    }
+  },
+
   current: {
     yourLocation: 'Your location',
     localTime: 'local time',
@@ -271,7 +282,13 @@ export const en = {
     europeanScale: 'European index',
     ozone: 'Ozone',
     pollen: 'Pollen',
-    noPollen: 'None now'
+    noPollen: 'None now',
+    advice: {
+      fine: 'Good for walks and sports outside',
+      sensitive: 'With asthma or allergies, take it easy',
+      less: 'Exercise less outside',
+      stayIn: 'Better stay inside, windows closed'
+    }
   },
 
   sun: {

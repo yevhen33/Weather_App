@@ -1,6 +1,7 @@
 import type { CurrentWeather, HourlyForecast } from '../api/types';
 import type { Units } from '../store/unitsStore';
 import { isWetHour, precipitationKind } from './precipitation';
+import { toCelsius, toMetresPerSecond } from './units';
 import { describeWeatherCode } from './weatherCode';
 
 export type Clothing = 'freezing' | 'cold' | 'cool' | 'mild' | 'warm' | 'hot';
@@ -28,16 +29,6 @@ const FREEZING_CODES = [56, 57, 66, 67];
 /** Late in the evening "today" is too short to plan for. */
 const MIN_HOURS_AHEAD = 6;
 
-const METRES_PER_SECOND: Record<Units['windSpeed'], number> = {
-  ms: 1,
-  kmh: 1 / 3.6,
-  mph: 0.44704
-};
-
-function toCelsius(value: number, unit: Units['temperature']): number {
-  return unit === 'fahrenheit' ? ((value - 32) * 5) / 9 : value;
-}
-
 function hintFor(
   current: CurrentWeather,
   hours: HourlyForecast[],
@@ -50,7 +41,7 @@ function hintFor(
   );
   const codes = [current.weatherCode, ...wet.map(hour => hour.weatherCode)];
   const kinds = new Set(codes.map(precipitationKind));
-  const gusts = (current.windGusts ?? 0) * METRES_PER_SECOND[units.windSpeed];
+  const gusts = toMetresPerSecond(current.windGusts ?? 0, units.windSpeed);
 
   if (kinds.has('storm')) return 'storm';
   if (codes.some(code => code !== null && FREEZING_CODES.includes(code))) return 'ice';
