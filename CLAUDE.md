@@ -25,13 +25,13 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 
 - Colors, spacing, radii, durations and easing come from tokens, never raw values in components. The Tailwind theme has utilities only for Skyhood tokens. On a picture of the sky, put `on-sky` on the container: it switches the tokens to white and glass
 - Breakpoints, mobile first: `sm` (640 px) to `xl` (1280 px)
-- Every change works in light and dark theme, in English and Russian, from 320 px, with a keyboard, and with `prefers-reduced-motion` (handled globally in `base.css` of `packages/ui`)
-- UI text lives in `src/i18n/messages/en.ts` and `ru.ts`, never in components. Texts of secondary lazy pages go into `en.pages.ts` and `ru.pages.ts` and are read with `usePageT()`, only from those pages. Plurals: `plural()` from `src/i18n/languages.ts`
+- Every change works in light and dark theme, in English, Ukrainian and Russian, from 320 px, with a keyboard, and with `prefers-reduced-motion` (handled globally in `base.css` of `packages/ui`)
+- UI text lives in `src/i18n/messages/en.ts`, `uk.ts` and `ru.ts`, never in components. Texts of secondary lazy pages go into `en.pages.ts`, `uk.pages.ts` and `ru.pages.ts` and are read with `usePageT()`, only from those pages. Plurals: `plural()` from `src/i18n/languages.ts`
 - A new page is a lazy route in `src/app/routeModules.ts` with its metadata in `src/config/pageHead.ts` and a rewrite in `vercel.json`
 - Initial JS has a 125 kB gzip budget and is close to it. Load new features lazily; a new dependency needs a reason
 - The CSP in `vercel.json` allows only our own scripts and styles. A new external API goes into `connect-src` (a test checks it)
 - Secrets are server-only: no `VITE_` prefix, documented in `.env.example`. The repository is public
-- Privacy is a feature: don't store or log personal data, and update the privacy page in both languages when data flows change
+- Privacy is a feature: don't store or log personal data, and update the privacy page in every language when data flows change
 
 ## Commands
 

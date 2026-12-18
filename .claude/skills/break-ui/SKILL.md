@@ -7,7 +7,7 @@ description: Try to break a piece of UI by feeding it worst-case data — long n
 
 > **In this project:** the stack, design tokens, checks and choice of skills are in the root `CLAUDE.md`. Where this skill differs, `CLAUDE.md` wins.
 >
-> Data to cover here: long city and region names, Russian and English text, missing API values, negative and extreme temperatures, no saved cities, offline. RTL isn't supported. Put the fixtures next to `src/test/fixtures.ts`; the toggle must not reach production.
+> Data to cover here: long city and region names, Russian, Ukrainian and English text, missing API values, negative and extreme temperatures, no saved cities, offline. RTL isn't supported. Put the fixtures next to `src/test/fixtures.ts`; the toggle must not reach production.
 
 ## Initial Response
 

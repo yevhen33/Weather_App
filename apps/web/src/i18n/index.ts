@@ -12,6 +12,7 @@ export type { Language } from './languages';
 const loaded: Partial<Record<Language, Messages>> = { en };
 
 const loaders: Record<Exclude<Language, 'en'>, () => Promise<Messages>> = {
+  uk: () => import('./messages/uk').then(module => module.uk),
   ru: () => import('./messages/ru').then(module => module.ru)
 };
 
@@ -26,6 +27,7 @@ export async function loadMessages(language: Language): Promise<void> {
 const loadedPages: Partial<Record<Language, PageMessages>> = {};
 
 const pageLoaders: Record<Exclude<Language, 'en'>, () => Promise<PageMessages>> = {
+  uk: () => import('./messages/uk.pages').then(module => module.ukPages),
   ru: () => import('./messages/ru.pages').then(module => module.ruPages)
 };
 
