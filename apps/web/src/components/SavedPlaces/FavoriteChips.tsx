@@ -4,7 +4,7 @@ import { classNames, FOCUS_RING } from '@skyhood/ui';
 import { useCityTemperatures } from '../../hooks/queries';
 import { useT } from '../../i18n';
 import { formatTemperature } from '../../lib/format';
-import { usePlacesStore } from '../../store/placesStore';
+import { useSavedPlaces } from '../../store/placesStore';
 
 interface FavoriteChipsProps {
   /** The city on the screen. */
@@ -13,7 +13,7 @@ interface FavoriteChipsProps {
 
 /** Quick links to favorite cities with their temperatures, in one scrollable row. */
 export function FavoriteChips({ activeId }: FavoriteChipsProps): ReactElement | null {
-  const favorites = usePlacesStore(state => state.favorites);
+  const favorites = useSavedPlaces('favorites');
   const temperatures = useCityTemperatures(favorites);
   const t = useT();
   if (favorites.length === 0) return null;

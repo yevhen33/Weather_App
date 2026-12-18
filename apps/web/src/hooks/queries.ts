@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import {
   keepPreviousData,
+  queryOptions,
   useQuery,
   useQueryClient,
   type Query,
@@ -22,7 +23,7 @@ import {
   type GeolocationFailure
 } from '../lib/geolocation';
 import { useUnits } from '../store/unitsStore';
-import type { SavedPlace } from '../store/placesStore';
+import { usePlacesStore, type SavedPlace } from '../store/placesStore';
 import { useLanguage } from '../i18n';
 import type { Language } from '../i18n/languages';
 
@@ -169,22 +170,61 @@ export function useAirQuality(place: Place) {
   });
 }
 
+function placeQuery(id: number | undefined, language: Language) {
+  return queryOptions<Place>({
+    queryKey: ['place', id, language],
+    staleTime: Infinity,
+    queryFn: ({ signal }) => {
+      if (id === undefined) throw new Error('Place id is required');
+      return getPlaceById(id, language, signal);
+    }
+  });
+}
+
 export function usePlace(id: number | undefined) {
   const language = useLanguage();
   const queryClient = useQueryClient();
-  return useQuery<Place>({
-    queryKey: ['place', id, language],
+  return useQuery({
+    ...placeQuery(id, language),
     enabled: id !== undefined,
-    staleTime: Infinity,
     // The same place in another language stands in until (or, offline, instead of) the
     // translated name, so a language switch never hides a forecast that is already cached.
     placeholderData: () =>
       queryClient
         .getQueriesData<Place>({ queryKey: ['place', id] })
-        .find(([, data]) => data !== undefined)?.[1],
-    queryFn: ({ signal }) => {
-      if (id === undefined) throw new Error('Place id is required');
-      return getPlaceById(id, language, signal);
+        .find(([, data]) => data !== undefined)?.[1]
+  });
+}
+
+/**
+ * Looks up the names of saved cities in the current language and stores them, once per city and
+ * language. A city that was just open is already in the cache, so it costs no request.
+ */
+export function useSavedPlaceNames(): void {
+  const language = useLanguage();
+  const queryClient = useQueryClient();
+  // A string, so that the component renders again only when the cities change.
+  const unnamed = usePlacesStore(({ favorites, recents }) => {
+    const places = [...favorites, ...recents].filter(place => !place.names?.[language]);
+    return [...new Set(places.map(place => place.id))].sort((a, b) => a - b).join();
+  });
+  useQuery({
+    queryKey: ['saved-place-names', language, unnamed],
+    enabled: unnamed !== '',
+    staleTime: Infinity,
+    queryFn: async () => {
+      const ids = unnamed.split(',').map(Number);
+      const results = await Promise.allSettled(
+        ids.map(id => queryClient.fetchQuery(placeQuery(id, language)))
+      );
+      const places = results.flatMap(result =>
+        result.status === 'fulfilled' ? [result.value] : []
+      );
+      usePlacesStore.getState().addNames(places, language);
+      const failed = results.find(result => result.status === 'rejected');
+      // Asked again for what is still missing, also when the connection is back.
+      if (failed) throw failed.reason;
+      return null;
     }
   });
 }

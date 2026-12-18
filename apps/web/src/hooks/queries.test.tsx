@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
-import { useCurrentPlace, usePlace } from './queries';
+import { useCurrentPlace, usePlace, useSavedPlaceNames } from './queries';
+import { usePlacesStore, useSavedPlaces } from '../store/placesStore';
 import { useLanguageStore } from '../store/languageStore';
 import { act } from '@testing-library/react';
 import { createTestQueryClient, jsonResponse } from '../test/utils';
@@ -148,5 +149,44 @@ describe('language switch', () => {
 
     expect(result.current.isPending).toBe(false);
     expect(result.current.data?.name).toBe('Lviv');
+  });
+});
+
+describe('useSavedPlaceNames', () => {
+  it('names saved cities in the current language, once each, and keeps what failed', async () => {
+    const save = (id: number, name: string) =>
+      usePlacesStore.getState().toggleFavorite({ id, name, latitude: id, longitude: id });
+    save(1, 'Kyiv');
+    save(2, 'Lviv');
+    const fetchMock = vi.fn(async (input: string) => {
+      const params = new URL(input).searchParams;
+      if (params.get('id') === '2') return jsonResponse({ error: true }, 400);
+      const name = params.get('language') === 'ru' ? 'Киев' : 'Kyiv';
+      return jsonResponse({ id: 1, name, latitude: 1, longitude: 1 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const queryClient = createTestQueryClient();
+    const { result } = renderHook(
+      () => {
+        useSavedPlaceNames();
+        return useSavedPlaces('favorites').map(place => place.name);
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        )
+      }
+    );
+    await waitFor(() =>
+      expect(usePlacesStore.getState().favorites[0]?.names?.en?.name).toBe('Kyiv')
+    );
+
+    act(() => useLanguageStore.getState().setLanguage('ru'));
+    await waitFor(() => expect(result.current).toEqual(['Киев', 'Lviv']));
+
+    act(() => useLanguageStore.getState().setLanguage('en'));
+    expect(result.current).toEqual(['Kyiv', 'Lviv']);
+    const kyivCalls = fetchMock.mock.calls.filter(([url]) => url.includes('id=1'));
+    expect(kyivCalls).toHaveLength(2);
   });
 });

@@ -1,13 +1,22 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Place } from '../api/types';
+import { useLanguage } from '../i18n';
+import { LANGUAGES, type Language } from '../i18n/languages';
 
 export const PLACES_STORAGE_KEY = 'skyhood:places';
 export const MAX_RECENT_PLACES = 5;
 export const MAX_FAVORITE_PLACES = 12;
 
 /** A place that can be opened again by id (/search/:id). */
-export type SavedPlace = Place & { id: number };
+export type SavedPlace = Place & {
+  id: number;
+  /** Its names per language, as far as they are known (useSavedPlaceNames fetches them). */
+  names?: PlaceNames;
+};
+
+type PlaceName = Pick<Place, 'name' | 'region' | 'country'>;
+type PlaceNames = Partial<Record<Language, PlaceName>>;
 
 interface PlacesState {
   favorites: SavedPlace[];
@@ -21,11 +30,39 @@ interface PlacesState {
   moveFavorite: (id: number, direction: -1 | 1) => void;
   addRecent: (place: SavedPlace) => void;
   clearRecents: () => void;
+  /** Adds the names of `places` in `language` to their saved copies. */
+  addNames: (places: Place[], language: Language) => void;
 }
 
 function toSavedPlace(place: SavedPlace): SavedPlace {
-  const { id, name, country, region, timezone, latitude, longitude } = place;
-  return { id, name, country, region, timezone, latitude, longitude };
+  const { id, name, country, region, timezone, latitude, longitude, names } = place;
+  return { id, name, country, region, timezone, latitude, longitude, names };
+}
+
+/** The place to save, with the names already known from the lists. */
+function withKnownNames(
+  place: SavedPlace,
+  { favorites, recents }: Pick<PlacesState, 'favorites' | 'recents'>
+): SavedPlace {
+  const known = [...favorites, ...recents].find(({ id }) => id === place.id);
+  return toSavedPlace({ ...place, names: place.names ?? known?.names });
+}
+
+function sanitizeNames(value: unknown): PlaceNames | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const names: PlaceNames = {};
+  for (const language of LANGUAGES) {
+    const entry = (value as Record<string, unknown>)[language];
+    if (typeof entry !== 'object' || entry === null) continue;
+    const { name, region, country } = entry as Record<string, unknown>;
+    if (typeof name !== 'string') continue;
+    names[language] = {
+      name,
+      region: typeof region === 'string' ? region : undefined,
+      country: typeof country === 'string' ? country : undefined
+    };
+  }
+  return names;
 }
 
 function isSavedPlace(value: unknown): value is SavedPlace {
@@ -46,7 +83,7 @@ function sanitizeList(value: unknown, max: number): SavedPlace[] {
     .filter(isSavedPlace)
     .filter(place => !seen.has(place.id) && Boolean(seen.add(place.id)))
     .slice(0, max)
-    .map(toSavedPlace);
+    .map(place => toSavedPlace({ ...place, names: sanitizeNames(place.names) }));
 }
 
 /** Drops malformed or duplicate entries from storage instead of crashing the UI. */
@@ -68,7 +105,11 @@ export const usePlacesStore = create<PlacesState>()(
         set(state =>
           state.favorites.some(favorite => favorite.id === place.id)
             ? { favorites: state.favorites.filter(favorite => favorite.id !== place.id) }
-            : { favorites: [...state.favorites, toSavedPlace(place)].slice(-MAX_FAVORITE_PLACES) }
+            : {
+                favorites: [...state.favorites, withKnownNames(place, state)].slice(
+                  -MAX_FAVORITE_PLACES
+                )
+              }
         ),
       removeFavorite: id =>
         set(state => {
@@ -105,11 +146,21 @@ export const usePlacesStore = create<PlacesState>()(
       addRecent: place =>
         set(state => ({
           recents: [
-            toSavedPlace(place),
+            withKnownNames(place, state),
             ...state.recents.filter(recent => recent.id !== place.id)
           ].slice(0, MAX_RECENT_PLACES)
         })),
-      clearRecents: () => set({ recents: [] })
+      clearRecents: () => set({ recents: [] }),
+      addNames: (places, language) =>
+        set(({ favorites, recents }) => {
+          const rename = (saved: SavedPlace): SavedPlace => {
+            const place = places.find(({ id }) => id === saved.id);
+            if (!place) return saved;
+            const { name, region, country } = place;
+            return { ...saved, names: { ...saved.names, [language]: { name, region, country } } };
+          };
+          return { favorites: favorites.map(rename), recents: recents.map(rename) };
+        })
     }),
     {
       name: PLACES_STORAGE_KEY,
@@ -123,4 +174,13 @@ export function useIsFavorite(id: number | undefined): boolean {
   return usePlacesStore(
     state => id !== undefined && state.favorites.some(place => place.id === id)
   );
+}
+
+/** A saved list with names in the current language; the ones it was saved with stand in. */
+export function useSavedPlaces(list: 'favorites' | 'recents'): SavedPlace[] {
+  const language = useLanguage();
+  return usePlacesStore(state => state[list]).map(place => ({
+    ...place,
+    ...place.names?.[language]
+  }));
 }
