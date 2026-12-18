@@ -1,4 +1,4 @@
-# Weather App (being renamed to Skyhood)
+# Skyhood
 
 Weather SPA: forecasts, air quality, city search, contact forms. Runs on free plans (Vercel, Open-Meteo) and needs no account. Roadmap: issue #64.
 

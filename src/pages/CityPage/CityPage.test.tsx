@@ -18,7 +18,7 @@ describe('CityPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Weather in Kyiv' })
     ).toBeInTheDocument();
     expect(await screen.findAllByRole('article')).toHaveLength(7);
-    await waitFor(() => expect(document.title).toBe('Weather in Kyiv · Weather App'));
+    await waitFor(() => expect(document.title).toBe('Weather in Kyiv · Skyhood'));
   });
 
   it('rejects ids that are not numbers without calling the API', () => {
@@ -34,7 +34,7 @@ describe('CityPage', () => {
     renderWithProviders(<CityPage />, { route: '/search/1', path: '/search/:id' });
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/city not found/i);
-    await waitFor(() => expect(document.title).toBe('City not found · Weather App'));
+    await waitFor(() => expect(document.title).toBe('City not found · Skyhood'));
   });
 
   it('does not call a server outage "city not found"', async () => {

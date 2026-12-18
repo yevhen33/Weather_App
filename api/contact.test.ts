@@ -59,9 +59,9 @@ describe('contact function', () => {
     expect(headers.get('Authorization')).toBe('Bearer test-key');
     expect(headers.get('User-Agent')).toBeTruthy();
     expect(JSON.parse(String(init.body))).toEqual({
-      from: 'Weather App <onboarding@resend.dev>',
+      from: 'Skyhood <onboarding@resend.dev>',
       to: ['owner@example.com'],
-      subject: 'Weather App: new feedback (good)',
+      subject: 'Skyhood: new feedback (good)',
       text: 'Name: Ann Lee\nEmail: ann@example.com\nRating: good\n\nGreat forecast, thanks!',
       reply_to: 'ann@example.com'
     });
@@ -76,7 +76,7 @@ describe('contact function', () => {
     expect(JSON.parse(String(sentRequest(fetchMock)[1].body))).toEqual({
       from: 'Weather <hi@weather.example>',
       to: ['owner@example.com'],
-      subject: 'Weather App: new idea',
+      subject: 'Skyhood: new idea',
       text: 'Name: Ann Lee\n\nAdd a radar map'
     });
   });

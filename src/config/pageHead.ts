@@ -1,10 +1,10 @@
 // Per-page <head> metadata for HTML that bots read without running JS.
 // Dependency-free: shared by the build (vite.config.ts) and the Vercel function in api/.
 
-export const APP_NAME = 'Weather App';
+export const APP_NAME = 'Skyhood';
 
 export interface PageHead {
-  /** Full document title, e.g. "About · Weather App". */
+  /** Full document title, e.g. "About · Skyhood". */
   title: string;
   description: string;
   /** Absolute canonical URL; omitted when the site's origin is unknown. */
@@ -26,17 +26,16 @@ export const STATIC_PAGES = {
   '/about': {
     title: 'About',
     description:
-      'What Weather App does, where its forecast data comes from and how it protects your privacy.'
+      'What Skyhood does, where its forecast data comes from and how it protects your privacy.'
   },
   '/contacts': {
     title: 'Contacts',
-    description:
-      'Report a bug or suggest a feature on GitHub, or rate Weather App and leave a note.'
+    description: 'Report a bug or suggest a feature on GitHub, or rate Skyhood and leave a note.'
   },
   '/privacy': {
     title: 'Privacy',
     description:
-      'What Weather App stores in your browser and which weather services receive your location.'
+      'What Skyhood stores in your browser and which weather services receive your location.'
   }
 } as const satisfies Record<string, { title: string; description: string }>;
 

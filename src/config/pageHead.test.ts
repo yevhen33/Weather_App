@@ -10,15 +10,15 @@ function meta(html: string, attribute: string, key: string): string | undefined 
 describe('applyPageHead', () => {
   it('sets the title, description, Open Graph and Twitter tags and canonical URL', () => {
     const html = applyPageHead(indexHtml, {
-      title: 'About · Weather App',
+      title: 'About · Skyhood',
       description: 'What it does.',
       url: 'https://weather.example/about'
     });
-    expect(html).toContain('<title>About · Weather App</title>');
+    expect(html).toContain('<title>About · Skyhood</title>');
     expect(meta(html, 'name', 'description')).toBe('What it does.');
-    expect(meta(html, 'property', 'og:title')).toBe('About · Weather App');
+    expect(meta(html, 'property', 'og:title')).toBe('About · Skyhood');
     expect(meta(html, 'property', 'og:description')).toBe('What it does.');
-    expect(meta(html, 'name', 'twitter:title')).toBe('About · Weather App');
+    expect(meta(html, 'name', 'twitter:title')).toBe('About · Skyhood');
     expect(meta(html, 'name', 'twitter:description')).toBe('What it does.');
     expect(html).toContain('<link rel="canonical" href="https://weather.example/about" />');
     // Everything else (scripts, styles, CSP-relevant markup) is untouched.
@@ -80,7 +80,7 @@ describe('applyPageHead', () => {
   });
 
   it('builds titles from the app name and has a description for every static page', () => {
-    expect(fullTitle('Privacy')).toBe('Privacy · Weather App');
+    expect(fullTitle('Privacy')).toBe('Privacy · Skyhood');
     for (const page of Object.values(STATIC_PAGES)) {
       expect(page.description.length).toBeGreaterThan(50);
       expect(page.description.length).toBeLessThanOrEqual(160);

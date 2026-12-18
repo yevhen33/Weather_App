@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { detectLanguage, isLanguage, type Language } from '../i18n/languages';
 
-export const LANGUAGE_STORAGE_KEY = 'weather-app:language';
+export const LANGUAGE_STORAGE_KEY = 'skyhood:language';
 
 interface LanguageState {
   language: Language;

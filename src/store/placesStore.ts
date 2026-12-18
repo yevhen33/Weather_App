@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Place } from '../api/types';
 
-export const PLACES_STORAGE_KEY = 'weather-app:places';
+export const PLACES_STORAGE_KEY = 'skyhood:places';
 export const MAX_RECENT_PLACES = 5;
 export const MAX_FAVORITE_PLACES = 12;
 

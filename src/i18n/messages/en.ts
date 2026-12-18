@@ -31,7 +31,7 @@ export const en = {
     skipToContent: 'Skip to content',
     mainNav: 'Main',
     nav: { home: 'Home', search: 'Search', about: 'About', contacts: 'Contacts' },
-    copyright: (year: number) => `Weather App © ${year}`,
+    copyright: (year: number) => `Skyhood © ${year}`,
     privacy: 'Privacy',
     weatherDataBy: 'Weather data by'
   },
@@ -310,7 +310,7 @@ export const en = {
   about: {
     meta: page(STATIC_PAGES['/about']),
     title: 'About the app',
-    lead: 'Weather App shows the weather where you are right now and lets you check any city in the world. It started as a learning project and now runs on free, open weather data, so no API key is required.',
+    lead: 'Skyhood shows the weather where you are right now and lets you check any city in the world. It started as a learning project and now runs on free, open weather data, so no API key is required.',
     whyTitle: 'Why choose us',
     features: {
       result: {
@@ -390,7 +390,7 @@ export const en = {
   privacy: {
     meta: page(STATIC_PAGES['/privacy']),
     title: 'Privacy',
-    lead: 'Weather App has no accounts, no cookies, no analytics and no database of its own. Here is exactly what leaves your browser and what stays in it.',
+    lead: 'Skyhood has no accounts, no cookies, no analytics and no database of its own. Here is exactly what leaves your browser and what stays in it.',
     locationTitle: 'Your location',
     locationText: (precision: number) =>
       `The Home page asks your browser for your location. If you allow it, the coordinates are rounded to ${precision} decimal places (about 1 km) before they are used, so your exact position never leaves your device. If you deny access, we show Kyiv instead.`,

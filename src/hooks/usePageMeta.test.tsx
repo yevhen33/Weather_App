@@ -28,7 +28,7 @@ describe('usePageMeta', () => {
     );
     render(<RouterProvider router={router} />);
 
-    expect(document.title).toBe('About · Weather App');
+    expect(document.title).toBe('About · Skyhood');
     expect(describedBy()).toBe('About the app.');
     // No trailing slash or query string, so variants of one page don't compete.
     expect(canonical()).toBe(`${window.location.origin}/about`);

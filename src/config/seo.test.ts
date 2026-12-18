@@ -67,7 +67,7 @@ describe('prerendered static pages', () => {
       'privacy.html'
     ]);
     const about = pages.find(page => page.fileName === 'about.html')?.source ?? '';
-    expect(about).toContain('<title>About · Weather App</title>');
+    expect(about).toContain('<title>About · Skyhood</title>');
     expect(about).toContain(STATIC_PAGES['/about'].description);
     expect(about).toContain('<link rel="canonical" href="https://weather.example/about" />');
   });

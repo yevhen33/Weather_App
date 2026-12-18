@@ -5,7 +5,7 @@
 (function () {
   var mode = 'system';
   try {
-    var saved = JSON.parse(localStorage.getItem('weather-app:theme') || 'null');
+    var saved = JSON.parse(localStorage.getItem('skyhood:theme') || 'null');
     if (saved && saved.state && saved.state.mode) mode = saved.state.mode;
   } catch (e) {
     // Corrupted or unavailable storage: fall back to the system theme.

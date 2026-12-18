@@ -5,7 +5,7 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
 // Keep in sync with public/theme-init.js, which applies the theme before first paint.
-export const THEME_STORAGE_KEY = 'weather-app:theme';
+export const THEME_STORAGE_KEY = 'skyhood:theme';
 
 interface ThemeState {
   mode: ThemeMode;

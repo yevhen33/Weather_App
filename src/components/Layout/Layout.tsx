@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, type ReactElement } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { APP_NAME } from '../../config/pageHead';
 import { prefetchRoute } from '../../app/routeModules';
 import { reportError } from '../../lib/monitoring';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
@@ -49,7 +50,7 @@ export function Layout(): ReactElement {
       <header className="site-header">
         <div className="container site-header__inner">
           <Link to="/" className="site-header__logo text-gradient">
-            Weather
+            {APP_NAME}
           </Link>
           <nav className="site-nav" aria-label={t.layout.mainNav}>
             <ul className="site-nav__list">

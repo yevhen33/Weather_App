@@ -17,7 +17,7 @@ Deployments go through Git: the repository is connected to a Vercel project, pul
 
 The project may not be connected yet. Check `.vercel/project.json` and `.vercel/repo.json`, and `vercel whoami` if the CLI is installed.
 
-The simplest way needs no CLI: the user imports `yevhen33/Weather_App` at vercel.com/new. Give them the list of variables to enter:
+The simplest way needs no CLI: the user imports `yevhen33/skyhood` at vercel.com/new. Give them the list of variables to enter:
 
 | Variable | Needed for |
 | --- | --- |
