@@ -44,6 +44,7 @@ export const DEFAULT_PLACE: Place = {
 // Names as Open-Meteo's geocoding returns them for this id, so the fallback matches the city page.
 const DEFAULT_PLACE_NAMES: Record<Language, Pick<Place, 'name' | 'region' | 'country'>> = {
   en: { name: DEFAULT_PLACE.name, region: DEFAULT_PLACE.region, country: DEFAULT_PLACE.country },
+  uk: { name: 'Київ', region: 'Місто Київ', country: 'Україна' },
   ru: { name: 'Киев', region: 'Киев', country: 'Украина' }
 };
 

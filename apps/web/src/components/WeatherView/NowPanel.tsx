@@ -21,9 +21,10 @@ interface NowPanelProps {
   advice: Advice | null;
 }
 
-/** Region and country, without a region that only repeats the name ("Kyiv", "Kyiv City"). */
+/** Region and country, without a region that only repeats the name ("Kyiv City", "Місто Київ"). */
 function placeContext({ name, region, country }: Place): string {
-  const ownRegion = name && region?.startsWith(name) ? undefined : region;
+  const ownRegion =
+    name && (region?.startsWith(name) || region?.endsWith(` ${name}`)) ? undefined : region;
   return [ownRegion, country].filter(Boolean).join(', ');
 }
 

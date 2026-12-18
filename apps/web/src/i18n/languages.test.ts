@@ -7,7 +7,8 @@ describe('detectLanguage', () => {
     ['ru-UA', 'ru'],
     ['RU_ru', 'ru'],
     ['en-US', 'en'],
-    ['uk-UA', 'en'],
+    ['uk-UA', 'uk'],
+    ['uk', 'uk'],
     ['de', 'en'],
     ['', 'en'],
     [undefined, 'en']

@@ -33,7 +33,7 @@ The repository uses npm workspaces: the app is in `apps/web`, the shared design 
 
 ### E2E tests
 
-`e2e/` holds Playwright smoke tests that run against the production build (`vite preview`) with every external API mocked (`e2e/mocks.ts`; a request without a mock fails the test). They cover geolocation granted and denied, keyboard search → city page → deep-link reload, the theme and the language surviving a reload, a Russian browser getting the Russian UI, form validation, the 404 page, and no horizontal scroll at 320 and 375 px in both languages. First run: `npx playwright install chromium`. CI uploads the report and traces when a test fails.
+`e2e/` holds Playwright smoke tests that run against the production build (`vite preview`) with every external API mocked (`e2e/mocks.ts`; a request without a mock fails the test). They cover geolocation granted and denied, keyboard search → city page → deep-link reload, the theme and the language surviving a reload, Russian and Ukrainian browsers getting the UI in their language, form validation, the 404 page, and no horizontal scroll at 320 and 375 px in every language. First run: `npx playwright install chromium`. CI uploads the report and traces when a test fails.
 
 ## Git hooks (husky)
 
@@ -78,7 +78,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 3. **City page** (`/search/:id`): the same screen for a city, which can be added to favorites.
 4. **About** and **Contacts**: forms with validation, emailed to the site owner by the `api/contact.ts` function. Nothing is stored.
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
-6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the choice in the header's settings is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render. Texts of the About, Contacts, Privacy and 404 pages (`en.pages.ts`, `ru.pages.ts`) load with those pages.
+6. **English, Ukrainian and Russian**: the first visit follows the browser language (English if the app doesn't have it); the choice in the header's settings is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the other dictionaries are separate chunks, and the one needed is loaded before the first render. Texts of the About, Contacts, Privacy and 404 pages (`en.pages.ts`, `uk.pages.ts`, `ru.pages.ts`) load with those pages.
 7. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`skyhood:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
 
 ## Tech stack

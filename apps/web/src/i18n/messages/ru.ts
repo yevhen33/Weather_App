@@ -51,8 +51,8 @@ export const ru: Messages = {
 
   language: {
     groupLabel: 'Язык',
-    names: { en: 'English', ru: 'Русский' },
-    short: { en: 'EN', ru: 'RU' }
+    names: { en: 'English', uk: 'Українська', ru: 'Русский' },
+    short: { en: 'EN', uk: 'UA', ru: 'RU' }
   },
 
   settings: {

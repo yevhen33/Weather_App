@@ -96,3 +96,32 @@ test('switching the language on a secondary page translates its texts', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Конфиденциальность');
   await expect(page).toHaveTitle('Конфиденциальность · Skyhood');
 });
+
+test.describe('in a Ukrainian browser', () => {
+  test.use({ locale: 'uk-UA' });
+
+  test('the app starts in Ukrainian and asks for Ukrainian city names', async ({ page }) => {
+    await page.route('https://geocoding-api.open-meteo.com/v1/get?**', route => {
+      expect(new URL(route.request().url()).searchParams.get('language')).toBe('uk');
+      return route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ...kyivResult,
+          name: 'Київ',
+          admin1: 'Місто Київ',
+          country: 'Україна'
+        })
+      });
+    });
+
+    await page.goto('/search/703448');
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+    await expect(page.getByRole('heading', { name: 'Погода: Київ', level: 1 })).toBeAttached();
+    await expect(page.getByText('Місто Київ')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Налаштування: °C · UA/ })).toBeVisible();
+
+    await page.goto('/privacy');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Конфіденційність');
+  });
+});

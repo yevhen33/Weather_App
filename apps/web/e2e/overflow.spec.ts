@@ -33,9 +33,9 @@ const PAGES = [
   '/no-such-page'
 ];
 
-// Russian labels are longer, so the narrow layouts are checked in both languages.
+// Labels differ in length, so the narrow layouts are checked in every language.
 for (const width of [320, 375, 768]) {
-  for (const locale of ['en-US', 'ru-RU']) {
+  for (const locale of ['en-US', 'ru-RU', 'uk-UA']) {
     test.describe(`at ${width} px in ${locale}`, () => {
       test.use({ viewport: { width, height: 800 }, locale });
 

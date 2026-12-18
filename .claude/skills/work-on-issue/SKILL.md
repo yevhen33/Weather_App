@@ -34,8 +34,8 @@ export GH_TOKEN=$(gh auth token --user yevhen33)
 
 1. `git status`. Uncommitted work that isn't yours stays untouched: ask.
 2. Branch from fresh `main`: `feat/`, `fix/`, `perf/`, `refactor/`, `docs/` or `chore/`, then `<number>-<short-name>`.
-3. Write the code and its tests: logic, error paths, both languages where text changes.
-4. For UI changes, look at the result in a browser at 320 px and on desktop, in both themes and languages. Say so if you couldn't.
+3. Write the code and its tests: logic, error paths, every language where text changes.
+4. For UI changes, look at the result in a browser at 320 px and on desktop, in both themes and every language. Say so if you couldn't.
 
 ## 4. Verify
 

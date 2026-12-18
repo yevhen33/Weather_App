@@ -2,10 +2,13 @@ import { en, type Messages } from './en';
 import { enPages, type PageMessages } from './en.pages';
 import { ru } from './ru';
 import { ruPages } from './ru.pages';
+import { uk } from './uk';
+import { ukPages } from './uk.pages';
 import { LANGUAGES, type Language } from '../languages';
 
 const MESSAGES: Record<Language, Messages & PageMessages> = {
   en: { ...en, ...enPages },
+  uk: { ...uk, ...ukPages },
   ru: { ...ru, ...ruPages }
 };
 
@@ -53,6 +56,15 @@ describe.each(LANGUAGES)('%s messages', language => {
     const text = template(2, 'celsius');
     expect(typeof text).toBe('string');
     expect(text).not.toMatch(/undefined|NaN|^$/);
+  });
+
+  // Letters that only the other Cyrillic alphabet has give away a text left untranslated.
+  it('has no text from the other Cyrillic language', () => {
+    const foreign = { en: /[а-яёіїєґ]/i, uk: /[ыэъё]/i, ru: /[іїєґ]/i }[language];
+    const { language: names, ...rest } = messages;
+    expect(names.names[language]).toBeTruthy();
+    const mixed = leafValues(rest).filter(value => foreign.test(String(value)));
+    expect(mixed).toEqual([]);
   });
 
   it('has all 16 compass points', () => {
