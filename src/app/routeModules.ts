@@ -1,3 +1,18 @@
+import { loadPageMessages } from '../i18n';
+import { reportError } from '../lib/monitoring';
+import { useLanguageStore } from '../store/languageStore';
+
+/** Loads a page together with its texts, so it never shows up in the wrong language first. */
+async function withPageMessages<T>(page: Promise<T>): Promise<T> {
+  const { language } = useLanguageStore.getState();
+  const texts = loadPageMessages(language).catch((error: unknown) =>
+    // The page still opens, in English.
+    reportError('Failed to load page texts', error, { language })
+  );
+  const [module] = await Promise.all([page, texts]);
+  return module;
+}
+
 /**
  * Lazy route modules. Calling a loader again returns the same promise (ES module cache),
  * so prefetching early just makes the later lazy() render instant.
@@ -5,10 +20,10 @@
 export const routeModules = {
   search: () => import('../pages/SearchPage/SearchPage'),
   city: () => import('../pages/CityPage/CityPage'),
-  about: () => import('../pages/AboutPage/AboutPage'),
-  contacts: () => import('../pages/ContactsPage/ContactsPage'),
-  privacy: () => import('../pages/PrivacyPage/PrivacyPage'),
-  notFound: () => import('../pages/NotFoundPage/NotFoundPage')
+  about: () => withPageMessages(import('../pages/AboutPage/AboutPage')),
+  contacts: () => withPageMessages(import('../pages/ContactsPage/ContactsPage')),
+  privacy: () => withPageMessages(import('../pages/PrivacyPage/PrivacyPage')),
+  notFound: () => withPageMessages(import('../pages/NotFoundPage/NotFoundPage'))
 } as const;
 
 const PATH_MODULES: Record<string, keyof typeof routeModules> = {

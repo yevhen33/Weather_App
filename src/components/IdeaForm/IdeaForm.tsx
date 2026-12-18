@@ -8,12 +8,12 @@ import { EmailNote } from '../FormField/EmailNote';
 import { FormStatus } from '../FormField/FormStatus';
 import { HoneypotField } from '../FormField/HoneypotField';
 import { useContactForm } from '../../hooks/useContactForm';
-import { useT } from '../../i18n';
+import { usePageT } from '../../i18n/pages';
 import { translateValidation } from '../../i18n/validation';
 
 export function IdeaForm(): ReactElement {
   const { status, send, honeypotRef } = useContactForm();
-  const t = useT();
+  const t = usePageT();
   const text = t.forms.idea;
   const {
     register,

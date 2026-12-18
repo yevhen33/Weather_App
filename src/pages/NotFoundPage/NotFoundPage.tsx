@@ -5,10 +5,12 @@ import { Button } from '../../components/Button/Button';
 import './NotFoundPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useT } from '../../i18n';
+import { usePageT } from '../../i18n/pages';
 
 export default function NotFoundPage(): ReactElement {
   const t = useT();
-  const text = t.notFound;
+  const pageText = usePageT();
+  const text = pageText.notFound;
   usePageMeta(text.meta.title, text.meta.description);
   const navigate = useNavigate();
   return (

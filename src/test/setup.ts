@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
-import { loadMessages } from '../i18n';
+import { loadMessages, loadPageMessages } from '../i18n';
 import { onlineManager } from '@tanstack/react-query';
 import { resetPageTitleState } from '../hooks/usePageMeta';
 import { useRouteAnnouncerStore } from '../store/routeAnnouncerStore';
@@ -12,7 +12,7 @@ import { METRIC_UNITS } from '../api/openMeteo';
 import { FIXTURE_NOW } from './fixtures';
 
 // Production loads non-English dictionaries on demand; tests switch languages synchronously.
-beforeAll(() => loadMessages('ru'));
+beforeAll(() => Promise.all([loadMessages('ru'), loadPageMessages('ru')]));
 
 // jsdom reports en-US, which would default to imperial units; tests assume metric unless they opt in.
 // Only Date is faked: timers stay real, so waitFor, debounce and React Query behave as usual.

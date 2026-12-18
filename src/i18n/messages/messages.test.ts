@@ -1,8 +1,13 @@
 import { en, type Messages } from './en';
+import { enPages, type PageMessages } from './en.pages';
 import { ru } from './ru';
+import { ruPages } from './ru.pages';
 import { LANGUAGES, type Language } from '../languages';
 
-const MESSAGES: Record<Language, Messages> = { en, ru };
+const MESSAGES: Record<Language, Messages & PageMessages> = {
+  en: { ...en, ...enPages },
+  ru: { ...ru, ...ruPages }
+};
 
 /** Dotted paths of every leaf (string, function or array) in a dictionary. */
 function leafPaths(value: unknown, prefix = ''): string[] {
@@ -30,7 +35,7 @@ describe.each(LANGUAGES)('%s messages', language => {
   // TypeScript already rejects a missing key; this also catches extra keys and
   // anything slipped past the type checker (e.g. through a cast).
   it('has exactly the same keys as English', () => {
-    expect(leafPaths(messages).sort()).toEqual(leafPaths(en).sort());
+    expect(leafPaths(messages).sort()).toEqual(leafPaths(MESSAGES.en).sort());
   });
 
   it('has no empty strings', () => {

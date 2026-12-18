@@ -18,7 +18,7 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 - Colors, spacing, radii, durations and easing come from the custom properties in `src/styles/design-system.scss`. Never raw values in components. Extend these tokens, don't start a second set
 - Breakpoints: the mixins in `src/styles/_breakpoints.scss`, mobile first
 - Every change works in light and dark theme, in English and Russian, from 320 px, with a keyboard, and with `prefers-reduced-motion` (handled globally in `base.scss`)
-- UI text lives in `src/i18n/messages/en.ts` and `ru.ts`, never in components. Plurals: `plural()` from `src/i18n/languages.ts`
+- UI text lives in `src/i18n/messages/en.ts` and `ru.ts`, never in components. Texts of secondary lazy pages go into `en.pages.ts` and `ru.pages.ts` and are read with `usePageT()`, only from those pages. Plurals: `plural()` from `src/i18n/languages.ts`
 - A new page is a lazy route in `src/app/routeModules.ts` with its metadata in `src/config/pageHead.ts` and a rewrite in `vercel.json`
 - Initial JS has a 125 kB gzip budget and is close to it. Load new features lazily; a new dependency needs a reason
 - The CSP in `vercel.json` allows only our own scripts and styles. A new external API goes into `connect-src` (a test checks it)

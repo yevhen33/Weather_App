@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { SendStatus } from '../../hooks/useContactForm';
-import { useT } from '../../i18n';
+import { usePageT } from '../../i18n/pages';
 
 interface FormStatusProps {
   status: SendStatus;
@@ -8,7 +8,7 @@ interface FormStatusProps {
 }
 
 export function FormStatus({ status, sentText }: FormStatusProps): ReactElement {
-  const t = useT();
+  const t = usePageT();
   return (
     <p
       className={`form__status form__status--${status === 'error' ? 'error' : 'success'}`}

@@ -8,11 +8,12 @@ import { QUERY_CACHE_STORAGE_KEY } from '../../app/queryClient';
 import { isMonitoringEnabled } from '../../lib/monitoring';
 import './PrivacyPage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { useT, type Messages } from '../../i18n';
+import { useT, type PageMessages } from '../../i18n';
+import { usePageT } from '../../i18n/pages';
 import { LANGUAGE_STORAGE_KEY } from '../../store/languageStore';
 
 interface ThirdParty {
-  id: keyof Messages['privacy']['services'];
+  id: keyof PageMessages['privacy']['services'];
   name: string;
   href: string;
 }
@@ -30,7 +31,7 @@ const THIRD_PARTIES: ThirdParty[] = [
     : [])
 ];
 
-const STORED_KEYS: { key: string; purpose: keyof Messages['privacy']['stored'] }[] = [
+const STORED_KEYS: { key: string; purpose: keyof PageMessages['privacy']['stored'] }[] = [
   { key: THEME_STORAGE_KEY, purpose: 'theme' },
   { key: LANGUAGE_STORAGE_KEY, purpose: 'language' },
   { key: UNITS_STORAGE_KEY, purpose: 'units' },
@@ -40,7 +41,8 @@ const STORED_KEYS: { key: string; purpose: keyof Messages['privacy']['stored'] }
 
 export default function PrivacyPage(): ReactElement {
   const t = useT();
-  const text = t.privacy;
+  const pageText = usePageT();
+  const text = pageText.privacy;
   usePageMeta(text.meta.title, text.meta.description);
   return (
     <div className="page privacy">

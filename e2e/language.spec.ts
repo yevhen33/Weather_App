@@ -40,3 +40,36 @@ test('a picked language survives a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'About the app', level: 1 })).toBeVisible();
 });
+
+test.describe('a secondary page in a Russian browser', () => {
+  test.use({ locale: 'ru-RU' });
+
+  test('never shows English while its texts load', async ({ page }) => {
+    let release = (): void => {};
+    const released = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    await page.route(/ru\.pages-.*\.js/, async route => {
+      await released;
+      await route.continue();
+    });
+
+    const pageChunk = page.waitForResponse(/PrivacyPage-.*\.js/);
+    const textsChunk = page.waitForRequest(/ru\.pages-.*\.js/);
+    await page.goto('/privacy', { waitUntil: 'commit' });
+    await Promise.all([pageChunk, textsChunk]);
+    await expect(page.getByRole('navigation')).toContainText('О проекте');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
+
+    release();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Конфиденциальность');
+  });
+});
+
+test('switching the language on a secondary page translates its texts', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
+  await page.getByRole('button', { name: 'Русский' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Конфиденциальность');
+  await expect(page).toHaveTitle('Конфиденциальность · Skyhood');
+});

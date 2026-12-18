@@ -50,6 +50,8 @@ Installed automatically by `npm install`.
 
 CI fails when the build goes over budget (`scripts/check-bundle-size.mjs`): initial JS ≤ 125 kB gzip, initial CSS ≤ 8 kB, forms chunk ≤ 20 kB. A Lighthouse job (`lighthouserc.json`, mobile, 3 runs) requires Performance ≥ 90, Accessibility ≥ 95, CLS < 0.1 and LCP < 3.5 s, and warns above the 2.5 s LCP target (simulated slow 4G with live weather APIs varies by ±0.1–0.3 s between runs, so the hard limit catches regressions rather than noise). Both post their numbers to the job summary.
 
+To stay within the budget, new pages and large features are lazy routes and bring their own texts: put them in `*.pages.ts` and read them with `usePageT()`, not in the main dictionaries, which every visitor downloads.
+
 ## Deployment
 
 The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel.json`:
@@ -73,7 +75,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 3. **City page** (`/search/:id`): a detailed 7-day forecast.
 4. **About** and **Contacts**: forms with validation, emailed to the site owner by the `api/contact.ts` function. Nothing is stored.
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
-6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the EN / RU switch in the header is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render.
+6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the EN / RU switch in the header is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render. Texts of the About, Contacts, Privacy and 404 pages (`en.pages.ts`, `ru.pages.ts`) load with those pages.
 7. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`skyhood:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
 
 ## Tech stack
