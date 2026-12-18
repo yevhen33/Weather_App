@@ -5,6 +5,10 @@ description: Build an animation from scratch, making the decisions in the order 
 
 # Building Animations
 
+> **In this project:** the stack, design tokens, checks and choice of skills are in the root `CLAUDE.md`. Where this skill differs, `CLAUDE.md` wins.
+>
+> Motion here is plain CSS with `--duration-fast`, `--duration-base` and `--ease-out`. Examples for Motion, Tailwind or React Native explain an idea; don't add those libraries for it.
+
 A construction skill. It does ONE thing: turn a request for motion into an implementation that would survive a strict review. It does not audit a codebase (that's `improve-animations`), critique a diff (that's `review-animations`), or hunt for places that could animate (that's `find-animation-opportunities`).
 
 ## Operating Posture

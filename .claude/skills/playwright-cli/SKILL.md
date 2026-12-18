@@ -6,6 +6,10 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Bash(npm:*)
 
 # Browser Automation with playwright-cli
 
+> **In this project:** the stack, design tokens, checks and choice of skills are in the root `CLAUDE.md`. Where this skill differs, `CLAUDE.md` wins.
+>
+> The app runs at http://localhost:8008 (`npm run dev`). Permanent tests belong in `e2e/` and use `test` from `e2e/mocks.ts`, which blocks unmocked external requests.
+
 ## Quick start
 
 ```bash
