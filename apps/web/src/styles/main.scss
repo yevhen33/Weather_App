@@ -1,5 +1,13 @@
+@use 'sass:meta';
+
 // Order matters: tokens → base → layout → utilities. Component styles are imported per component.
 @use 'design-system';
-@use 'base';
-@use 'layout';
-@use 'utilities';
+
+// In a layer so Tailwind utilities win over the element styles. The rest of the SCSS stays
+// outside layers and wins over both, so the two don't mix inside one component.
+@layer base {
+  @include meta.load-css('base');
+}
+
+@include meta.load-css('layout');
+@include meta.load-css('utilities');

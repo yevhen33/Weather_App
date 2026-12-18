@@ -1,0 +1,75 @@
+@layer theme, base, components, utilities;
+
+/*
+ * Tailwind's default theme isn't imported: utilities exist only for Skyhood tokens, so there's no
+ * bg-blue-500 to reach for. Preflight isn't imported either: the app brings its own reset.
+ */
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@import './tokens.css';
+
+@source '../components';
+
+@theme inline {
+  --color-bg: var(--sky-bg);
+  --color-card: var(--sky-card);
+  --color-sunken: var(--sky-sunken);
+  --color-text: var(--sky-text);
+  --color-text-secondary: var(--sky-text-secondary);
+  --color-text-muted: var(--sky-text-muted);
+  --color-border: var(--sky-border);
+  --color-border-strong: var(--sky-border-strong);
+  --color-primary: var(--sky-primary);
+  --color-on-primary: var(--sky-on-primary);
+  --color-accent: var(--sky-accent);
+  --color-accent-soft: var(--sky-accent-soft);
+  --color-sun: var(--sky-sun);
+  --color-moon: var(--sky-moon);
+  --color-moon-disc: var(--sky-moon-disc);
+  --color-good: var(--sky-good);
+  --color-warning: var(--sky-warning);
+  --color-danger: var(--sky-danger);
+  --color-track: var(--sky-track);
+  --color-scrim: var(--sky-scrim);
+
+  --shadow-popover: var(--sky-shadow-popover);
+
+  /* p-1 is 4px, p-4 is 16px: keep to the steps 1, 2, 4, 6, 8, 12, 16 and 24. */
+  --spacing: 0.25rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+  --text-lg--letter-spacing: -0.01em;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.5rem;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-display: 5.5rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.05em;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

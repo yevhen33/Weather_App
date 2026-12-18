@@ -7,13 +7,15 @@
     "node": ">=22.22.0"
   },
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w @skyhood/web --",
     "start": "npm run start -w @skyhood/web --",
     "build": "npm run build -w @skyhood/web --",
     "preview": "npm run preview -w @skyhood/web --",
+    "ui": "npm run preview -w @skyhood/ui --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

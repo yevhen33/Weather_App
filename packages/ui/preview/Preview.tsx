@@ -1,0 +1,66 @@
+import { useState, type ReactElement } from 'react';
+import { Button, Dialog, Popover, TextArea, TextField } from '../src/index.ts';
+
+const THEMES = ['light', 'dark'] as const;
+
+interface ThemePanelProps {
+  theme: (typeof THEMES)[number];
+}
+
+function ThemePanel({ theme }: ThemePanelProps): ReactElement {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <section
+      data-theme={theme}
+      aria-label={theme}
+      className="grid content-start gap-8 bg-bg p-4 font-sans text-text md:p-12">
+      <h1 className="text-2xl">Skyhood UI, {theme}</h1>
+      <div className="flex flex-wrap gap-4">
+        <Button>Send</Button>
+        <Button variant="secondary">Back</Button>
+        <Button variant="text">Done</Button>
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <Button disabled>Send</Button>
+        <Button variant="secondary" disabled>
+          Back
+        </Button>
+        <Button variant="text" disabled>
+          Done
+        </Button>
+      </div>
+      <TextField label="Name" required />
+      <TextField label="Email" type="email" defaultValue="anna@" error="Enter a valid email" />
+      <TextField label="City" defaultValue="Lviv" disabled />
+      <TextArea label="Message" hint="Optional, at least 10 characters." />
+      <div className="flex flex-wrap gap-4">
+        <Popover trigger="°C · EN" label="Settings">
+          <div className="grid gap-4">
+            <p>Any content fits here.</p>
+            <Button variant="secondary">An action</Button>
+          </div>
+        </Popover>
+        <Button variant="secondary" onClick={() => setIsOpen(true)}>
+          Open dialog
+        </Button>
+      </div>
+      <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Wednesday, 23 December"
+        closeLabel="Done">
+        <p className="text-text-secondary">Showers in the morning, dry by the evening.</p>
+      </Dialog>
+    </section>
+  );
+}
+
+export function Preview(): ReactElement {
+  return (
+    <main className="grid min-h-dvh lg:grid-cols-2">
+      {THEMES.map(theme => (
+        <ThemePanel key={theme} theme={theme} />
+      ))}
+    </main>
+  );
+}

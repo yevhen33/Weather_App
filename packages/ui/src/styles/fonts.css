@@ -1,0 +1,2 @@
+/* Self-hosted, with Latin and Cyrillic in separate files: the browser loads only what it needs. */
+@import '@fontsource-variable/onest';

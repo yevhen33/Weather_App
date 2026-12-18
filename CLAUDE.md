@@ -7,7 +7,7 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 ## Structure
 
 - `apps/web`: the weather app. Paths such as `src/…`, `api/…`, `e2e/…`, `scripts/…`, `public/…` and `vercel.json` here and in the skills are relative to it
-- `packages/ui` (shared design system) and `apps/admin` (admin panel) come later: #81, #75
+- `packages/ui` (`@skyhood/ui`): the shared design system, with Skyhood tokens, the Tailwind theme and components. `apps/admin` (admin panel) comes later: #75
 - The root holds the shared tooling: ESLint, Prettier, Git hooks, CI, the single `package-lock.json`, and `.env.example` / `.env.local` for all apps
 - Run commands from the root. Add a dependency with `npm install <package> -w @skyhood/web`
 
@@ -15,15 +15,16 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 
 - React 19, TypeScript 6 (strict), Vite 8, React Router 8. A client-rendered SPA: no Next.js, SSR or Server Components
 - TanStack Query for server state, Zustand for client state, zod (`zod/mini`) for API responses and forms, react-hook-form
-- SCSS with BEM class names, one `.scss` next to each component. No Tailwind, CSS-in-JS or component library in the current code. Tailwind and shadcn/ui arrive with the redesign (#81); don't add them in other work
+- Styles are moving from SCSS to Tailwind 4 screen by screen (#81). A screen that hasn't moved keeps SCSS with BEM class names, one `.scss` next to each component; a moved one uses only Tailwind and `@skyhood/ui`. Don't mix both in one component: SCSS is outside layers and always wins. No CSS-in-JS
+- `@skyhood/ui` components are our own, on native elements such as `<dialog>`: Radix dialogs and menus add `<style>` tags at runtime, which the CSP blocks
 - Motion is plain CSS. No animation library
 - Vercel Functions in `api/` (Node, ESM: relative imports need the `.js` extension)
 - Vitest + Testing Library, Playwright (`e2e/`), PWA through `vite-plugin-pwa`
 
 ## Rules
 
-- Colors, spacing, radii, durations and easing come from the custom properties in `src/styles/design-system.scss`. Never raw values in components. Extend these tokens, don't start a second set
-- Breakpoints: the mixins in `src/styles/_breakpoints.scss`, mobile first
+- Colors, spacing, radii, durations and easing come from tokens, never raw values in components. New and moved screens use the Tailwind utilities from `packages/ui/src/styles`, which exist only for Skyhood tokens. Old screens use `src/styles/design-system.scss`, which goes away at the end of #81: don't extend it
+- Breakpoints, mobile first: `sm` to `xl` in Tailwind, or the mixins with the same values in `src/styles/_breakpoints.scss`
 - Every change works in light and dark theme, in English and Russian, from 320 px, with a keyboard, and with `prefers-reduced-motion` (handled globally in `base.scss`)
 - UI text lives in `src/i18n/messages/en.ts` and `ru.ts`, never in components. Texts of secondary lazy pages go into `en.pages.ts` and `ru.pages.ts` and are read with `usePageT()`, only from those pages. Plurals: `plural()` from `src/i18n/languages.ts`
 - A new page is a lazy route in `src/app/routeModules.ts` with its metadata in `src/config/pageHead.ts` and a rewrite in `vercel.json`
@@ -35,6 +36,7 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 ## Commands
 
 - `npm run dev`: http://localhost:8008, also serves `api/contact.ts`. Check whether it's already running first
+- `npm run ui`: http://localhost:8009, every shared component in both themes
 - `npm run check`: types, lint, formatting, unit tests
 - `npm run build && npm run size`: bundle budgets
 - `npm run e2e`: needs a fresh build; external APIs are mocked in `e2e/mocks.ts`
