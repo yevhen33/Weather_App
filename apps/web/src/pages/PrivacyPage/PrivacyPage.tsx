@@ -132,6 +132,7 @@ export default function PrivacyPage(): ReactElement {
               </div>
             ))}
           </dl>
+          <p>{text.offlineCopies}</p>
           <p>{text.clearStorage}</p>
         </Section>
       </div>

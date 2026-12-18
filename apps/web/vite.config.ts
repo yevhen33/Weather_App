@@ -8,6 +8,7 @@ import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
 import vercelConfig from './vercel.json' with { type: 'json' };
 import { devApiPlugin } from './scripts/dev-api.ts';
+import { runtimeCaching } from './src/config/runtimeCaching.ts';
 import {
   absoluteHeadTags,
   resolveSiteUrl,
@@ -25,14 +26,6 @@ const productionHeaders = Object.fromEntries(
     .flatMap(rule => rule.headers)
     .map(header => [header.key, header.value])
 );
-
-const API_ORIGINS = new Set([
-  'https://api.open-meteo.com',
-  'https://geocoding-api.open-meteo.com',
-  'https://air-quality-api.open-meteo.com'
-]);
-
-const DAY_SECONDS = 24 * 60 * 60;
 
 // Identifies this build: busts the persisted query cache and names the Sentry release.
 const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA ?? new Date().toISOString();
@@ -138,38 +131,7 @@ export default defineConfig({
         globIgnores: ['og-image.png', ...PRERENDERED_PATHS.map(staticPageFile)],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            // Too many to precache: each is kept once it was shown.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/sky/'),
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'sky', cacheableResponse: { statuses: [200] } }
-          },
-          {
-            // Before the rule below, which fails on every request it's asked about (#102).
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/api/news',
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'news',
-              networkTimeoutSeconds: 8,
-              cacheableResponse: { statuses: [200] },
-              expiration: { maxEntries: 1, maxAgeSeconds: DAY_SECONDS }
-            }
-          },
-          {
-            // NetworkFirst, not StaleWhileRevalidate: a "Refresh" must never be answered
-            // from cache while online. The cache is only the offline fallback.
-            urlPattern: ({ url, request }) =>
-              request.method === 'GET' && API_ORIGINS.has(url.origin),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'weather-api',
-              networkTimeoutSeconds: 8,
-              cacheableResponse: { statuses: [200] },
-              expiration: { maxEntries: 60, maxAgeSeconds: DAY_SECONDS }
-            }
-          }
-        ]
+        runtimeCaching
       }
     })
   ],
