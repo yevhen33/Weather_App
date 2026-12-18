@@ -23,6 +23,11 @@ export const STATIC_PAGES = {
     description:
       'Find any city in the world and see its current weather, hourly and 14-day forecast.'
   },
+  '/news': {
+    title: 'World news',
+    description:
+      'Strong earthquakes, hurricanes and volcanic eruptions around the world, and El Niño status.'
+  },
   '/about': {
     title: 'About',
     description:

@@ -27,6 +27,7 @@ const PAGES = [
   '/',
   '/search',
   '/search/703448',
+  '/news',
   '/about',
   '/contacts',
   '/privacy',

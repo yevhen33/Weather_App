@@ -35,6 +35,7 @@ describe('automated accessibility checks (axe)', () => {
     ['/', 'Kyiv'],
     ['/search', /see the weather/i],
     ['/search/703448', 'Weather in Kyiv'],
+    ['/news', 'World news'],
     ['/about', 'About the app'],
     ['/contacts', /ready for criticism/i],
     ['/privacy', 'Privacy'],

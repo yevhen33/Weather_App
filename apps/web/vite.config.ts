@@ -146,6 +146,17 @@ export default defineConfig({
             options: { cacheName: 'sky', cacheableResponse: { statuses: [200] } }
           },
           {
+            // Before the rule below, which fails on every request it's asked about (#102).
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/api/news',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'news',
+              networkTimeoutSeconds: 8,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 1, maxAgeSeconds: DAY_SECONDS }
+            }
+          },
+          {
             // NetworkFirst, not StaleWhileRevalidate: a "Refresh" must never be answered
             // from cache while online. The cache is only the offline fallback.
             urlPattern: ({ url, request }) =>
