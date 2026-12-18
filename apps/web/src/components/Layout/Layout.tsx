@@ -7,6 +7,7 @@ import { useT } from '../../i18n';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { OfflineNotice } from '../OfflineNotice/OfflineNotice';
+import { useSavedPlaceNames } from '../../hooks/queries';
 import { toUserMessage } from '../../lib/errorMessages';
 import { useRouteAnnouncerStore } from '../../store/routeAnnouncerStore';
 import { Footer } from './Footer';
@@ -16,6 +17,7 @@ const UndoToast = lazy(() => import('../UndoToast/UndoToast'));
 
 export function Layout(): ReactElement {
   const t = useT();
+  useSavedPlaceNames();
   const location = useLocation();
   const isSearchPage = location.pathname === '/search';
   // The weather screen shows the notice itself: on phones its sky starts right under the header.

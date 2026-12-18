@@ -38,6 +38,30 @@ test('a picked language survives a reload', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'About the app', level: 1 })).toBeVisible();
 });
 
+test('saved cities follow the language, also without their pages', async ({ page }) => {
+  await page.route('https://geocoding-api.open-meteo.com/v1/get?**', route => {
+    const isRussian = route.request().url().includes('language=ru');
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(isRussian ? { ...kyivResult, name: 'Киев' } : kyivResult)
+    });
+  });
+  await page.goto('/search/703448');
+  await page.getByRole('button', { name: 'Favorite', exact: true }).click();
+  await page.goto('/');
+  const favorites = page.getByRole('navigation', { name: /Favorite cities|Избранные города/ });
+  await expect(favorites).toContainText('Kyiv');
+  await chooseSetting(page, /Settings/, 'Русский');
+  await expect(favorites).toContainText('Киев');
+
+  // From now on the names need no requests.
+  await page.route('https://geocoding-api.open-meteo.com/**', route => route.abort());
+  await page.reload();
+  await expect(favorites).toContainText('Киев');
+  await chooseSetting(page, /Настройки/, 'English');
+  await expect(favorites).toContainText('Kyiv');
+});
+
 test.describe('a secondary page in a Russian browser', () => {
   test.use({ locale: 'ru-RU' });
 

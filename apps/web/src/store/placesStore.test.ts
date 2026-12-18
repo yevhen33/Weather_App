@@ -74,6 +74,21 @@ describe('placesStore', () => {
     expect(saved.state.recents[0]).toEqual({ id: 1, name: 'City 1', latitude: 1, longitude: 1 });
   });
 
+  it('keeps the known names of a city that is saved again', () => {
+    state().toggleFavorite(place(1));
+    state().addNames([{ ...place(1), name: 'Город 1', country: 'Страна' }, place(9)], 'ru');
+    state().addRecent(place(1));
+    expect(state().favorites[0]?.names?.ru?.name).toBe('Город 1');
+    expect(state().recents[0]?.names?.ru).toEqual({ name: 'Город 1', country: 'Страна' });
+    expect(state().recents).toHaveLength(1);
+  });
+
+  it('drops malformed names', () => {
+    const names = { en: { name: 'City', region: 5 }, ru: { name: 1 }, xx: { name: 'x' } };
+    const { favorites } = sanitizePlaces({ favorites: [{ ...place(1), names }] });
+    expect(favorites[0]?.names).toEqual({ en: { name: 'City' } });
+  });
+
   it('drops malformed and duplicate stored entries', () => {
     expect(
       sanitizePlaces({
@@ -85,7 +100,8 @@ describe('placesStore', () => {
         ...p,
         country: undefined,
         region: undefined,
-        timezone: undefined
+        timezone: undefined,
+        names: undefined
       })),
       recents: []
     });

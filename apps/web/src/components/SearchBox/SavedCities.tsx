@@ -4,7 +4,7 @@ import { Button, classNames, FOCUS_RING, IconButton } from '@skyhood/ui';
 import { useCityTemperatures } from '../../hooks/queries';
 import { useT } from '../../i18n';
 import { formatPlaceSubtitle, formatTemperature } from '../../lib/format';
-import { usePlacesStore, type SavedPlace } from '../../store/placesStore';
+import { usePlacesStore, useSavedPlaces, type SavedPlace } from '../../store/placesStore';
 import { Icon, type IconName } from '../Icon/Icon';
 
 interface PlaceTextProps {
@@ -77,7 +77,7 @@ interface FavoritesEditorProps {
 /** Reorder or remove favorites. A removed one can be put back from the toast. */
 export function FavoritesEditor({ onDone }: FavoritesEditorProps): ReactElement {
   const t = useT();
-  const favorites = usePlacesStore(state => state.favorites);
+  const favorites = useSavedPlaces('favorites');
   const moveFavorite = usePlacesStore(state => state.moveFavorite);
   const removeFavorite = usePlacesStore(state => state.removeFavorite);
   const doneRef = useRef<HTMLButtonElement>(null);
@@ -137,8 +137,8 @@ interface SavedCitiesProps {
 /** Favorites and recently viewed cities, shown before anything is typed. */
 export function SavedCities({ onEdit, onSelect }: SavedCitiesProps): ReactElement {
   const t = useT();
-  const favorites = usePlacesStore(state => state.favorites);
-  const recents = usePlacesStore(state => state.recents);
+  const favorites = useSavedPlaces('favorites');
+  const recents = useSavedPlaces('recents');
   const clearRecents = usePlacesStore(state => state.clearRecents);
   // A favorite is already in the list above.
   const otherRecents = recents.filter(recent => !favorites.some(({ id }) => id === recent.id));
