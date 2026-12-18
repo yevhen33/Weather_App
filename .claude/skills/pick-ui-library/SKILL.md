@@ -39,6 +39,6 @@ The default answer here is "no new library". Initial JS is close to its 125 kB b
 | Toasts, once there are several kinds | [Sonner](https://sonner.emilkowal.ski), after checking its styles against our CSP |
 | Larger or interactive charts | extend `HourlyChart` first; then compare options by size |
 
-Not in the current code: Tailwind and its helpers (`cva`, `shadcn/ui`). They arrive with the redesign (#81); from then on, look in the shared components first. Never in the weather app: `next-themes` and anything that needs Next.js.
+Look in the shared components (`packages/ui`) first. Tailwind 4 is set up there; `cva` and `shadcn/ui` aren't used. Never in the weather app: `next-themes` and anything that needs Next.js.
 
 If the task isn't listed, say so and recommend from your own knowledge.

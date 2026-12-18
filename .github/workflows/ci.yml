@@ -44,6 +44,9 @@ jobs:
       - name: Tests with coverage
         run: npm run test:coverage
 
+      - name: Design system tests
+        run: npm test -w @skyhood/ui
+
       - name: Build
         run: npm run build
 

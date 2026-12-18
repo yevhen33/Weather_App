@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import '@fontsource/prosto-one/latin-400.css';
+import '@skyhood/ui/styles.css';
 import './styles/main.scss';
 import { initMonitoring, reportError } from './lib/monitoring';
 import { loadMessages } from './i18n';

@@ -14,13 +14,14 @@ npm run dev        # http://localhost:8008
 
 ## Scripts
 
-The repository uses npm workspaces: the app is in `apps/web`, the shared tooling in the root. Run these from the root; paths in this file such as `src/`, `api/`, `e2e/` and `vercel.json` are relative to `apps/web`.
+The repository uses npm workspaces: the app is in `apps/web`, the shared design system in `packages/ui`, the shared tooling in the root. Run these from the root; paths in this file such as `src/`, `api/`, `e2e/` and `vercel.json` are relative to `apps/web`.
 
 | Command                       | What it does                                            |
 | ----------------------------- | ------------------------------------------------------- |
 | `npm run dev`                 | Dev server with HMR                                     |
 | `npm run build`               | Type-check and build to `apps/web/dist/`                |
 | `npm run preview`             | Serve the production build                              |
+| `npm run ui`                  | Page with every shared component, on port 8009          |
 | `npm test`                    | Run unit and component tests (Vitest)                   |
 | `npm run test:coverage`       | Tests with coverage; fails below 90/85/90/90 %          |
 | `npm run e2e`                 | Playwright E2E smoke tests (run `npm run build` first)  |
@@ -86,7 +87,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 - React Router 8, TanStack Query 5 (server state), Zustand 5 (theme, language, units, places)
 - React Hook Form + Zod (forms)
 - Self-hosted `Prosto One` font (`@fontsource`), no third-party font CDN
-- Sass with design tokens (CSS custom properties) and a mobile-first layout
+- Tailwind CSS 4 with Skyhood design tokens in `packages/ui`; screens that haven't moved yet use Sass ([#81](https://github.com/yevhen33/skyhood/issues/81))
 - Vitest + Testing Library
 
 ## Project structure
@@ -98,6 +99,7 @@ apps/web/       The weather app
   public/       Icons and static files
   scripts/      Bundle budget, Lighthouse summary, API in dev
   src/          See below
+packages/ui/    Design tokens, Tailwind theme and shared components
 ```
 
 ```

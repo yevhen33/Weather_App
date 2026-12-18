@@ -1,0 +1,41 @@
+/*
+ * Skyhood design tokens, the same values as the Light and Dark variables in Figma.
+ * Every color is a light-dark() pair, so a theme is only a color-scheme: set data-theme on :root to
+ * force one, leave it out to follow the system. Only on :root: builds for older browsers replace
+ * light-dark() with variables that are resolved there.
+ * The sky- prefix keeps them apart from the app's old tokens until those are removed (#81).
+ */
+:root {
+  color-scheme: light dark;
+
+  --sky-bg: light-dark(#fdfcfb, #0a1020);
+  --sky-card: light-dark(#ffffff, #10182d);
+  --sky-sunken: light-dark(#f5f4f1, #18223c);
+  --sky-text: light-dark(#0b1b4d, #f1f3f8);
+  --sky-text-secondary: light-dark(#454e68, #b9c1d2);
+  --sky-text-muted: light-dark(#646c82, #95a0b8);
+  --sky-border: light-dark(rgb(11 27 77 / 12%), rgb(255 255 255 / 12%));
+  --sky-border-strong: light-dark(rgb(11 27 77 / 50%), rgb(255 255 255 / 45%));
+  --sky-primary: light-dark(#0b1b4d, #f1f3f8);
+  --sky-on-primary: light-dark(#ffffff, #0a1020);
+  --sky-accent: light-dark(#1f5bff, #8fb0ff);
+  --sky-accent-soft: light-dark(#eaf0ff, #1b2a55);
+  --sky-sun: light-dark(#ffb300, #ffc22e);
+  --sky-moon: light-dark(#1f5bff, #ffffff);
+  --sky-moon-disc: light-dark(#c7d7ff, #7fa0ff);
+  --sky-good: light-dark(#1b7a4b, #6fcf9b);
+  --sky-warning: light-dark(#8a5a00, #f2be5c);
+  --sky-danger: light-dark(#b42318, #ff8a80);
+  --sky-track: light-dark(#e9eaee, #232e4b);
+  --sky-scrim: rgb(8 15 46 / 55%);
+
+  --sky-shadow-popover: 0 16px 40px rgb(10 26 77 / 16%);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}

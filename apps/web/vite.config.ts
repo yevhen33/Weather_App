@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
@@ -80,6 +81,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    tailwindcss(),
     svgr(),
     seoPlugin(),
     devApiPlugin(),
