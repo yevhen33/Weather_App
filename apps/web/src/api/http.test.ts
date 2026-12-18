@@ -22,19 +22,19 @@ async function failure(promise: Promise<unknown>): Promise<unknown> {
 describe('fetchJson', () => {
   it('returns parsed data and strips unknown fields', async () => {
     mockFetch({ 'api.example.com': () => jsonResponse({ name: 'Kyiv', count: 1, extra: true }) });
-    await expect(fetchJson(URL, schema)).resolves.toEqual({ name: 'Kyiv', count: 1 });
+    await expect(fetchJson(URL, () => schema)).resolves.toEqual({ name: 'Kyiv', count: 1 });
   });
 
   it('throws HttpError for non-2xx responses', async () => {
     mockFetch({ 'api.example.com': () => jsonResponse({}, 503) });
-    const error = await failure(fetchJson(URL, schema));
+    const error = await failure(fetchJson(URL, () => schema));
     expect(error).toBeInstanceOf(HttpError);
     expect((error as HttpError).status).toBe(503);
   });
 
   it('rejects a payload with the wrong shape with a user-friendly message', async () => {
     mockFetch({ 'api.example.com': () => jsonResponse({ name: 42 }) });
-    const error = await failure(fetchJson(URL, schema));
+    const error = await failure(fetchJson(URL, () => schema));
     expect(error).toBeInstanceOf(InvalidResponseError);
     expect((error as InvalidResponseError).message).toMatch(/unexpected data/i);
     expect((error as InvalidResponseError).detail).toMatch(/name|count/);
@@ -43,7 +43,7 @@ describe('fetchJson', () => {
 
   it('rejects a body that is not JSON (e.g. a proxy HTML page)', async () => {
     mockFetch({ 'api.example.com': () => new Response('<html>Login</html>', { status: 200 }) });
-    const error = await failure(fetchJson(URL, schema));
+    const error = await failure(fetchJson(URL, () => schema));
     expect(error).toBeInstanceOf(InvalidResponseError);
     expect((error as InvalidResponseError).detail).toMatch(/not valid JSON/);
   });
@@ -52,7 +52,7 @@ describe('fetchJson', () => {
     mockFetch({
       'api.example.com': () => jsonResponse({ error: true, reason: 'Latitude must be in range' })
     });
-    const error = await failure(fetchJson(URL, schema));
+    const error = await failure(fetchJson(URL, () => schema));
     expect(error).toBeInstanceOf(InvalidResponseError);
     expect((error as InvalidResponseError).detail).toBe('Latitude must be in range');
   });
