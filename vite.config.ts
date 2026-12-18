@@ -46,7 +46,7 @@ const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 function seoPlugin(): Plugin {
   const siteUrl = resolveSiteUrl(process.env);
   return {
-    name: 'weather-app-seo',
+    name: 'skyhood-seo',
     // After Vite has emitted index.html, so the copies get the final asset links.
     enforce: 'post',
     transformIndexHtml: html =>
@@ -105,8 +105,8 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         id: '/',
-        name: 'Weather App',
-        short_name: 'Weather',
+        name: 'Skyhood',
+        short_name: 'Skyhood',
         description:
           'Current weather, hourly and 14-day forecasts, air quality and pollen for any city.',
         start_url: '/',

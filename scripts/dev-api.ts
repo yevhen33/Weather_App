@@ -19,7 +19,7 @@ async function toRequest(req: Connect.IncomingMessage): Promise<Request> {
 /** Runs api/contact.ts under `npm run dev`, where there's no Vercel to serve functions. */
 export function devApiPlugin(): Plugin {
   return {
-    name: 'weather-app-dev-api',
+    name: 'skyhood-dev-api',
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, ['RESEND_', 'CONTACT_']);

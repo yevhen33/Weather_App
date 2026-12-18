@@ -5,7 +5,7 @@ description: Use when the user says "work on issue", "pick up issue", pastes a G
 
 # Work on a GitHub issue
 
-Takes one issue from `yevhen33/Weather_App` to a pull request that is ready to merge. Project rules are in the root `CLAUDE.md`.
+Takes one issue from `yevhen33/skyhood` to a pull request that is ready to merge. Project rules are in the root `CLAUDE.md`.
 
 ## GitHub account
 

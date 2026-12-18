@@ -29,7 +29,7 @@ describe('city preview function', () => {
     expect(placeLabel({ name: 'Singapore', country: 'Singapore' })).toBe('Singapore');
     expect(placeLabel({ name: 'Somewhere' })).toBe('Somewhere');
     expect(cityHead({ name: 'Lviv', country: 'Ukraine' }, 'https://x/search/1').title).toBe(
-      'Weather in Lviv, Ukraine · Weather App'
+      'Weather in Lviv, Ukraine · Skyhood'
     );
   });
 
@@ -44,8 +44,8 @@ describe('city preview function', () => {
     expect(response.headers.get('Cache-Control')).toContain('s-maxage=604800');
     // vercel.json's no-cache rule matches /search/:id too, so the CDN needs its own header.
     expect(response.headers.get('Vercel-CDN-Cache-Control')).toContain('max-age=604800');
-    expect(ogTitle(html)).toBe('Weather in Lviv, Ukraine · Weather App');
-    expect(html).toContain('<title>Weather in Lviv, Ukraine · Weather App</title>');
+    expect(ogTitle(html)).toBe('Weather in Lviv, Ukraine · Skyhood');
+    expect(html).toContain('<title>Weather in Lviv, Ukraine · Skyhood</title>');
     expect(html).toContain('<link rel="canonical" href="https://weather.example/search/702550" />');
     expect(html).toContain('<div id="root"></div>');
 

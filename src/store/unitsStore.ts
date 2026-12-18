@@ -16,7 +16,7 @@ export interface Units {
   precipitation: PrecipitationUnit;
 }
 
-export const UNITS_STORAGE_KEY = 'weather-app:units';
+export const UNITS_STORAGE_KEY = 'skyhood:units';
 
 // Countries where weather is reported in °F, mph and inches.
 const IMPERIAL_REGIONS = new Set(['US', 'LR', 'MM']);

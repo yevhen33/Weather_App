@@ -31,7 +31,7 @@ test('a picked language survives a reload', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Русский' }).click();
   await expect(page.getByRole('heading', { name: 'О проекте', level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle('О проекте · Weather App');
+  await expect(page).toHaveTitle('О проекте · Skyhood');
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'О проекте', level: 1 })).toBeVisible();

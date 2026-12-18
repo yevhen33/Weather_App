@@ -39,7 +39,7 @@ describe('AppRoutes', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Privacy' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument();
-    expect(screen.getByText('weather-app:theme')).toBeInTheDocument();
+    expect(screen.getByText('skyhood:theme')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /BigDataCloud/ })).toHaveAttribute(
       'href',
       'https://www.bigdatacloud.com/privacy-and-cookie-policy'
@@ -47,11 +47,11 @@ describe('AppRoutes', () => {
   });
 
   it.each([
-    ['/search', 'Search cities · Weather App'],
-    ['/about', 'About · Weather App'],
-    ['/contacts', 'Contacts · Weather App'],
-    ['/privacy', 'Privacy · Weather App'],
-    ['/nope', 'Page not found · Weather App']
+    ['/search', 'Search cities · Skyhood'],
+    ['/about', 'About · Skyhood'],
+    ['/contacts', 'Contacts · Skyhood'],
+    ['/privacy', 'Privacy · Skyhood'],
+    ['/nope', 'Page not found · Skyhood']
   ])('gives %s a unique document title', async (route, title) => {
     renderWithProviders(<AppRoutes />, { route });
     await screen.findByRole('heading', { level: 1 });
@@ -69,7 +69,7 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('main')).toHaveFocus();
     await waitFor(() =>
       expect(
-        screen.getByText('Contacts · Weather App', { selector: '[aria-live]' })
+        screen.getByText('Contacts · Skyhood', { selector: '[aria-live]' })
       ).toBeInTheDocument()
     );
   });

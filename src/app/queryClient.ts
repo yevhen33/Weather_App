@@ -51,7 +51,7 @@ export function createQueryClient(): QueryClient {
   });
 }
 
-export const QUERY_CACHE_STORAGE_KEY = 'weather-app:query-cache';
+export const QUERY_CACHE_STORAGE_KEY = 'skyhood:query-cache';
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** Data worth showing again offline or on the next visit; searches are not. */

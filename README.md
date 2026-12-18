@@ -1,4 +1,4 @@
-# Weather App
+# Skyhood
 
 Current weather and a 14-day forecast for your location, plus a detailed 7-day forecast for any
 city in the world. No API key needed.
@@ -73,8 +73,8 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 3. **City page** (`/search/:id`): a detailed 7-day forecast.
 4. **About** and **Contacts**: forms with validation, emailed to the site owner by the `api/contact.ts` function. Nothing is stored.
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
-6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the EN / RU switch in the header is remembered in `localStorage` (`weather-app:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render.
-7. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`weather-app:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
+6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the EN / RU switch in the header is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render.
+7. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`skyhood:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
 
 ## Tech stack
 

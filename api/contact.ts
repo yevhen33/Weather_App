@@ -8,7 +8,7 @@ const SEND_TIMEOUT_MS = 8000;
 // Room for the longest valid form in any script, JSON-escaped.
 const MAX_BODY_BYTES = 20_000;
 // Works without a verified domain, but only delivers to the Resend account's own address.
-const DEFAULT_FROM = 'Weather App <onboarding@resend.dev>';
+const DEFAULT_FROM = 'Skyhood <onboarding@resend.dev>';
 
 type ContactErrorCode =
   'forbidden' | 'unsupported_type' | 'too_large' | 'invalid' | 'not_configured' | 'send_failed';
@@ -39,11 +39,11 @@ const singleLine = (value: string) => value.replace(/\s+/g, ' ');
 export function composeEmail(submission: ContactRequest) {
   const name = `Name: ${singleLine(submission.name)}`;
   if (submission.kind === 'idea') {
-    return { subject: 'Weather App: new idea', text: `${name}\n\n${submission.idea}` };
+    return { subject: 'Skyhood: new idea', text: `${name}\n\n${submission.idea}` };
   }
   const { email, rating, message } = submission;
   return {
-    subject: `Weather App: new feedback (${rating})`,
+    subject: `Skyhood: new feedback (${rating})`,
     text: `${name}\nEmail: ${email}\nRating: ${rating}\n\n${message || '(no message)'}`,
     reply_to: email
   };

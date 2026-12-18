@@ -34,5 +34,5 @@ test('feedback form keeps the text when sending fails', async ({ page }) => {
 test('unknown routes show the 404 page', async ({ page }) => {
   await page.goto('/no-such-page');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-  await expect(page).toHaveTitle('Page not found · Weather App');
+  await expect(page).toHaveTitle('Page not found · Skyhood');
 });
