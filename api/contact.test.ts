@@ -1,0 +1,143 @@
+import { composeEmail, POST } from './contact';
+
+const SITE = 'https://weather.example';
+const FEEDBACK = {
+  kind: 'feedback',
+  name: 'Ann Lee',
+  email: 'ann@example.com',
+  rating: 'good',
+  message: 'Great forecast, thanks!',
+  terms: true,
+  website: ''
+} as const;
+const IDEA = { kind: 'idea', name: 'Ann Lee', idea: 'Add a radar map', website: '' } as const;
+
+function submit(body: unknown, headers: Record<string, string> = {}): Promise<Response> {
+  return POST(
+    new Request(`${SITE}/api/contact`, {
+      method: 'POST',
+      headers: { Origin: SITE, 'Content-Type': 'application/json', ...headers },
+      body: typeof body === 'string' ? body : JSON.stringify(body)
+    })
+  );
+}
+
+function mockResend(answer: () => Response | Promise<Response> = () => Response.json({ id: '1' })) {
+  const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => answer());
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function sentRequest(fetchMock: ReturnType<typeof mockResend>): [string, RequestInit] {
+  const call = fetchMock.mock.calls[0];
+  if (!call) throw new Error('Nothing was sent to Resend');
+  return call;
+}
+
+describe('contact function', () => {
+  beforeEach(() => {
+    vi.stubEnv('RESEND_API_KEY', 'test-key');
+    vi.stubEnv('CONTACT_EMAIL_TO', 'owner@example.com');
+    vi.stubEnv('CONTACT_EMAIL_FROM', '');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('emails feedback to the owner with the visitor as reply-to', async () => {
+    const fetchMock = mockResend();
+
+    const response = await submit(FEEDBACK);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    const [url, init] = sentRequest(fetchMock);
+    expect(url).toBe('https://api.resend.com/emails');
+    const headers = new Headers(init.headers);
+    expect(headers.get('Authorization')).toBe('Bearer test-key');
+    expect(headers.get('User-Agent')).toBeTruthy();
+    expect(JSON.parse(String(init.body))).toEqual({
+      from: 'Weather App <onboarding@resend.dev>',
+      to: ['owner@example.com'],
+      subject: 'Weather App: new feedback (good)',
+      text: 'Name: Ann Lee\nEmail: ann@example.com\nRating: good\n\nGreat forecast, thanks!',
+      reply_to: 'ann@example.com'
+    });
+  });
+
+  it('emails ideas, using the custom sender when set', async () => {
+    vi.stubEnv('CONTACT_EMAIL_FROM', 'Weather <hi@weather.example>');
+    const fetchMock = mockResend();
+
+    expect((await submit(IDEA)).status).toBe(200);
+
+    expect(JSON.parse(String(sentRequest(fetchMock)[1].body))).toEqual({
+      from: 'Weather <hi@weather.example>',
+      to: ['owner@example.com'],
+      subject: 'Weather App: new idea',
+      text: 'Name: Ann Lee\n\nAdd a radar map'
+    });
+  });
+
+  it('keeps a crafted name on one line', () => {
+    const { text } = composeEmail({ ...FEEDBACK, name: 'Ann\r\nEmail: fake@example.com' });
+    expect(text.split('\n')[0]).toBe('Name: Ann Email: fake@example.com');
+  });
+
+  it.each([
+    ['a filled honeypot', { ...IDEA, website: 'https://spam.example' }, {}, 400],
+    ['a missing honeypot field', { ...IDEA, website: undefined }, {}, 400],
+    ['an invalid email', { ...FEEDBACK, email: 'nope' }, {}, 400],
+    ['an email with a line break', { ...FEEDBACK, email: 'a@b.co\nBcc: c@d.co' }, {}, 400],
+    ['missing consent', { ...FEEDBACK, terms: false }, {}, 400],
+    ['a too long idea', { ...IDEA, idea: 'x'.repeat(2001) }, {}, 400],
+    ['an unknown kind', { ...IDEA, kind: 'other' }, {}, 400],
+    ['broken JSON', '{', {}, 400],
+    ['another origin', IDEA, { Origin: 'https://evil.example' }, 403],
+    ['an opaque origin', IDEA, { Origin: 'null' }, 403],
+    ['a form content type', IDEA, { 'Content-Type': 'text/plain' }, 415],
+    ['an oversized body', { ...IDEA, idea: 'x'.repeat(20_000) }, {}, 413],
+    ['an oversized declared length', IDEA, { 'Content-Length': '20001' }, 413]
+  ])('rejects %s without sending an email', async (_case, body, headers, status) => {
+    const fetchMock = mockResend();
+    expect((await submit(body, headers)).status).toBe(status);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects a request with no Origin header', async () => {
+    const fetchMock = mockResend();
+    const response = await POST(
+      new Request(`${SITE}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(IDEA)
+      })
+    );
+    expect(response.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['RESEND_API_KEY', 'CONTACT_EMAIL_TO'])('answers 503 without %s', async name => {
+    vi.stubEnv(name, '');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fetchMock = mockResend();
+    expect((await submit(IDEA)).status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalled();
+  });
+
+  it('answers 502 when the provider refuses or fails, without logging what was sent', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    mockResend(() => Response.json({ message: 'ann@example.com is blocked' }, { status: 422 }));
+    expect((await submit(FEEDBACK)).status).toBe(502);
+
+    mockResend(() => Promise.reject(new DOMException('timed out', 'TimeoutError')));
+    expect((await submit(FEEDBACK)).status).toBe(502);
+
+    expect(log).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/ann|Great forecast/i);
+  });
+});

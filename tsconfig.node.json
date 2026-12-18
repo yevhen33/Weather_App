@@ -14,6 +14,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["vite.config.ts", "eslint.config.js", "vercel.json", "api"],
-  "exclude": ["api/**/*.test.ts"]
+  "include": ["vite.config.ts", "eslint.config.js", "vercel.json", "scripts/dev-api.ts"]
 }

@@ -1,10 +1,11 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FeedbackForm } from './FeedbackForm';
-import { readSubmissions } from '../../lib/submissions';
-import { renderWithProviders } from '../../test/utils';
+import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { act } from '@testing-library/react';
 import { useLanguageStore } from '../../store/languageStore';
+
+afterEach(() => vi.unstubAllGlobals());
 
 async function fillValidForm() {
   await userEvent.type(screen.getByLabelText(/full name/i), 'Yevhen');
@@ -16,9 +17,10 @@ async function fillValidForm() {
 
 describe('FeedbackForm', () => {
   it('shows accessible validation errors for an empty form', async () => {
+    const fetchMock = mockFetch({});
     renderWithProviders(<FeedbackForm />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     const name = screen.getByLabelText(/full name/i);
     expect(name).toHaveAttribute('aria-invalid', 'true');
@@ -26,7 +28,7 @@ describe('FeedbackForm', () => {
     expect(screen.getByText('Email is required')).toBeInTheDocument();
     expect(screen.getByText('Please choose a rating')).toBeInTheDocument();
     expect(screen.getByText('You need to accept the privacy policy')).toBeInTheDocument();
-    expect(readSubmissions('feedback')).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(name).toHaveFocus();
   });
 
@@ -35,47 +37,65 @@ describe('FeedbackForm', () => {
 
     await userEvent.type(screen.getByLabelText(/email/i), 'not-an-email');
     await userEvent.type(screen.getByLabelText(/your message/i), 'short');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     expect(screen.getByText('Enter a valid email address')).toBeInTheDocument();
     expect(screen.getByText('Message should be at least 10 characters')).toBeInTheDocument();
   });
 
-  it('saves a valid submission, trims values and resets the form', async () => {
+  it('sends a valid submission, trims values and resets the form', async () => {
+    const fetchMock = mockFetch({ '/api/contact': () => jsonResponse({ ok: true }) });
     renderWithProviders(<FeedbackForm />);
     await fillValidForm();
     await userEvent.type(screen.getByLabelText(/full name/i), '  ');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     expect(await screen.findByText(/thank you/i)).toBeInTheDocument();
-    const [saved] = readSubmissions('feedback');
-    expect(saved?.values).toEqual({
+    const init = (fetchMock.mock.calls as unknown as [string, RequestInit][])[0]?.[1];
+    expect(JSON.parse(String(init?.body))).toEqual({
+      kind: 'feedback',
       name: 'Yevhen',
       email: 'test@example.com',
       rating: 'good',
       message: 'Great forecast, thanks!',
-      terms: true
+      terms: true,
+      website: ''
     });
     expect(screen.getByLabelText(/full name/i)).toHaveValue('');
   });
 
-  it('reports storage failures instead of failing silently', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('QuotaExceededError');
-    });
+  it('shows progress and blocks a second submit while sending', async () => {
+    let answer: (response: Response) => void = () => {};
+    mockFetch({ '/api/contact': () => new Promise<Response>(resolve => (answer = resolve)) });
     renderWithProviders(<FeedbackForm />);
     await fillValidForm();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
-    expect(await screen.findByText(/could not save your feedback/i)).toBeInTheDocument();
+    expect(await screen.findByText('Sending…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    answer(jsonResponse({ ok: true }));
+    expect(await screen.findByText(/thank you/i)).toBeInTheDocument();
+  });
+
+  it('keeps what was typed when sending fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetch({ '/api/contact': () => jsonResponse({ error: 'send_failed' }, 502) });
+    renderWithProviders(<FeedbackForm />);
+    await fillValidForm();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByText(/could not send your message/i)).toBeInTheDocument();
+    expect(screen.queryByText(/thank you/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/your message/i)).toHaveValue('Great forecast, thanks!');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
   });
 
   it('translates validation errors already on screen when the language changes', async () => {
     renderWithProviders(<FeedbackForm />);
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(screen.getByText('Email is required')).toBeInTheDocument();
 
     act(() => useLanguageStore.setState({ language: 'ru' }));
@@ -84,7 +104,7 @@ describe('FeedbackForm', () => {
     expect(screen.getByLabelText(/имя и фамилия/i)).toHaveAccessibleDescription(
       'Введите не меньше 2 символов'
     );
-    expect(screen.getByRole('button', { name: 'Сохранить' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Отправить' })).toBeInTheDocument();
   });
 
   it('links the consent checkbox to our own privacy page', () => {

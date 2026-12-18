@@ -1,28 +1,18 @@
-import { useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod/mini';
-import { saveSubmission } from '../../lib/submissions';
+import { ideaSchema, type IdeaFormValues } from '../../lib/contactSchema';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
-import { reportError } from '../../lib/monitoring';
-import { LocalSaveNote } from '../FormField/LocalSaveNote';
+import { EmailNote } from '../FormField/EmailNote';
+import { FormStatus } from '../FormField/FormStatus';
+import { HoneypotField } from '../FormField/HoneypotField';
+import { useContactForm } from '../../hooks/useContactForm';
 import { useT } from '../../i18n';
-import { translateValidation, type ValidationKey } from '../../i18n/validation';
-
-// Messages are translation keys; the form shows them through translateValidation().
-const error = (key: ValidationKey) => key;
-
-const ideaSchema = z.object({
-  name: z.string().check(z.trim(), z.minLength(2, error('nameTooShort'))),
-  idea: z.string().check(z.trim(), z.minLength(5, error('ideaTooShort')))
-});
-
-type IdeaFormValues = z.infer<typeof ideaSchema>;
+import { translateValidation } from '../../i18n/validation';
 
 export function IdeaForm(): ReactElement {
-  const [isSaved, setIsSaved] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const { status, send, honeypotRef } = useContactForm();
   const t = useT();
   const text = t.forms.idea;
   const {
@@ -36,22 +26,15 @@ export function IdeaForm(): ReactElement {
     mode: 'onTouched'
   });
 
-  const onSubmit = (values: IdeaFormValues) => {
-    try {
-      saveSubmission('ideas', values);
-      setIsSaved(true);
-      setSaveError(false);
-      reset();
-    } catch (error) {
-      reportError('Failed to save idea', error);
-      setSaveError(true);
-    }
+  const onSubmit = async (values: IdeaFormValues) => {
+    if (await send({ kind: 'idea', ...values })) reset();
   };
 
   return (
     <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2 className="form__title text-gradient">{text.title}</h2>
-      <LocalSaveNote />
+      <EmailNote />
+      <HoneypotField inputRef={honeypotRef} />
 
       <FormField
         id="idea-name"
@@ -71,14 +54,11 @@ export function IdeaForm(): ReactElement {
 
       <div className="form__actions">
         <Button type="submit" disabled={isSubmitting}>
-          {t.common.save}
+          {t.forms.send}
         </Button>
       </div>
 
-      <p className={`form__status form__status--${saveError ? 'error' : 'success'}`} role="status">
-        {isSaved && !saveError && text.saved}
-        {saveError && text.saveFailed}
-      </p>
+      <FormStatus status={status} sentText={text.sent} />
     </form>
   );
 }

@@ -1,12 +1,13 @@
-import { useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { saveSubmission } from '../../lib/submissions';
 import { FormField } from '../FormField/FormField';
 import { Button } from '../Button/Button';
-import { reportError } from '../../lib/monitoring';
-import { LocalSaveNote } from '../FormField/LocalSaveNote';
+import { EmailNote } from '../FormField/EmailNote';
+import { FormStatus } from '../FormField/FormStatus';
+import { HoneypotField } from '../FormField/HoneypotField';
+import { useContactForm } from '../../hooks/useContactForm';
 import { useT } from '../../i18n';
 import { translateValidation } from '../../i18n/validation';
 import {
@@ -14,9 +15,7 @@ import {
   RATINGS,
   type FeedbackFormInput,
   type FeedbackFormValues
-} from './feedbackSchema';
-
-type SubmitStatus = 'idle' | 'success' | 'error';
+} from '../../lib/contactSchema';
 
 const DEFAULT_VALUES: FeedbackFormInput = {
   name: '',
@@ -27,7 +26,7 @@ const DEFAULT_VALUES: FeedbackFormInput = {
 };
 
 export function FeedbackForm(): ReactElement {
-  const [status, setStatus] = useState<SubmitStatus>('idle');
+  const { status, send, honeypotRef } = useContactForm();
   const t = useT();
   const text = t.forms.feedback;
   const {
@@ -41,21 +40,15 @@ export function FeedbackForm(): ReactElement {
     mode: 'onTouched'
   });
 
-  const onSubmit = (values: FeedbackFormValues) => {
-    try {
-      saveSubmission('feedback', values);
-      setStatus('success');
-      reset();
-    } catch (error) {
-      reportError('Failed to save feedback', error);
-      setStatus('error');
-    }
+  const onSubmit = async (values: FeedbackFormValues) => {
+    if (await send({ kind: 'feedback', ...values })) reset();
   };
 
   return (
     <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2 className="form__title text-gradient">{text.title}</h2>
-      <LocalSaveNote />
+      <EmailNote />
+      <HoneypotField inputRef={honeypotRef} />
 
       <FormField
         id="feedback-name"
@@ -118,16 +111,11 @@ export function FeedbackForm(): ReactElement {
 
       <div className="form__actions">
         <Button type="submit" disabled={isSubmitting}>
-          {t.common.save}
+          {t.forms.send}
         </Button>
       </div>
 
-      <p
-        className={`form__status form__status--${status === 'error' ? 'error' : 'success'}`}
-        role="status">
-        {status === 'success' && text.saved}
-        {status === 'error' && text.saveFailed}
-      </p>
+      <FormStatus status={status} sentText={text.sent} />
     </form>
   );
 }
