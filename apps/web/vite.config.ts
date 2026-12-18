@@ -185,7 +185,14 @@ export default defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: 'router', test: /node_modules[\\/]react-router[\\/]/ },
             { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
-            { name: 'forms', test: /node_modules[\\/](react-hook-form|@hookform)[\\/]/ }
+            { name: 'forms', test: /node_modules[\\/](react-hook-form|@hookform)[\\/]/ },
+            // Our code that every page starts with. Otherwise each module shared with a lazy page
+            // becomes a file of its own, and a dozen tiny files cost a network round trip.
+            {
+              name: 'app',
+              tags: ['$initial'],
+              test: /[\\/](apps[\\/]web|packages[\\/]ui)[\\/]src[\\/]/
+            }
           ]
         }
       }
