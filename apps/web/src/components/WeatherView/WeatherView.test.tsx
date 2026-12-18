@@ -1,10 +1,10 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { WeatherView } from './WeatherView';
 import { FORECAST_REFRESH_MS } from '../../hooks/queries';
 import { callsTo, jsonResponse, mockFetch, renderWithProviders, stubPhone } from '../../test/utils';
-import { kyivPlace, makeForecastResponse } from '../../test/fixtures';
+import { kyivPlace, makeForecastResponse, makeNewsResponse } from '../../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -84,6 +84,30 @@ describe('WeatherView', () => {
     answer(new Response('nope', { status: 503 }));
     // It's 21:10, so it's about tomorrow.
     expect(await screen.findByText(/^Best time tomorrow: /)).toBeInTheDocument();
+  });
+
+  it('shows an important event close to the place, and only then', async () => {
+    mockFetch({
+      'v1/forecast': () => jsonResponse(makeForecastResponse(3)),
+      '/api/news': () => jsonResponse(makeNewsResponse())
+    });
+    const { unmount } = renderWithProviders(
+      <WeatherView place={{ ...kyivPlace, latitude: 36.06, longitude: 103.79 }} />
+    );
+    const card = await screen.findByRole('region', { name: 'Near here' });
+    expect(card).toHaveTextContent('Earthquake, magnitude 6.5');
+    expect(card).toHaveTextContent('140 km away');
+    expect(card).not.toHaveTextContent('Eruption');
+    expect(within(card).getByRole('link', { name: 'All nearby events' })).toHaveAttribute(
+      'href',
+      '/news?near=703448'
+    );
+    unmount();
+
+    const { queryClient } = renderWithProviders(<WeatherView place={kyivPlace} />);
+    await waitFor(() => expect(queryClient.getQueryData(['news'])).toBeDefined());
+    await screen.findByRole('heading', { name: '24 hours' });
+    expect(screen.queryByRole('region', { name: 'Near here' })).not.toBeInTheDocument();
   });
 
   it('shows daylight, sunrise and sunset', async () => {

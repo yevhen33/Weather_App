@@ -70,12 +70,14 @@ function cachedCurrentPlace(queryClient: QueryClient): CurrentPlace | undefined 
     .find(([, data]) => data !== undefined)?.[1];
 }
 
-export function useCurrentPlace() {
+/** `enabled: false` returns only what is already known and never asks the browser. */
+export function useCurrentPlace({ enabled = true }: { enabled?: boolean } = {}) {
   const language = useLanguage();
   const queryClient = useQueryClient();
   return useQuery({
     // Per language, because the place name comes back in it.
     queryKey: [...CURRENT_PLACE_QUERY_KEY, language],
+    enabled,
     // A resolved place is kept for the session; an unnamed one is retried on reconnect.
     staleTime: (query: Query<CurrentPlace>) => (query.state.data?.nameUnresolved ? 0 : Infinity),
     retry: false,

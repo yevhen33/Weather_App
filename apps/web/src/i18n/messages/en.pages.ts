@@ -30,6 +30,18 @@ export const enPages = {
     title: 'World news',
     lead: 'Strong earthquakes, hurricanes and volcanic eruptions around the world, and the state of El Niño.',
     eventsLabel: 'Events',
+    where: 'Where',
+    worldwide: 'Worldwide',
+    radius: 'Distance',
+    away: (distance: string) => `${distance} away`,
+    nothingNear: (distance: string, place: string) =>
+      `Nothing within ${distance} of this place: ${place}.`,
+    showWorldwide: 'Show worldwide',
+    locationTitle: 'Your location is needed',
+    locationText:
+      'It stays in your browser. You can also pick a city: the list has your favorites and the ones you viewed.',
+    nearbyTitle: 'Near here',
+    nearbyLink: 'All nearby events',
     filterLabel: 'Type of event',
     filters: {
       all: 'All',
@@ -168,7 +180,7 @@ export const enPages = {
         'error reports (what failed, the page path, browser and OS) and page-speed metrics for a sample of visits. No form data, location, search text, cookies or IP address is included'
     },
     newsText:
-      'The News page asks only this site, which collects the events from public US agencies. Nothing about you reaches them until you open a link.',
+      'The News page asks only this site, which collects the events from public US agencies. Nothing about you reaches them until you open a link. Events near you are picked in your browser, so your location is not sent with the request.',
     hostingLogs: 'The hosting provider that serves this site may keep standard access logs.',
     messagesTitle: 'Messages you send',
     messagesContent:

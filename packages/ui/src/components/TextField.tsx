@@ -14,6 +14,7 @@ interface FieldProps extends FieldText {
 }
 
 type TextFieldProps = FieldText & ComponentProps<'input'>;
+type SelectProps = FieldText & ComponentProps<'select'>;
 type TextAreaProps = FieldText & ComponentProps<'textarea'>;
 
 const CONTROL = classNames(
@@ -95,6 +96,31 @@ export function TextArea({
         id={fieldId}
         rows={rows}
         className={classNames(CONTROL, 'resize-y', className)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describe(fieldId, { label, hint, error }, describedBy)}
+      />
+    </Field>
+  );
+}
+
+/** A native drop-down list with the same label, hint and error. Options are its children. */
+export function Select({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  'aria-describedby': describedBy,
+  ...rest
+}: SelectProps): ReactElement {
+  const ownId = useId();
+  const fieldId = id ?? ownId;
+  return (
+    <Field id={fieldId} label={label} hint={hint} error={error} required={rest.required}>
+      <select
+        {...rest}
+        id={fieldId}
+        className={classNames(CONTROL, 'cursor-pointer', className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describe(fieldId, { label, hint, error }, describedBy)}
       />

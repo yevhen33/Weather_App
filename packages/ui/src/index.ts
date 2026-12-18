@@ -13,4 +13,4 @@ export { IconButton } from './components/IconButton.tsx';
 export { Popover } from './components/Popover.tsx';
 export { RadioPills } from './components/RadioPills.tsx';
 export { SegmentedControl } from './components/SegmentedControl.tsx';
-export { TextArea, TextField } from './components/TextField.tsx';
+export { Select, TextArea, TextField } from './components/TextField.tsx';

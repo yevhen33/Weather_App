@@ -2,7 +2,7 @@ import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomePage from './HomePage';
 import { FORECAST_DAYS } from '../../components/WeatherView/WeatherView';
-import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
+import { callsTo, jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { makeForecastResponse } from '../../test/fixtures';
 import { useLanguageStore } from '../../store/languageStore';
 
@@ -27,8 +27,8 @@ describe('HomePage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Lviv' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Show 14 days' })).toBeInTheDocument();
-    const forecastUrl = new URL(String(fetchMock.mock.calls.at(-1)?.[0]));
-    expect(forecastUrl.searchParams.get('latitude')).toBe('49.84');
+    const forecastUrl = callsTo(fetchMock, 'v1/forecast').at(-1);
+    expect(forecastUrl?.searchParams.get('latitude')).toBe('49.84');
   });
 
   it('falls back to Kyiv and explains why when location is denied', async () => {

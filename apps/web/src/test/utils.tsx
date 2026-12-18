@@ -60,7 +60,7 @@ export function mockFetch(routes: Record<string, () => Response | Promise<Respon
 /** URLs a fetch mock was called with that contain `fragment` (pages fetch several APIs). */
 export function callsTo(fetchMock: ReturnType<typeof mockFetch>, fragment: string): URL[] {
   return fetchMock.mock.calls
-    .map(([input]) => new URL(input.toString()))
+    .map(([input]) => new URL(input.toString(), window.location.origin))
     .filter(url => url.href.includes(fragment));
 }
 

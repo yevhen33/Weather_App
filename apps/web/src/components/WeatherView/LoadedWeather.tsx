@@ -1,12 +1,17 @@
-import type { ReactElement, ReactNode } from 'react';
+import { lazy, Suspense, type ReactElement, type ReactNode } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { Button } from '@skyhood/ui';
 import type { Forecast, Place } from '../../api/types';
+import { lazyModules } from '../../app/routeModules';
 import { useAirQuality } from '../../hooks/queries';
+import { useNews } from '../../hooks/useNews';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { getAdvice } from '../../lib/advice';
 import { formatTime, formatTimeAgo, localDateTimeInTimeZone } from '../../lib/format';
 import { remainingDays, upcomingHours } from '../../lib/hourly';
 import { aqiScaleFor } from '../../lib/indices';
+import { reportError } from '../../lib/monitoring';
+import { eventsInReach } from '../../lib/nearby';
 import { bestTimeOutside, describeBestTime } from '../../lib/outside';
 import { describeOutlook, precipitationOutlook } from '../../lib/precipitation';
 import { skyTime } from '../../lib/sky';
@@ -19,6 +24,8 @@ import { HoursCard } from './HoursCard';
 import { NowPanel } from './NowPanel';
 import { SunCard } from './SunCard';
 import { WeatherTop } from './WeatherTop';
+
+const NearbyNews = lazy(lazyModules.nearbyNews);
 
 interface FreshnessProps {
   measuredAt: string;
@@ -116,6 +123,9 @@ export default function LoadedWeather({
           localNow
         })
       : null;
+  // Filtered here, so the coordinates stay in the browser.
+  const { data: news } = useNews();
+  const nearby = eventsInReach(news?.events ?? [], place);
   const isDryNow = outlook.type === 'dry' || outlook.type === 'dryUntil';
 
   return (
@@ -140,6 +150,20 @@ export default function LoadedWeather({
           advice={bestTime && describeBestTime(bestTime, t)}
           className="lg:order-3 lg:col-span-2"
         />
+        {nearby.length > 0 && (
+          // An extra: without it the forecast still stands.
+          <ErrorBoundary
+            fallback={null}
+            onError={error => reportError('Failed to show nearby events', error)}>
+            <Suspense fallback={null}>
+              <NearbyNews
+                events={nearby}
+                near={String(place.id ?? 'me')}
+                className="lg:order-3 lg:col-span-2"
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
         <DaysCard
           days={days}
           hourly={forecast.hourly}

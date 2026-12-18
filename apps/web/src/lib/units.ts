@@ -50,6 +50,14 @@ export function formatVisibility(metres: number | null, units: Units, t: Message
     : `${formatNumber(metres / 1000, 1, t)} ${t.units.kilometres}`;
 }
 
+/** A distance on the map, rounded to two digits: the position of an event is no more exact. */
+export function formatDistance(km: number, units: Units, t: Messages = en): string {
+  const isImperial = units.windSpeed === 'mph';
+  const value = isImperial ? (km * 1000) / METRES_PER_MILE : km;
+  const rounded = Math.max(1, Number(value.toPrecision(2)));
+  return `${formatNumber(rounded, 0, t)} ${isImperial ? t.units.miles : t.units.kilometres}`;
+}
+
 export function formatPressure(hpa: number | null, t: Messages = en): string {
   return hpa === null ? MISSING : `${Math.round(hpa)} ${t.units.hectopascals}`;
 }

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { CARD, classNames, FOCUS_RING } from '@skyhood/ui';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Button, buttonClassName, CARD, classNames, FOCUS_RING, Select } from '@skyhood/ui';
+import { EventItem } from '../../components/NewsEvents/EventItem';
 import { ErrorState } from '../../components/ErrorState/ErrorState';
 import { Notice } from '../../components/Notice/Notice';
 import { TextPage } from '../../components/TextPage/TextPage';
@@ -9,10 +10,14 @@ import { useNow } from '../../hooks/useNow';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useT } from '../../i18n';
 import { usePageT } from '../../i18n/pages';
+import type { Place } from '../../api/types';
 import { formatTimeAgo } from '../../lib/format';
+import { withDistance } from '../../lib/nearby';
+import { formatDistance } from '../../lib/units';
+import { useUnits } from '../../store/unitsStore';
 import type { NewsEvent, NewsResponse, NewsSource } from '../../lib/newsSchema';
 import { EnsoCard } from './EnsoCard';
-import { EventItem } from './EventItem';
+import { useNewsPlace, MY_LOCATION } from './useNewsPlace';
 
 type EventType = NewsEvent['type'];
 
@@ -24,8 +29,23 @@ const SOURCE_OF: Record<EventType, NewsSource> = {
   volcano: 'stormsAndVolcanoes'
 };
 
+/** Kilometres. */
+const RADII = [500, 1000, 3000];
+const DEFAULT_RADIUS = 1000;
+
+/** The address with one filter changed and the others kept. */
+function withParam(params: URLSearchParams, name: string, value: string | undefined): string {
+  const next = new URLSearchParams(params);
+  if (value === undefined) next.delete(name);
+  else next.set(name, value);
+  // Only "near" gives the radius a meaning.
+  if (!next.has('near')) next.delete('radius');
+  return next.size > 0 ? `/news?${next}` : '/news';
+}
+
 /** Links rather than buttons: the filter is part of the address, so it can be shared. */
 function Filter({ active }: { active: EventType | undefined }): ReactElement {
+  const [params] = useSearchParams();
   const text = usePageT().news;
   return (
     <nav
@@ -36,7 +56,7 @@ function Filter({ active }: { active: EventType | undefined }): ReactElement {
         {[undefined, ...TYPES].map(type => (
           <li key={type ?? 'all'} className="shrink-0">
             <Link
-              to={type ? `/news?type=${type}` : '/news'}
+              to={withParam(params, 'type', type)}
               replace
               preventScrollReset
               aria-current={type === active ? 'page' : undefined}
@@ -81,13 +101,21 @@ function EventsSkeleton(): ReactElement {
 interface EventsProps {
   news: NewsResponse;
   type: EventType | undefined;
+  /** Only events around it; undefined: worldwide. */
+  place: Place | undefined;
+  radius: number;
 }
 
-function Events({ news, type }: EventsProps): ReactElement {
+function Events({ news, type, place, radius }: EventsProps): ReactElement {
   const t = useT();
+  const units = useUnits();
+  const [params] = useSearchParams();
   const text = usePageT().news;
   const now = useNow(60_000);
-  const events = news.events.filter(event => !type || event.type === type);
+  const ofType = news.events.filter(event => !type || event.type === type);
+  const events = place
+    ? withDistance(ofType, place).filter(({ distance }) => distance <= radius)
+    : ofType.map(event => ({ event, distance: undefined }));
   const missing = news.unavailable.filter(source =>
     type ? source === SOURCE_OF[type] : source !== 'enso'
   );
@@ -102,16 +130,36 @@ function Events({ news, type }: EventsProps): ReactElement {
       )}
       {events.length > 0 ? (
         <ul className={classNames(CARD, 'divide-y divide-border px-5 md:px-6')}>
-          {events.map(event => (
-            <EventItem key={event.id} event={event} />
+          {events.map(({ event, distance }) => (
+            <EventItem key={event.id} event={event} distance={distance} />
           ))}
         </ul>
       ) : (
         // With a source missing, nobody knows whether there are any.
         missing.length === 0 && (
-          <p className={classNames(CARD, 'p-6 text-center text-text-secondary')}>
-            {text.none[type ?? 'all']}
-          </p>
+          <div
+            className={classNames(
+              CARD,
+              'grid justify-items-center gap-4 p-6 text-center text-text-secondary'
+            )}>
+            <p>
+              {place
+                ? text.nothingNear(
+                    formatDistance(radius, units, t),
+                    place.name || t.current.yourLocation
+                  )
+                : text.none[type ?? 'all']}
+            </p>
+            {place && (
+              <Link
+                to={withParam(params, 'near', undefined)}
+                replace
+                preventScrollReset
+                className={buttonClassName('secondary')}>
+                {text.showWorldwide}
+              </Link>
+            )}
+          </div>
         )
       )}
       <p className="text-sm text-text-muted">
@@ -125,13 +173,35 @@ export default function NewsPage(): ReactElement {
   const t = useT();
   const text = usePageT().news;
   usePageMeta(text.meta.title, text.meta.description);
+  const navigate = useNavigate();
+  const units = useUnits();
   const [params] = useSearchParams();
+  const near = params.get('near');
+  const { place, isLoading, locationProblem, locate, isLocationKnown, cities } = useNewsPlace(near);
+  const radius = RADII.find(km => km === Number(params.get('radius'))) ?? DEFAULT_RADIUS;
+  const change = (name: string, value: string | undefined) =>
+    void navigate(withParam(params, name, value), { replace: true, preventScrollReset: true });
   const type = TYPES.find(option => option === params.get('type'));
   const { data: news, isError, refetch, fetchStatus } = useNews();
 
   let content = <EventsSkeleton />;
-  if (news) content = <Events news={news} type={type} />;
-  else if (isError) {
+  if (locationProblem) {
+    const { reason } = locationProblem;
+    content = (
+      <Notice
+        icon="location"
+        title={reason ? t.geolocation[reason] : text.locationTitle}
+        text={text.locationText}
+        action={
+          <Button variant="secondary" onClick={() => void locate()}>
+            {reason ? t.common.tryAgain : t.search.myLocation}
+          </Button>
+        }
+      />
+    );
+  } else if (news && !isLoading) {
+    content = <Events news={news} type={type} place={place} radius={radius} />;
+  } else if (isError) {
     content = (
       <ErrorState
         title={text.failedTitle}
@@ -148,6 +218,36 @@ export default function NewsPage(): ReactElement {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
         <section aria-label={text.eventsLabel} className="grid grid-cols-1 gap-4">
           <Filter active={type} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select
+              label={text.where}
+              value={near === MY_LOCATION || place ? (near ?? '') : ''}
+              onChange={({ target }) => {
+                change('near', target.value || undefined);
+                // The click that asks for it: opening the page never does.
+                if (target.value === MY_LOCATION && !isLocationKnown) void locate();
+              }}>
+              <option value="">{text.worldwide}</option>
+              <option value={MY_LOCATION}>{t.search.myLocation}</option>
+              {cities.map(city => (
+                <option key={city.id} value={city.id}>
+                  {[city.name, city.country].filter(Boolean).join(', ')}
+                </option>
+              ))}
+            </Select>
+            {(place || near === MY_LOCATION) && (
+              <Select
+                label={text.radius}
+                value={radius}
+                onChange={({ target }) => change('radius', target.value)}>
+                {RADII.map(km => (
+                  <option key={km} value={km}>
+                    {formatDistance(km, units, t)}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </div>
           {content}
         </section>
         <div className="grid grid-cols-1 gap-6">
