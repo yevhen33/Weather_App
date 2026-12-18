@@ -87,7 +87,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 - React Router 8, TanStack Query 5 (server state), Zustand 5 (theme, language, units, places)
 - React Hook Form + Zod (forms)
 - Self-hosted `Onest` font (`@fontsource-variable`), no third-party font CDN
-- Tailwind CSS 4 with Skyhood design tokens in `packages/ui`; screens that haven't moved yet use Sass ([#81](https://github.com/yevhen33/skyhood/issues/81))
+- Tailwind CSS 4 with Skyhood design tokens in `packages/ui`
 - Vitest + Testing Library
 
 ## Project structure
@@ -106,13 +106,13 @@ packages/ui/    Design tokens, Tailwind theme and shared components
 src/
   api/          Open-Meteo client, response → domain mapping
   app/          App shell, routes, QueryClient
-  components/   UI components (one folder each: .tsx + .scss + tests)
+  components/   UI components (one folder each: .tsx + tests)
   hooks/        Data hooks (react-query), theme, language, debounce
   i18n/         Languages and the en / ru message dictionaries (ru is typed against en)
   lib/          Pure helpers: formatting, WMO weather codes, geolocation, storage
   pages/        Route components (lazy-loaded except Home)
   store/        Zustand stores: theme, language, units, places
-  styles/       design-system → base → layout → utilities
+  styles/       The Tailwind entry file
   test/         Test setup, fixtures, render helpers
 ```
 

@@ -1,21 +1,19 @@
 import type { ReactElement } from 'react';
 import { useT } from '../../i18n';
-import './Spinner.scss';
 
-interface SpinnerProps {
-  label?: string;
-}
+const DELAYS = ['', '[animation-delay:150ms]', '[animation-delay:300ms]'];
 
-export function Spinner({ label }: SpinnerProps): ReactElement {
+/** Shown while the code of a page loads. */
+export function Spinner(): ReactElement {
   const t = useT();
   return (
-    <div className="spinner" role="status">
-      <span className="spinner__dots" aria-hidden="true">
-        <span />
-        <span />
-        <span />
+    <div role="status" data-loading className="grid justify-items-center gap-3 py-8">
+      <span className="flex gap-2" aria-hidden="true">
+        {DELAYS.map(delay => (
+          <span key={delay} className={`size-2 animate-pulse rounded-full bg-accent ${delay}`} />
+        ))}
       </span>
-      <span className="spinner__label">{label ?? t.common.loading}</span>
+      <span className="text-sm text-text-muted">{t.common.loading}</span>
     </div>
   );
 }

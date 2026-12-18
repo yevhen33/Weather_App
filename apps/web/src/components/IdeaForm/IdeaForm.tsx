@@ -1,9 +1,8 @@
 import type { ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
+import { Button, CARD, classNames, TextArea, TextField } from '@skyhood/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ideaSchema, type IdeaFormValues } from '../../lib/contactSchema';
-import { FormField } from '../FormField/FormField';
-import { Button } from '../Button/Button';
 import { EmailNote } from '../FormField/EmailNote';
 import { FormStatus } from '../FormField/FormStatus';
 import { HoneypotField } from '../FormField/HoneypotField';
@@ -31,34 +30,51 @@ export function IdeaForm(): ReactElement {
   };
 
   return (
-    <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2 className="form__title text-gradient">{text.title}</h2>
-      <EmailNote />
-      <HoneypotField inputRef={honeypotRef} />
-
-      <FormField
-        id="idea-name"
-        label={t.forms.fullName}
-        required
-        error={translateValidation(errors.name?.message, t)}>
-        <input type="text" autoComplete="name" {...register('name')} />
-      </FormField>
-
-      <FormField
-        id="idea-text"
-        label={text.idea}
-        required
-        error={translateValidation(errors.idea?.message, t)}>
-        <textarea {...register('idea')} />
-      </FormField>
-
-      <div className="form__actions">
-        <Button type="submit" disabled={isSubmitting}>
-          {t.forms.send}
-        </Button>
+    <section
+      aria-labelledby="idea-title"
+      className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-12">
+      <div className="grid content-start gap-2">
+        <h2 id="idea-title" className="text-xl">
+          {text.title}
+        </h2>
+        <EmailNote />
       </div>
+      <form
+        aria-labelledby="idea-title"
+        className={classNames(CARD, 'grid gap-6 p-5 md:p-8')}
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate>
+        <HoneypotField inputRef={honeypotRef} />
 
-      <FormStatus status={status} sentText={text.sent} />
-    </form>
+        <TextField
+          id="idea-name"
+          label={t.forms.fullName}
+          required
+          error={translateValidation(errors.name?.message, t)}
+          autoComplete="name"
+          {...register('name')}
+        />
+
+        <TextArea
+          id="idea-text"
+          label={text.idea}
+          required
+          error={translateValidation(errors.idea?.message, t)}
+          placeholder={text.ideaPlaceholder}
+          {...register('idea')}
+        />
+
+        <div className="grid">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="justify-self-stretch sm:justify-self-start">
+            {t.forms.send}
+          </Button>
+
+          <FormStatus status={status} sentText={text.sent} />
+        </div>
+      </form>
+    </section>
   );
 }

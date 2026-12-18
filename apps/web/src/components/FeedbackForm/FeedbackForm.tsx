@@ -1,10 +1,17 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
+import {
+  Button,
+  CARD,
+  Checkbox,
+  classNames,
+  RadioPills,
+  TEXT_LINK,
+  TextArea,
+  TextField
+} from '@skyhood/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormField } from '../FormField/FormField';
-import { Button } from '../Button/Button';
-import { EmailNote } from '../FormField/EmailNote';
 import { FormStatus } from '../FormField/FormStatus';
 import { HoneypotField } from '../FormField/HoneypotField';
 import { useContactForm } from '../../hooks/useContactForm';
@@ -45,77 +52,76 @@ export function FeedbackForm(): ReactElement {
   };
 
   return (
-    <form className="form card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2 className="form__title text-gradient">{text.title}</h2>
-      <EmailNote />
+    <form
+      aria-labelledby="feedback-title"
+      className={classNames(CARD, 'grid gap-6 p-5 md:p-8')}
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate>
+      <h2 id="feedback-title" className="text-xl">
+        {text.title}
+      </h2>
       <HoneypotField inputRef={honeypotRef} />
 
-      <FormField
+      <TextField
         id="feedback-name"
         label={t.forms.fullName}
         required
-        error={translateValidation(errors.name?.message, t)}>
-        <input type="text" autoComplete="name" {...register('name')} />
-      </FormField>
+        error={translateValidation(errors.name?.message, t)}
+        autoComplete="name"
+        {...register('name')}
+      />
 
-      <FormField
+      <TextField
         id="feedback-email"
         label={text.email}
         required
-        error={translateValidation(errors.email?.message, t)}>
-        <input type="email" autoComplete="email" {...register('email')} />
-      </FormField>
+        error={translateValidation(errors.email?.message, t)}
+        type="email"
+        autoComplete="email"
+        {...register('email')}
+      />
 
-      <FormField
-        id="feedback-rating"
+      <RadioPills
         label={text.rating}
         required
-        error={translateValidation(errors.rating?.message, t)}>
-        <select {...register('rating')}>
-          <option value="">{text.ratingPlaceholder}</option>
-          {RATINGS.map(rating => (
-            <option key={rating} value={rating}>
-              {text.ratings[rating]}
-            </option>
-          ))}
-        </select>
-      </FormField>
+        options={RATINGS.map(value => ({ value, label: text.ratings[value] }))}
+        error={translateValidation(errors.rating?.message, t)}
+        inputProps={register('rating')}
+      />
 
-      <FormField
+      <TextArea
         id="feedback-message"
         label={text.message}
         hint={text.messageHint}
-        error={translateValidation(errors.message?.message, t)}>
-        <textarea {...register('message')} />
-      </FormField>
+        error={translateValidation(errors.message?.message, t)}
+        placeholder={text.messagePlaceholder}
+        {...register('message')}
+      />
 
-      <div className="form-field">
-        <label className="form-checkbox">
-          <input
-            type="checkbox"
-            aria-invalid={errors.terms ? true : undefined}
-            aria-describedby={errors.terms ? 'feedback-terms-error' : undefined}
-            {...register('terms')}
-          />
-          <span>
+      <Checkbox
+        id="feedback-terms"
+        label={
+          <>
             {text.termsBefore}
-            <Link to="/privacy">{text.termsLink}</Link>
-          </span>
-        </label>
-        {errors.terms && (
-          <p id="feedback-terms-error" className="form-field__error">
-            {translateValidation(errors.terms.message, t)}
-          </p>
-        )}
-      </div>
+            <Link to="/privacy" className={TEXT_LINK}>
+              {text.termsLink}
+            </Link>
+          </>
+        }
+        error={translateValidation(errors.terms?.message, t)}
+        {...register('terms')}
+      />
 
-      <div className="form__actions">
-        <Button type="submit" disabled={isSubmitting}>
+      <div className="grid">
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="justify-self-stretch sm:justify-self-start">
           {t.forms.send}
         </Button>
-      </div>
 
-      <FormStatus status={status} sentText={text.sent} />
+        <FormStatus status={status} sentText={text.sent} />
+      </div>
     </form>
   );
 }

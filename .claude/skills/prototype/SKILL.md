@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 > **In this project:** the stack, design tokens, checks and choice of skills are in the root `CLAUDE.md`. Where this skill differs, `CLAUDE.md` wins.
 >
-> Use the styling of the screen you work on (Tailwind with `@skyhood/ui`, or SCSS if it hasn't moved yet) and the existing tokens. The prototype surface stays out of commits, and new text goes into the i18n files only for the chosen version.
+> Use the styling of the screen you work on (Tailwind with `@skyhood/ui`) and the existing tokens. The prototype surface stays out of commits, and new text goes into the i18n files only for the chosen version.
 
 ## Initial Response
 

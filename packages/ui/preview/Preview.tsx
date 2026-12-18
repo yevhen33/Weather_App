@@ -2,9 +2,11 @@ import { useState, type ReactElement } from 'react';
 import {
   Button,
   Card,
+  Checkbox,
   Dialog,
   IconButton,
   Popover,
+  RadioPills,
   SegmentedControl,
   TextArea,
   TextField
@@ -58,6 +60,16 @@ function ThemePanel({ theme }: ThemePanelProps): ReactElement {
       <Card title="Air" note="European index">
         <p>Any content fits here.</p>
       </Card>
+      <RadioPills
+        label="Rating"
+        options={[
+          { value: 'good', label: 'Good' },
+          { value: 'bad', label: 'Bad' }
+        ]}
+        inputProps={{ name: `rating-${theme}` }}
+      />
+      <Checkbox label="I agree" />
+      <Checkbox label="I agree" error="You need to agree" />
       <TextField label="Name" required />
       <TextField label="Email" type="email" defaultValue="anna@" error="Enter a valid email" />
       <TextField label="City" defaultValue="Lviv" disabled />

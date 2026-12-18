@@ -1,74 +1,38 @@
 import type { ReactElement } from 'react';
-import { useNavigate } from 'react-router';
-// Static illustrations load as images, keeping their ~30 kB of SVG markup out of the JS chunk.
-import resultUrl from '../../assets/images/result.svg';
-import securityUrl from '../../assets/images/security.svg';
-import toolUrl from '../../assets/images/tool.svg';
-import { ABOUT_FEATURES, type AboutIllustration } from '../../content/about';
-import { Button } from '../../components/Button/Button';
+import { CARD, classNames } from '@skyhood/ui';
 import { IdeaForm } from '../../components/IdeaForm/IdeaForm';
-import './AboutPage.scss';
+import { TextPage } from '../../components/TextPage/TextPage';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { useT } from '../../i18n';
 import { usePageT } from '../../i18n/pages';
 import { isMonitoringEnabled } from '../../lib/monitoring';
 
-const ILLUSTRATIONS: Record<AboutIllustration, string> = {
-  result: resultUrl,
-  security: securityUrl,
-  tool: toolUrl
-};
+const FEATURES = ['result', 'security', 'tool'] as const;
 
 export default function AboutPage(): ReactElement {
-  const t = useT();
-  const pageText = usePageT();
-  const text = pageText.about;
+  const text = usePageT().about;
   usePageMeta(text.meta.title, text.meta.description);
-  const navigate = useNavigate();
 
   return (
-    <div className="page about">
-      <h1 className="page__title">{text.title}</h1>
-      <p className="page__lead">{text.lead}</p>
-
-      <section aria-labelledby="why-title">
-        <h2 id="why-title" className="about__subtitle text-gradient">
-          {text.whyTitle}
-        </h2>
-        <ul className="about__features">
-          {ABOUT_FEATURES.map(feature => {
-            const { title } = text.features[feature];
-            // The privacy card mentions error reports only in builds that send them.
-            const body =
-              feature === 'security' && isMonitoringEnabled()
+    <TextPage title={text.title} lead={text.lead}>
+      <ul
+        className={classNames(
+          CARD,
+          'grid divide-y divide-border lg:grid-cols-3 lg:divide-x lg:divide-y-0'
+        )}>
+        {FEATURES.map(feature => (
+          <li key={feature} className="grid content-start gap-2 p-5 md:p-8">
+            <h2 className="text-lg font-medium">{text.features[feature].title}</h2>
+            <p className="text-sm text-text-secondary">
+              {/* Error reports are mentioned only in builds that send them. */}
+              {feature === 'security' && isMonitoringEnabled()
                 ? text.features.security.textWithMonitoring
-                : text.features[feature].text;
-            return (
-              <li key={feature} className="about__feature card">
-                <img
-                  src={ILLUSTRATIONS[feature]}
-                  className="about__illustration"
-                  alt=""
-                  width={120}
-                  height={120}
-                  loading="lazy"
-                />
-                <h3 className="about__feature-title">{title}</h3>
-                <p className="text-muted">{body}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+                : text.features[feature].text}
+            </p>
+          </li>
+        ))}
+      </ul>
 
       <IdeaForm />
-
-      <div className="about__actions">
-        <Button variant="secondary" onClick={() => navigate(-1)}>
-          {t.common.goBack}
-        </Button>
-        <Button onClick={() => navigate('/')}>{t.common.goHome}</Button>
-      </div>
-    </div>
+    </TextPage>
   );
 }
