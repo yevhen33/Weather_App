@@ -191,6 +191,8 @@ export const enPages = {
       queryCache:
         'the last forecasts, air-quality data and news you viewed (up to 24 hours), so they open instantly and offline'
     },
+    offlineCopies:
+      'For use without internet, your browser also keeps the app itself and, for up to 24 hours, copies of the last forecasts, city names and news. The text you type into city search is not kept.',
     clearStorage: "You can remove all of it by clearing this site's data in your browser settings."
   }
 };
