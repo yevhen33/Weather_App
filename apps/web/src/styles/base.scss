@@ -19,8 +19,7 @@ body {
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
   color: var(--color-text);
-  background: var(--color-bg-gradient), var(--color-bg);
-  background-attachment: fixed;
+  background: var(--color-bg);
   transition:
     background-color var(--duration-base) ease,
     color var(--duration-base) ease;

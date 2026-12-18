@@ -5,7 +5,7 @@ import { useOnLocationAllowed } from '../../hooks/useOnLocationAllowed';
 import { WeatherView } from '../../components/WeatherView/WeatherView';
 import { Spinner } from '../../components/Spinner/Spinner';
 import { Button } from '../../components/Button/Button';
-import { FavoriteLinks } from '../../components/SavedPlaces/SavedPlaces';
+import { FavoriteChips } from '../../components/SavedPlaces/FavoriteChips';
 import './HomePage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useT } from '../../i18n';
@@ -24,7 +24,7 @@ export default function HomePage(): ReactElement {
   return (
     <div className="page">
       <h1 className="visually-hidden">{t.home.heading}</h1>
-      <FavoriteLinks />
+      <FavoriteChips activeId={data?.place.id} />
       {isPending || !data ? (
         <Spinner label={t.home.detecting} />
       ) : (

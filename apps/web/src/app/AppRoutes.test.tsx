@@ -1,7 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppRoutes } from './AppRoutes';
 import { renderWithProviders } from '../test/utils';
+
+/** The footer repeats these links for phones, where the header has no navigation. */
+const navLink = (name: string) =>
+  within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name });
 
 describe('AppRoutes', () => {
   it('renders the 404 page for unknown routes', async () => {
@@ -15,14 +19,14 @@ describe('AppRoutes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'About the app' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    expect(navLink('About')).toHaveAttribute('aria-current', 'page');
 
-    await userEvent.click(screen.getByRole('link', { name: 'Contacts' }));
+    await userEvent.click(navLink('Contacts'));
 
     expect(
       await screen.findByRole('heading', { level: 1, name: /ready for criticism/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Contacts' })).toHaveAttribute('aria-current', 'page');
+    expect(navLink('Contacts')).toHaveAttribute('aria-current', 'page');
   });
 
   it('has a skip link to the main content', async () => {
@@ -63,7 +67,7 @@ describe('AppRoutes', () => {
     await screen.findByRole('heading', { level: 1, name: 'About the app' });
     expect(screen.getByRole('main')).not.toHaveFocus();
 
-    await userEvent.click(screen.getByRole('link', { name: 'Contacts' }));
+    await userEvent.click(navLink('Contacts'));
     await screen.findByRole('heading', { level: 1, name: /ready for criticism/i });
 
     expect(screen.getByRole('main')).toHaveFocus();

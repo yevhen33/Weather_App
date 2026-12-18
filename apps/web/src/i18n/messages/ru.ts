@@ -21,6 +21,7 @@ export const ru: Messages = {
     tryAgain: 'Попробовать снова',
     goBack: 'Назад',
     goHome: 'На главную',
+    done: 'Готово',
     offlineTitle: 'Нет подключения к интернету',
     opensInNewTab: ' (откроется в новой вкладке)'
   },
@@ -28,7 +29,8 @@ export const ru: Messages = {
   layout: {
     skipToContent: 'Перейти к содержимому',
     mainNav: 'Основная навигация',
-    nav: { home: 'Главная', search: 'Поиск', about: 'О проекте', contacts: 'Контакты' },
+    footerNav: 'Навигация внизу страницы',
+    nav: { home: 'Главная', about: 'О проекте', contacts: 'Контакты' },
     copyright: (year: number) => `Skyhood © ${year}`,
     privacy: 'Конфиденциальность',
     weatherDataBy: 'Данные о погоде:'
@@ -40,15 +42,19 @@ export const ru: Messages = {
     short: { en: 'EN', ru: 'RU' }
   },
 
+  settings: {
+    title: 'Настройки',
+    open: (summary: string) => `Настройки: ${summary}`
+  },
+
   theme: {
-    groupLabel: 'Цветовая тема',
-    light: 'Светлая тема',
-    system: 'Системная тема',
-    dark: 'Тёмная тема'
+    groupLabel: 'Тема',
+    light: 'Светлая',
+    system: 'Как в системе',
+    dark: 'Тёмная'
   },
 
   units: {
-    menuLabel: (summary: string) => `Единицы измерения: ${summary}`,
     temperature: 'Температура',
     windSpeed: 'Скорость ветра',
     precipitation: 'Осадки',
@@ -277,14 +283,17 @@ export const ru: Messages = {
         'Найдите любой город мира и посмотрите текущую погоду, почасовой прогноз и прогноз на 7 дней.'
     },
     title: 'Погода в любом городе мира',
-    lead: 'Введите хотя бы две буквы и выберите город, чтобы получить подробный прогноз на 7 дней.',
     inputLabel: 'Поиск города',
-    placeholder: 'Начните вводить город, например Львов',
-    myLocation: 'Погода в моём местоположении',
+    placeholder: 'Найти город',
+    open: 'Поиск',
+    clear: 'Очистить текст',
+    cancel: 'Отмена',
+    myLocation: 'Моё местоположение',
     results: 'Города',
-    offline: 'Нет подключения к интернету. Для поиска городов нужен интернет.',
-    unavailable: 'Поиск сейчас недоступен. Попробуйте ещё раз.',
+    offline: { title: 'Нет интернета', text: 'Для поиска городов нужен интернет.' },
+    unavailable: { title: 'Поиск недоступен', text: 'Попробуйте ещё раз.' },
     searching: 'Поиск…',
+    noResultsTitle: 'Город не найден',
     noResults: (query: string) => `По запросу «${query}» города не найдены.`
   },
 
@@ -307,10 +316,12 @@ export const ru: Messages = {
   },
 
   places: {
-    favorites: 'Избранное',
     favoriteCities: 'Избранные города',
     recent: 'Недавно просмотренные',
     clear: 'Очистить',
+    edit: 'Изменить',
+    undo: 'Вернуть',
+    removed: (city: string) => `Город удалён из избранного: ${city}`,
     moveUp: (city: string) => `Переместить ${city} выше`,
     moveDown: (city: string) => `Переместить ${city} ниже`,
     remove: (city: string) => `Удалить ${city} из избранного`,

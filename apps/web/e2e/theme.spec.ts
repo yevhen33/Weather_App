@@ -1,8 +1,8 @@
-import { expect, test } from './mocks';
+import { chooseSetting, expect, test } from './mocks';
 
 test('a picked theme survives a reload and is applied before the app runs', async ({ page }) => {
   await page.goto('/about');
-  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await chooseSetting(page, /Settings/, 'Dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   // Block the app bundle: only public/theme-init.js can set the theme now, which proves

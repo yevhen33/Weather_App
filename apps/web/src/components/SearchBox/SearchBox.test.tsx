@@ -1,17 +1,22 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
-import { PlaceSearch } from './PlaceSearch';
+import { SearchBox } from './SearchBox';
+import UndoToast from '../UndoToast/UndoToast';
+import { usePlacesStore } from '../../store/placesStore';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { kyivResult, lvivResult } from '../../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function renderSearch() {
-  return renderWithProviders(<PlaceSearch />, { route: '/search', path: '/search' });
+function renderSearch(variant: 'popover' | 'page' = 'popover') {
+  return renderWithProviders(<SearchBox variant={variant} />, {
+    route: '/search',
+    path: '/search'
+  });
 }
 
-describe('PlaceSearch', () => {
+describe('SearchBox', () => {
   it('shows matching cities after typing', async () => {
     mockFetch({ 'v1/search': () => jsonResponse({ results: [kyivResult, lvivResult] }) });
     renderSearch();
@@ -98,12 +103,13 @@ describe('PlaceSearch', () => {
     expect(screen.queryByText('Navigated away')).not.toBeInTheDocument();
   });
 
-  it('re-detects the location when "Weather for my location" is pressed', async () => {
+  it('re-detects the location when "My location" is pressed', async () => {
     mockFetch({});
     const { queryClient } = renderSearch();
     queryClient.setQueryData(['current-place'], { place: kyivResult, fallbackReason: 'Denied.' });
 
-    await userEvent.click(screen.getByRole('button', { name: /weather for my location/i }));
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(await screen.findByRole('button', { name: 'My location' }));
 
     expect(queryClient.getQueryData(['current-place'])).toBeUndefined();
     expect(await screen.findByText('Navigated away')).toBeInTheDocument();
@@ -120,5 +126,93 @@ describe('PlaceSearch', () => {
       await screen.findByText(/city search needs an internet connection/i)
     ).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('clears the text with its button', async () => {
+    mockFetch({ 'v1/search': () => jsonResponse({ results: [kyivResult] }) });
+    renderSearch();
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'Ky');
+    await screen.findByRole('option');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the text' }));
+
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+  });
+});
+
+describe('saved cities in the search', () => {
+  const kyiv = {
+    id: kyivResult.id,
+    name: 'Kyiv',
+    country: 'Ukraine',
+    latitude: 50.5,
+    longitude: 30.5
+  };
+  const lviv = {
+    id: lvivResult.id,
+    name: 'Lviv',
+    country: 'Ukraine',
+    latitude: 49.8,
+    longitude: 24
+  };
+
+  it('lists favorites and other recent cities with their temperatures', async () => {
+    usePlacesStore.setState({ favorites: [kyiv], recents: [kyiv, lviv] });
+    mockFetch({ 'v1/forecast': () => jsonResponse({ current: { temperature_2m: -2.4 } }) });
+    renderSearch('page');
+
+    const favorites = await screen.findByRole('region', { name: 'Favorite cities' });
+    expect(within(favorites).getByRole('link', { name: /Kyiv/ })).toHaveAttribute(
+      'href',
+      '/search/703448'
+    );
+    expect(await within(favorites).findByText('-2°')).toBeInTheDocument();
+
+    const recents = screen.getByRole('region', { name: 'Recently viewed' });
+    expect(within(recents).getAllByRole('link')).toHaveLength(1);
+    await userEvent.click(within(recents).getByRole('button', { name: 'Clear' }));
+    expect(usePlacesStore.getState().recents).toEqual([]);
+  });
+
+  it('works without temperatures', async () => {
+    usePlacesStore.setState({ favorites: [kyiv] });
+    mockFetch({ 'v1/forecast': () => jsonResponse({}, 500) });
+    renderSearch('page');
+    expect(await screen.findByRole('link', { name: /Kyiv/ })).toBeInTheDocument();
+  });
+
+  it('reorders and removes favorites, and puts a removed one back', async () => {
+    usePlacesStore.setState({ favorites: [kyiv, lviv] });
+    mockFetch({
+      'v1/forecast': () =>
+        jsonResponse([{ current: { temperature_2m: 1 } }, { current: { temperature_2m: 3 } }])
+    });
+    renderWithProviders(
+      <>
+        <SearchBox variant="page" />
+        <UndoToast />
+      </>
+    );
+    const names = () => usePlacesStore.getState().favorites.map(place => place.name);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(screen.getByRole('button', { name: 'Move Kyiv up' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Move Lviv up' }));
+    expect(names()).toEqual(['Lviv', 'Kyiv']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Lviv from favorites' }));
+    expect(names()).toEqual(['Kyiv']);
+    expect(screen.getByRole('button', { name: 'Done' })).toHaveFocus();
+    expect(screen.getByText('Lviv removed from favorites')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(names()).toEqual(['Lviv', 'Kyiv']);
+    expect(screen.queryByText('Lviv removed from favorites')).not.toBeInTheDocument();
   });
 });

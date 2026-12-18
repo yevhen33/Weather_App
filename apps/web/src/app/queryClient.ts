@@ -59,6 +59,7 @@ const PERSISTED_QUERY_ROOTS = new Set<unknown>([
   'forecast',
   'air-quality',
   'place',
+  'city-temperatures',
   CURRENT_PLACE_QUERY_KEY[0]
 ]);
 

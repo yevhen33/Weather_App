@@ -20,7 +20,7 @@ beforeAll(() => Promise.all([loadMessages('ru'), loadPageMessages('ru')]));
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: FIXTURE_NOW });
   useUnitsStore.setState(METRIC_UNITS);
-  usePlacesStore.setState({ favorites: [], recents: [] });
+  usePlacesStore.setState({ favorites: [], recents: [], lastRemoved: null });
   useLanguageStore.setState({ language: 'en' });
 });
 
@@ -50,3 +50,12 @@ if (!window.matchMedia) {
     })
   });
 }
+
+// jsdom has <dialog> but not its methods. Focus and Escape need a real browser.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};

@@ -1,8 +1,9 @@
 import { buildUrl, fetchJson } from './http';
-import type { Units } from '../store/unitsStore';
+import type { TemperatureUnit, Units } from '../store/unitsStore';
 import { DEFAULT_LANGUAGE, type Language } from '../i18n/languages';
 import {
   airQualityResponseSchema,
+  cityTemperaturesResponseSchema,
   forecastResponseSchema,
   geocodingResultSchema,
   geocodingSearchResponseSchema,
@@ -246,6 +247,25 @@ export async function getForecast(
     signal
   );
   return toForecast(data);
+}
+
+/** Current temperatures of several places, in the same order, with a single request. */
+export async function getCurrentTemperatures(
+  places: Pick<Place, 'latitude' | 'longitude'>[],
+  unit: TemperatureUnit,
+  signal?: AbortSignal
+): Promise<(number | null)[]> {
+  const data = await fetchJson(
+    buildUrl(FORECAST_URL, {
+      latitude: places.map(place => place.latitude).join(','),
+      longitude: places.map(place => place.longitude).join(','),
+      current: 'temperature_2m',
+      temperature_unit: unit
+    }),
+    cityTemperaturesResponseSchema,
+    signal
+  );
+  return (Array.isArray(data) ? data : [data]).map(city => city.current.temperature_2m);
 }
 
 const POLLEN_FIELDS: Record<PollenType, keyof AirQualityResponse['current']> = {

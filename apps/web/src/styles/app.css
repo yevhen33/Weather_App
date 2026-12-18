@@ -1,0 +1,5 @@
+/* The design system plus the Tailwind utilities used in this app. */
+@import '@skyhood/ui/styles.css';
+
+@source '../**/*.tsx';
+@source not '../**/*.test.tsx';

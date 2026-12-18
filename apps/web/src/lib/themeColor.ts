@@ -1,9 +1,9 @@
 import type { ResolvedTheme, ThemeMode } from '../store/themeStore';
 
-/** Browser UI colour per theme; must match --color-bg in design-system.scss. */
+/** Browser UI colour per theme; must match --sky-bg in packages/ui. */
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  light: '#ffffff',
-  dark: '#1c1a1a'
+  light: '#fdfcfb',
+  dark: '#0a1020'
 };
 
 const SCHEME_QUERY = /prefers-color-scheme:\s*(light|dark)/;

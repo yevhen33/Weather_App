@@ -63,3 +63,13 @@ export function callsTo(fetchMock: ReturnType<typeof mockFetch>, fragment: strin
     .map(([input]) => new URL(input.toString()))
     .filter(url => url.href.includes(fragment));
 }
+
+/** jsdom's window is 1024 px wide, so components render as on desktop. Undo: vi.unstubAllGlobals(). */
+export function stubPhone(): void {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  }));
+}

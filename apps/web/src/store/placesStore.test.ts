@@ -36,6 +36,27 @@ describe('placesStore', () => {
     expect(state().favorites.map(p => p.id)).toEqual([1, 2]);
   });
 
+  it('puts a removed favorite back where it was', () => {
+    [1, 2, 3].forEach(id => state().toggleFavorite(place(id)));
+    state().removeFavorite(2);
+    expect(state().lastRemoved).toMatchObject({ place: { id: 2 }, index: 1 });
+
+    state().undoRemove();
+    expect(state().favorites.map(p => p.id)).toEqual([1, 2, 3]);
+    expect(state().lastRemoved).toBeNull();
+
+    state().undoRemove();
+    expect(state().favorites).toHaveLength(3);
+  });
+
+  it('does not add a city twice when it was already added again', () => {
+    state().toggleFavorite(place(1));
+    state().removeFavorite(1);
+    state().toggleFavorite(place(1));
+    state().undoRemove();
+    expect(state().favorites.map(p => p.id)).toEqual([1]);
+  });
+
   it('keeps recents newest-first, de-duplicated and capped', () => {
     for (let id = 1; id <= MAX_RECENT_PLACES + 2; id++) state().addRecent(place(id));
     state().addRecent(place(4));

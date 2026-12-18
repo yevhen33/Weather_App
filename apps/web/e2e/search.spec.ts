@@ -22,6 +22,61 @@ test('search by keyboard, open the city, then reload the deep link', async ({ pa
   await expect(page.getByRole('heading', { name: 'Weather in Kyiv', level: 1 })).toBeVisible();
 });
 
+test('search from the header, then change favorites and undo', async ({ page }) => {
+  await page.goto('/search/703448');
+  await page.getByRole('button', { name: 'Favorite' }).click();
+  await expect(page.getByRole('navigation', { name: 'Favorite cities' })).toHaveCount(0);
+
+  const search = page.getByRole('combobox');
+  await search.click();
+  const favorites = page.getByRole('region', { name: 'Favorite cities' });
+  await expect(favorites.getByRole('link', { name: /Kyiv/ })).toContainText('1°');
+
+  // Everything in the panel can be reached with the keyboard, and Escape returns to the field.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'My location' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(favorites).toHaveCount(0);
+  await expect(search).toBeFocused();
+
+  await search.click();
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Remove Kyiv from favorites' }).click();
+  await expect(page.getByText('Kyiv removed from favorites')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Favorite' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 800 } });
+
+  test('search takes the whole screen and Cancel goes back', async ({ page }) => {
+    await page.goto('/about');
+    await page.getByRole('link', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/\/search$/);
+    await expect(page.getByRole('combobox')).toBeFocused();
+    await expect(page.getByRole('banner')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test('settings open as a sheet and the focus comes back', async ({ page }) => {
+    await page.goto('/about');
+    const button = page.getByRole('button', { name: 'Settings' });
+    await button.click();
+    const sheet = page.getByRole('dialog', { name: 'Settings' });
+    await sheet.getByRole('radio', { name: 'Dark' }).check();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+});
+
 test('an unknown city id shows a not-found state', async ({ page }) => {
   await page.goto('/search/999');
   await expect(page.getByText(/couldn.t find|not found/i).first()).toBeVisible();

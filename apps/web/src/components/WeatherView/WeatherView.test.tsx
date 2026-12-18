@@ -46,7 +46,7 @@ describe('WeatherView', () => {
     expect(
       await screen.findByRole('heading', { name: '2-day detailed forecast' })
     ).toBeInTheDocument();
-    const today = screen.getByRole('article', { name: 'Today' });
+    const today = await screen.findByRole('article', { name: 'Today' });
     expect(within(today).getByText('Wind gusts')).toBeInTheDocument();
     expect(within(today).getByText('6.1 m/s')).toBeInTheDocument();
     expect(within(today).getByText('07:51')).toBeInTheDocument();

@@ -94,7 +94,7 @@ export const enPages = {
     servicesIntro: 'Your browser talks to these services directly. They also see your IP address.',
     services: {
       openMeteo:
-        'the coordinates of the place you are viewing (to get the forecast and air quality) and the text you type into city search',
+        'the coordinates of the place you are viewing (to get the forecast and air quality) and of your saved cities (to show their temperatures), and the text you type into city search',
       bigDataCloud:
         'your approximate coordinates, only if you allow location access, to show the name of your city',
       sentry:

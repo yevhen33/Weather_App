@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import {
   getAirQuality,
+  getCurrentTemperatures,
   getForecast,
   getPlaceById,
   MIN_SEARCH_LENGTH,
@@ -21,6 +22,7 @@ import {
   type GeolocationFailure
 } from '../lib/geolocation';
 import { useUnits } from '../store/unitsStore';
+import type { SavedPlace } from '../store/placesStore';
 import { useLanguage } from '../i18n';
 import type { Language } from '../i18n/languages';
 
@@ -197,4 +199,24 @@ export function usePlaceSearch(query: string) {
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) => searchPlaces(trimmed, language, signal)
   });
+}
+
+/** Temperatures next to saved cities, by place id. Secondary data: missing ones are left out. */
+export function useCityTemperatures(places: SavedPlace[]): ReadonlyMap<number, number> {
+  const unit = useUnits().temperature;
+  // Sorted, so that reordering favorites doesn't ask again.
+  const sorted = [...places].sort((a, b) => a.id - b.id);
+  const { data = [] } = useQuery({
+    queryKey: ['city-temperatures', unit, sorted.map(place => place.id).join()],
+    enabled: sorted.length > 0,
+    staleTime: FORECAST_REFRESH_MS,
+    queryFn: async ({ signal }) => {
+      const temperatures = await getCurrentTemperatures(sorted, unit, signal);
+      return sorted.flatMap((place, index): [number, number][] => {
+        const temperature = temperatures[index] ?? null;
+        return temperature === null ? [] : [[place.id, temperature]];
+      });
+    }
+  });
+  return new Map(data);
 }

@@ -16,6 +16,7 @@ export const en = {
     tryAgain: 'Try again',
     goBack: 'Go back',
     goHome: 'Go home',
+    done: 'Done',
     offlineTitle: "You're offline",
     opensInNewTab: ' (opens in a new tab)'
   },
@@ -23,7 +24,8 @@ export const en = {
   layout: {
     skipToContent: 'Skip to content',
     mainNav: 'Main',
-    nav: { home: 'Home', search: 'Search', about: 'About', contacts: 'Contacts' },
+    footerNav: 'Footer',
+    nav: { home: 'Home', about: 'About', contacts: 'Contacts' },
     copyright: (year: number) => `Skyhood © ${year}`,
     privacy: 'Privacy',
     weatherDataBy: 'Weather data by'
@@ -35,15 +37,19 @@ export const en = {
     short: { en: 'EN', ru: 'RU' }
   },
 
+  settings: {
+    title: 'Settings',
+    open: (summary: string) => `Settings: ${summary}`
+  },
+
   theme: {
-    groupLabel: 'Color theme',
-    light: 'Light theme',
-    system: 'System theme',
-    dark: 'Dark theme'
+    groupLabel: 'Theme',
+    light: 'Light',
+    system: 'System',
+    dark: 'Dark'
   },
 
   units: {
-    menuLabel: (summary: string) => `Units: ${summary}`,
     temperature: 'Temperature',
     windSpeed: 'Wind speed',
     precipitation: 'Precipitation',
@@ -261,14 +267,17 @@ export const en = {
   search: {
     meta: page(STATIC_PAGES['/search']),
     title: 'See the weather in any city in the world',
-    lead: 'Type at least two letters and pick a city to get a detailed 7-day forecast.',
     inputLabel: 'Search for a city',
-    placeholder: 'Start typing a city, e.g. Lviv',
-    myLocation: 'Weather for my location',
+    placeholder: 'Find a city',
+    open: 'Search',
+    clear: 'Clear the text',
+    cancel: 'Cancel',
+    myLocation: 'My location',
     results: 'Cities',
-    offline: "You're offline. City search needs an internet connection.",
-    unavailable: 'Search is unavailable right now. Please try again.',
+    offline: { title: "You're offline", text: 'City search needs an internet connection.' },
+    unavailable: { title: 'Search is unavailable', text: 'Please try again.' },
     searching: 'Searching…',
+    noResultsTitle: 'City not found',
     noResults: (query: string) => `No cities found for “${query}”.`
   },
 
@@ -290,10 +299,12 @@ export const en = {
   },
 
   places: {
-    favorites: 'Favorites',
     favoriteCities: 'Favorite cities',
     recent: 'Recently viewed',
     clear: 'Clear',
+    edit: 'Edit',
+    undo: 'Undo',
+    removed: (city: string) => `${city} removed from favorites`,
     moveUp: (city: string) => `Move ${city} up`,
     moveDown: (city: string) => `Move ${city} down`,
     remove: (city: string) => `Remove ${city} from favorites`,

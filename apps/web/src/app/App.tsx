@@ -1,13 +1,15 @@
-import { useState, type ReactElement } from 'react';
+import { lazy, Suspense, useState, type ReactElement } from 'react';
 import { BrowserRouter } from 'react-router';
 import { onlineManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createPersistOptions, createQueryClient } from './queryClient';
 import { CURRENT_PLACE_QUERY_KEY } from '../hooks/queries';
-import { UpdatePrompt } from '../pwa/UpdatePrompt';
 import { AppRoutes } from './AppRoutes';
 import { useApplyTheme } from '../hooks/useApplyTheme';
 import { useApplyLanguage } from '../hooks/useApplyLanguage';
+
+// Registers the service worker too: both can wait until the first screen is there.
+const UpdatePrompt = lazy(() => import('../pwa/UpdatePrompt'));
 
 export function App(): ReactElement {
   const [queryClient] = useState(createQueryClient);
@@ -31,7 +33,9 @@ export function App(): ReactElement {
       <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>
-      <UpdatePrompt />
+      <Suspense fallback={null}>
+        <UpdatePrompt />
+      </Suspense>
     </PersistQueryClientProvider>
   );
 }

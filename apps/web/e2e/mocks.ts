@@ -28,7 +28,15 @@ async function mockApis(page: Page): Promise<string[]> {
   });
 
   await page.route('https://api.open-meteo.com/v1/forecast?**', route => {
-    const days = Number(new URL(route.request().url()).searchParams.get('forecast_days') ?? 7);
+    const params = new URL(route.request().url()).searchParams;
+    // Temperatures of saved cities: one request for all of them.
+    const cities = (params.get('latitude') ?? '').split(',');
+    if (!params.has('daily')) {
+      return route.fulfill(
+        json(cities.map((_, index) => ({ current: { temperature_2m: index + 1 } })))
+      );
+    }
+    const days = Number(params.get('forecast_days') ?? 7);
     return route.fulfill(json(makeForecastResponse(days)));
   });
   await page.route('https://air-quality-api.open-meteo.com/v1/air-quality?**', route =>
@@ -76,3 +84,10 @@ export const test = base.extend<{ mockedApis: undefined }>({
 });
 
 export { expect };
+
+/** Picks an option in the settings of the header. */
+export async function chooseSetting(page: Page, button: RegExp, option: string): Promise<void> {
+  await page.getByRole('button', { name: button }).click();
+  await page.getByRole('radio', { name: option, exact: true }).click();
+  await page.keyboard.press('Escape');
+}

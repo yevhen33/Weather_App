@@ -20,6 +20,14 @@ export const geocodingResultSchema = z.object({
   timezone: z.optional(z.string())
 });
 
+const cityTemperatureSchema = z.object({ current: z.object({ temperature_2m: nullableNumber }) });
+
+/** One object for a single city, an array for several. */
+export const cityTemperaturesResponseSchema = z.union([
+  z.array(cityTemperatureSchema),
+  cityTemperatureSchema
+]);
+
 export const geocodingSearchResponseSchema = z.object({
   results: z.optional(z.array(geocodingResultSchema))
 });
