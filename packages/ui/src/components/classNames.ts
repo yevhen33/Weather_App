@@ -3,9 +3,14 @@ export function classNames(...names: (string | false | undefined)[]): string {
   return names.filter(Boolean).join(' ');
 }
 
-// shadow-none removes the old app-wide focus ring, which stays until the last SCSS page is gone.
 export const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:shadow-none';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+
+/** The look of a link inside a text. */
+export const TEXT_LINK = classNames(
+  'rounded-[0.125rem] text-accent underline underline-offset-2 hover:decoration-2',
+  FOCUS_RING
+);
 
 /** Shared with links that look like an icon button. */
 export const ICON_BUTTON = classNames(

@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import '@skyhood/ui/fonts.css';
 import './styles/app.css';
-import './styles/main.scss';
 import { initMonitoring, reportError } from './lib/monitoring';
 import { loadMessages } from './i18n';
 import { useLanguageStore } from './store/languageStore';

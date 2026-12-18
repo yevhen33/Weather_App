@@ -184,7 +184,7 @@ export function SearchBox({
             onKeyDown={handleInputKeyDown}
             // The whole field shows the focus ring.
             className={classNames(
-              'h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-text outline-none placeholder:text-text-muted focus-visible:shadow-none',
+              'h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-text outline-none placeholder:text-text-muted',
               isPopover ? 'text-sm' : 'text-base'
             )}
           />

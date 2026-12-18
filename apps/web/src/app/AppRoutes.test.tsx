@@ -10,7 +10,7 @@ const navLink = (name: string) =>
 describe('AppRoutes', () => {
   it('renders the 404 page for unknown routes', async () => {
     renderWithProviders(<AppRoutes />, { route: '/nope' });
-    expect(await screen.findByRole('heading', { name: 'Error 404' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
   it('navigates between pages and marks the active link', async () => {

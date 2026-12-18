@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function fillValidForm() {
   await userEvent.type(screen.getByLabelText(/full name/i), 'Yevhen');
   await userEvent.type(screen.getByLabelText(/email/i), 'test@example.com');
-  await userEvent.selectOptions(screen.getByLabelText(/rate the app/i), 'good');
+  await userEvent.click(screen.getByRole('radio', { name: 'Good' }));
   await userEvent.type(screen.getByLabelText(/your message/i), 'Great forecast, thanks!');
   await userEvent.click(screen.getByRole('checkbox', { name: /privacy policy/i }));
 }
@@ -63,6 +63,8 @@ describe('FeedbackForm', () => {
       website: ''
     });
     expect(screen.getByLabelText(/full name/i)).toHaveValue('');
+    expect(screen.getByRole('radio', { name: 'Good' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
   });
 
   it('shows progress and blocks a second submit while sending', async () => {
@@ -87,7 +89,7 @@ describe('FeedbackForm', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
-    expect(await screen.findByText(/could not send your message/i)).toBeInTheDocument();
+    expect(await screen.findByText(/couldn't send your message/i)).toBeInTheDocument();
     expect(screen.queryByText(/thank you/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/your message/i)).toHaveValue('Great forecast, thanks!');
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();

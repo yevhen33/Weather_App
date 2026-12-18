@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { COORDINATE_PRECISION } from '../../lib/geolocation';
 import { THEME_STORAGE_KEY } from '../../store/themeStore';
@@ -6,11 +6,12 @@ import { UNITS_STORAGE_KEY } from '../../store/unitsStore';
 import { PLACES_STORAGE_KEY } from '../../store/placesStore';
 import { QUERY_CACHE_STORAGE_KEY } from '../../app/queryClient';
 import { isMonitoringEnabled } from '../../lib/monitoring';
-import './PrivacyPage.scss';
+import { TextPage } from '../../components/TextPage/TextPage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useT, type PageMessages } from '../../i18n';
 import { usePageT } from '../../i18n/pages';
 import { LANGUAGE_STORAGE_KEY } from '../../store/languageStore';
+import { TEXT_LINK } from '@skyhood/ui';
 
 interface ThirdParty {
   id: keyof PageMessages['privacy']['services'];
@@ -39,72 +40,100 @@ const STORED_KEYS: { key: string; purpose: keyof PageMessages['privacy']['stored
   { key: QUERY_CACHE_STORAGE_KEY, purpose: 'queryCache' }
 ];
 
-export default function PrivacyPage(): ReactElement {
+interface SectionProps {
+  title: string;
+  children: ReactNode;
+}
+
+function Section({ title, children }: SectionProps): ReactElement {
+  const titleId = useId();
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="grid gap-3 border-t border-border py-6 md:py-8 lg:grid-cols-3 lg:gap-0">
+      <h2 id={titleId} className="text-lg font-medium lg:pr-6">
+        {title}
+      </h2>
+      <div className="grid gap-3 text-text-secondary lg:col-span-2">{children}</div>
+    </section>
+  );
+}
+
+interface ExternalLinkProps {
+  href: string;
+  children: string;
+}
+
+function ExternalLink({ href, children }: ExternalLinkProps): ReactElement {
   const t = useT();
-  const pageText = usePageT();
-  const text = pageText.privacy;
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={TEXT_LINK}>
+      {children}
+      <span className="sr-only">{t.common.opensInNewTab}</span>
+    </a>
+  );
+}
+
+export default function PrivacyPage(): ReactElement {
+  const text = usePageT().privacy;
   usePageMeta(text.meta.title, text.meta.description);
   return (
-    <div className="page privacy">
-      <h1 className="page__title">{text.title}</h1>
-      <p className="page__lead">{text.lead}</p>
+    <TextPage title={text.title} lead={text.lead}>
+      <div>
+        <Section title={text.locationTitle}>
+          <p>{text.locationText(COORDINATE_PRECISION)}</p>
+        </Section>
 
-      <section className="privacy__section card" aria-labelledby="privacy-location">
-        <h2 id="privacy-location">{text.locationTitle}</h2>
-        <p>{text.locationText(COORDINATE_PRECISION)}</p>
-      </section>
+        <Section title={text.servicesTitle}>
+          <p>{text.servicesIntro}</p>
+          <dl className="grid gap-3">
+            {THIRD_PARTIES.map(service => (
+              <div key={service.id}>
+                <dt className="font-medium">
+                  <ExternalLink href={service.href}>{service.name}</ExternalLink>
+                </dt>
+                <dd className="text-sm">{text.services[service.id]}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>{text.hostingLogs}</p>
+        </Section>
 
-      <section className="privacy__section card" aria-labelledby="privacy-third-parties">
-        <h2 id="privacy-third-parties">{text.servicesTitle}</h2>
-        <p>{text.servicesIntro}</p>
-        <ul>
-          {THIRD_PARTIES.map(service => (
-            <li key={service.id}>
-              <a href={service.href} target="_blank" rel="noreferrer">
-                {service.name}
-                <span className="visually-hidden">{t.common.opensInNewTab}</span>
-              </a>
-              : {text.services[service.id]}.
-            </li>
-          ))}
-        </ul>
-        <p>{text.hostingLogs}</p>
-      </section>
+        <Section title={text.messagesTitle}>
+          <p>{text.messagesContent}</p>
+          <p>
+            {text.messagesDeliveryBefore}
+            <ExternalLink href="https://resend.com/legal/privacy-policy">Resend</ExternalLink>
+            {text.messagesDeliveryAfter}
+          </p>
+          <p>
+            {text.messagesDeletionBefore}
+            <Link to="/contacts" className={TEXT_LINK}>
+              {text.messagesDeletionLink}
+            </Link>
+            {text.messagesDeletionAfter}
+          </p>
+        </Section>
 
-      <section className="privacy__section card" aria-labelledby="privacy-messages">
-        <h2 id="privacy-messages">{text.messagesTitle}</h2>
-        <p>{text.messagesContent}</p>
-        <p>
-          {text.messagesDeliveryBefore}
-          <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">
-            Resend
-            <span className="visually-hidden">{t.common.opensInNewTab}</span>
-          </a>
-          {text.messagesDeliveryAfter}
-        </p>
-        <p>
-          {text.messagesDeletionBefore}
-          <Link to="/contacts">{text.messagesDeletionLink}</Link>
-          {text.messagesDeletionAfter}
-        </p>
-      </section>
-
-      <section className="privacy__section card" aria-labelledby="privacy-storage">
-        <h2 id="privacy-storage">{text.storageTitle}</h2>
-        <p>
-          {text.storageIntroBefore}
-          <code>localStorage</code>
-          {text.storageIntroAfter}
-        </p>
-        <ul>
-          {STORED_KEYS.map(item => (
-            <li key={item.key}>
-              <code>{item.key}</code>: {text.stored[item.purpose]}
-            </li>
-          ))}
-        </ul>
-        <p>{text.clearStorage}</p>
-      </section>
-    </div>
+        <Section title={text.storageTitle}>
+          <p>
+            {text.storageIntroBefore}
+            <code>localStorage</code>
+            {text.storageIntroAfter}
+          </p>
+          <dl className="grid gap-3">
+            {STORED_KEYS.map(item => (
+              <div key={item.key}>
+                <dt className="font-medium text-text">
+                  <code>{item.key}</code>
+                </dt>
+                <dd className="text-sm">{text.stored[item.purpose]}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>{text.clearStorage}</p>
+        </Section>
+      </div>
+    </TextPage>
   );
 }

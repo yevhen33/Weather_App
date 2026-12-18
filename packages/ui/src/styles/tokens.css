@@ -3,7 +3,7 @@
  * Every color is a light-dark() pair, so a theme is only a color-scheme: set data-theme on :root to
  * force one, leave it out to follow the system. Only on :root: builds for older browsers replace
  * light-dark() with variables that are resolved there.
- * The sky- prefix keeps them apart from the app's old tokens until those are removed (#81).
+ * The sky- prefix keeps them apart from Tailwind's own variables.
  */
 :root {
   color-scheme: light dark;

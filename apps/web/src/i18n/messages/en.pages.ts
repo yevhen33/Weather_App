@@ -6,8 +6,7 @@ export const enPages = {
   about: {
     meta: page(STATIC_PAGES['/about']),
     title: 'About the app',
-    lead: 'Skyhood shows the weather where you are right now and lets you check any city in the world. It started as a learning project and now runs on free, open weather data, so no API key is required.',
-    whyTitle: 'Why choose us',
+    lead: 'Skyhood shows the weather where you are right now and lets you check any city in the world. It started as a learning project and now runs on free, open weather data.',
     features: {
       result: {
         title: 'Accurate forecasts',
@@ -21,7 +20,7 @@ export const enPages = {
       },
       tool: {
         title: 'Made for every screen',
-        text: 'A responsive layout, light and dark themes, and full keyboard and screen reader support.'
+        text: 'Phone, tablet and computer, light and dark themes, full keyboard and screen reader support.'
       }
     }
   },
@@ -29,7 +28,7 @@ export const enPages = {
   contacts: {
     meta: page(STATIC_PAGES['/contacts']),
     title: 'We are ready for criticism!',
-    lead: 'Found a bug, missing a feature or just want to say hi? Leave your feedback below. It goes straight to the author by email.',
+    lead: 'Found a bug, missing a feature or just want to say hi? Leave your feedback. It goes straight to the author by email.',
     projectLinksTitle: 'Open source on GitHub',
     sourceCode: 'Source code',
     reportIssue: 'Report an issue'
@@ -40,9 +39,8 @@ export const enPages = {
       title: 'Page not found',
       description: 'This page does not exist. Search for a city or go back home.'
     },
-    title: 'Error 404',
-    subtitle: 'Page not found',
-    lead: "Sorry, we couldn't find the page at this address. Go back or return home."
+    title: 'Page not found',
+    lead: 'There is nothing at this address. Error 404.'
   },
 
   forms: {
@@ -52,8 +50,10 @@ export const enPages = {
     emailNoteAfter: ' for details.',
     send: 'Send',
     sending: 'Sending…',
-    sendFailed:
-      'Could not send your message. What you typed is still here: check your connection and try again in a few minutes.',
+    sendFailed: {
+      title: "Couldn't send your message",
+      text: 'Your text is still here. Check your connection and try again in a few minutes.'
+    },
     validation: {
       nameTooShort: 'Please enter at least 2 characters',
       emailRequired: 'Email is required',
@@ -68,9 +68,9 @@ export const enPages = {
       title: 'Leave feedback',
       email: 'Email',
       rating: 'How would you rate the app?',
-      ratingPlaceholder: 'Choose one of the options',
       ratings: { 'very-good': 'Very good', good: 'Good', bad: 'Bad', 'very-bad': 'Very bad' },
       message: 'Your message',
+      messagePlaceholder: 'Write a few words',
       messageHint: 'Optional, at least 10 characters.',
       termsBefore: 'I agree with the ',
       termsLink: 'privacy policy',
@@ -79,6 +79,7 @@ export const enPages = {
     idea: {
       title: 'Share your ideas',
       idea: 'Your idea',
+      ideaPlaceholder: 'What is missing in the app?',
       sent: 'Thanks! Your idea has been sent.'
     }
   },

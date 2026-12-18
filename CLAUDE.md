@@ -15,7 +15,7 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 
 - React 19, TypeScript 6 (strict), Vite 8, React Router 8. A client-rendered SPA: no Next.js, SSR or Server Components
 - TanStack Query for server state, Zustand for client state, zod (`zod/mini`) for API responses and forms, react-hook-form
-- Styles are moving from SCSS to Tailwind 4 screen by screen (#81). A screen that hasn't moved keeps SCSS with BEM class names, one `.scss` next to each component; a moved one uses only Tailwind and `@skyhood/ui`. Don't mix both in one component: SCSS is outside layers and always wins. No CSS-in-JS
+- Tailwind 4 with the Skyhood theme from `packages/ui/src/styles`, and `@skyhood/ui` components. No SCSS, no CSS files per component, no CSS-in-JS
 - `@skyhood/ui` components are our own, on native elements such as `<dialog>`: Radix dialogs and menus add `<style>` tags at runtime, which the CSP blocks
 - Motion is plain CSS. No animation library
 - Vercel Functions in `api/` (Node, ESM: relative imports need the `.js` extension)
@@ -23,9 +23,9 @@ This file wins over any skill in `.claude/skills/` and over general advice in th
 
 ## Rules
 
-- Colors, spacing, radii, durations and easing come from tokens, never raw values in components. New and moved screens use the Tailwind utilities from `packages/ui/src/styles`, which exist only for Skyhood tokens. Old screens use `src/styles/design-system.scss`, which goes away at the end of #81: don't extend it
-- Breakpoints, mobile first: `sm` to `xl` in Tailwind, or the mixins with the same values in `src/styles/_breakpoints.scss`
-- Every change works in light and dark theme, in English and Russian, from 320 px, with a keyboard, and with `prefers-reduced-motion` (handled globally in `base.scss`)
+- Colors, spacing, radii, durations and easing come from tokens, never raw values in components. The Tailwind theme has utilities only for Skyhood tokens. On a picture of the sky, put `on-sky` on the container: it switches the tokens to white and glass
+- Breakpoints, mobile first: `sm` (640 px) to `xl` (1280 px)
+- Every change works in light and dark theme, in English and Russian, from 320 px, with a keyboard, and with `prefers-reduced-motion` (handled globally in `base.css` of `packages/ui`)
 - UI text lives in `src/i18n/messages/en.ts` and `ru.ts`, never in components. Texts of secondary lazy pages go into `en.pages.ts` and `ru.pages.ts` and are read with `usePageT()`, only from those pages. Plurals: `plural()` from `src/i18n/languages.ts`
 - A new page is a lazy route in `src/app/routeModules.ts` with its metadata in `src/config/pageHead.ts` and a rewrite in `vercel.json`
 - Initial JS has a 125 kB gzip budget and is close to it. Load new features lazily; a new dependency needs a reason
@@ -71,7 +71,7 @@ One skill per question; don't stack several on the same task. If a plugin has a 
 | React performance / component APIs                              | `vercel-react-best-practices` / `vercel-composition-patterns` |
 | Add a dependency for UI                                         | `pick-ui-library`                                             |
 | Supabase: auth, realtime, keys, CLI / SQL, tables, RLS policies | `supabase` / `supabase-postgres-best-practices`               |
-| shadcn/ui components (#81, #75) only                            | `shadcn-ui`                                                   |
+| shadcn/ui components (#75) only                                 | `shadcn-ui`                                                   |
 | Structured data for search engines                              | `schema`                                                      |
 | Drive a browser                                                 | `playwright-cli`                                              |
 | Deploy                                                          | `deploy-to-vercel`                                            |

@@ -2,10 +2,12 @@
 
 /*
  * Tailwind's default theme isn't imported: utilities exist only for Skyhood tokens, so there's no
- * bg-blue-500 to reach for. Preflight isn't imported either: the app brings its own reset.
+ * bg-blue-500 to reach for.
  */
+@import 'tailwindcss/preflight' layer(base);
 @import 'tailwindcss/utilities' layer(utilities) source(none);
 @import './tokens.css';
+@import './base.css' layer(base);
 
 @source '../components';
 
@@ -42,6 +44,7 @@
   --radius-lg: 1.25rem;
 
   --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --default-font-family: var(--font-sans);
   --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -69,6 +72,14 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
+
+  --animate-pulse: pulse 1.2s ease-in-out infinite;
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 150ms;

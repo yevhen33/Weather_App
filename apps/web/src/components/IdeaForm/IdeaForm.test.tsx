@@ -17,7 +17,7 @@ describe('IdeaForm', () => {
     const name = screen.getByLabelText(/full name/i);
     expect(name).toHaveAttribute('aria-invalid', 'true');
     expect(name).toHaveAccessibleDescription('Please enter at least 2 characters');
-    expect(screen.getByLabelText(/your idea/i)).toHaveAccessibleDescription(
+    expect(screen.getByLabelText(/^your idea/i)).toHaveAccessibleDescription(
       'Please enter at least 5 characters'
     );
     expect(name).toHaveFocus();
@@ -29,7 +29,7 @@ describe('IdeaForm', () => {
     renderWithProviders(<IdeaForm />);
 
     await userEvent.type(screen.getByLabelText(/full name/i), ' Ann Lee ');
-    await userEvent.type(screen.getByLabelText(/your idea/i), 'Add hourly forecast');
+    await userEvent.type(screen.getByLabelText(/^your idea/i), 'Add hourly forecast');
     expect(screen.getByLabelText(/full name/i)).toHaveValue(' Ann Lee ');
 
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));

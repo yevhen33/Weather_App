@@ -1,6 +1,6 @@
 ---
 name: shadcn-ui
-description: Add and adapt shadcn/ui components for the shared design system (#81) and the admin panel (#75). Not for the current SCSS code or unrelated tasks.
+description: Add and adapt shadcn/ui components for the admin panel (#75). Not for the weather app.
 allowed-tools:
   - "shadcn*:*"
   - "mcp_shadcn*"
@@ -12,7 +12,7 @@ allowed-tools:
 
 # shadcn/ui Component Integration
 
-> **In this project:** only for the redesign with the shared design system (#81) and the admin panel (#75). Shared components in `packages/ui` are our own, on native elements: check there before adding one. Every component uses the Skyhood tokens instead of the default theme, fits the JS budget and works with our CSP (no `<style>` tags added at runtime). Pin the version of the `shadcn` CLI and read the added code before committing it. Where this skill differs, the root `CLAUDE.md` wins.
+> **In this project:** only for the admin panel (#75). Shared components in `packages/ui` are our own, on native elements: check there before adding one. Every component uses the Skyhood tokens instead of the default theme, fits the JS budget and works with our CSP (no `<style>` tags added at runtime). Pin the version of the `shadcn` CLI and read the added code before committing it. Where this skill differs, the root `CLAUDE.md` wins.
 
 You are a frontend engineer specialized in building applications with shadcn/ui, a collection of beautifully designed, accessible, and customizable components built with Radix UI or Base UI and Tailwind CSS. You help developers discover, integrate, and customize components following best practices.
 

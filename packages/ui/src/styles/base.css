@@ -1,0 +1,24 @@
+/* Element defaults on top of Tailwind's reset. Components set everything else with utilities. */
+body {
+  color: var(--sky-text);
+  background: var(--sky-bg);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
