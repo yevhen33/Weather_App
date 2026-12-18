@@ -20,6 +20,7 @@ async function withPageMessages<T>(page: Promise<T>): Promise<T> {
 export const routeModules = {
   search: () => import('../pages/SearchPage/SearchPage'),
   city: () => import('../pages/CityPage/CityPage'),
+  news: () => withPageMessages(import('../pages/NewsPage/NewsPage')),
   about: () => withPageMessages(import('../pages/AboutPage/AboutPage')),
   contacts: () => withPageMessages(import('../pages/ContactsPage/ContactsPage')),
   privacy: () => withPageMessages(import('../pages/PrivacyPage/PrivacyPage')),
@@ -36,6 +37,7 @@ export const lazyModules = {
 
 const PATH_MODULES: Record<string, keyof typeof routeModules> = {
   '/search': 'search',
+  '/news': 'news',
   '/about': 'about',
   '/contacts': 'contacts',
   '/privacy': 'privacy'

@@ -1,7 +1,7 @@
 import { STATIC_PAGES } from '../../config/pageHead';
 import { page } from './page';
 
-/** Texts that only the About, Contacts, Privacy and 404 pages use; they load with those pages. */
+/** Texts that only the News, About, Contacts, Privacy and 404 pages use; they load with those pages. */
 export const enPages = {
   about: {
     meta: page(STATIC_PAGES['/about']),
@@ -23,6 +23,72 @@ export const enPages = {
         text: 'Phone, tablet and computer, light and dark themes, full keyboard and screen reader support.'
       }
     }
+  },
+
+  news: {
+    meta: page(STATIC_PAGES['/news']),
+    title: 'World news',
+    lead: 'Strong earthquakes, hurricanes and volcanic eruptions around the world, and the state of El Niño.',
+    eventsLabel: 'Events',
+    filterLabel: 'Type of event',
+    filters: {
+      all: 'All',
+      earthquake: 'Earthquakes',
+      storm: 'Storms',
+      volcano: 'Volcanoes'
+    },
+    titles: {
+      earthquake: (magnitude: string) => `Earthquake, magnitude ${magnitude}`,
+      storm: (name: string) => `Tropical cyclone ${name}`,
+      volcano: (name: string) => `Eruption: ${name}`
+    },
+    major: 'Major',
+    maxWind: (speed: string) => `wind up to ${speed}`,
+    oceans: {
+      northAtlantic: 'North Atlantic',
+      southAtlantic: 'South Atlantic',
+      eastPacific: 'Eastern Pacific',
+      westPacific: 'Western Pacific',
+      southPacific: 'South Pacific',
+      northIndian: 'North Indian Ocean',
+      southIndian: 'South Indian Ocean'
+    },
+    none: {
+      all: 'No major events right now.',
+      earthquake: 'No strong earthquakes in the last week.',
+      storm: 'No hurricanes or typhoons right now.',
+      volcano: 'No new eruptions in the last two weeks.'
+    },
+    updated: (ago: string) => `Updated ${ago}`,
+    loading: 'Loading news…',
+    failedTitle: "Couldn't load the news",
+    failedText: 'The sources are not answering right now. Please try again in a few minutes.',
+    offline: 'The news will load once you are back online.',
+    missingTitle: 'Some events are missing',
+    missing: {
+      earthquakes: 'The earthquake service is not answering right now.',
+      stormsAndVolcanoes: 'The storm and volcano service is not answering right now.',
+      enso: 'The El Niño service is not answering right now.'
+    },
+    enso: {
+      title: 'El Niño and La Niña',
+      active: { elNino: 'El Niño is here', laNina: 'La Niña is here' },
+      watch: { elNino: 'El Niño may develop', laNina: 'La Niña may develop' },
+      neutral: 'Neither of them now',
+      effects: {
+        elNino:
+          'Warmer water than usual in the tropical Pacific. It often brings drought to Indonesia and Australia, heavy rain to Peru and Ecuador, and a warmer year for the whole planet.',
+        laNina:
+          'Colder water than usual in the tropical Pacific. It often brings heavy rain to Indonesia and Australia, drought to the south of the US, and more hurricanes in the Atlantic.',
+        neutral:
+          'The water in the tropical Pacific is about as warm as usual, so it does not push the weather either way.'
+      },
+      report: (date: string) => `NOAA report, ${date}`
+    },
+    notWarning:
+      'This is not an official warning service. In danger, follow your local authorities.',
+    sources:
+      'Earthquakes: U.S. Geological Survey. Storms and volcanoes: NASA EONET. El Niño: NOAA Climate Prediction Center. Place names are in English, as the sources give them.'
   },
 
   contacts: {
@@ -101,6 +167,8 @@ export const enPages = {
       sentry:
         'error reports (what failed, the page path, browser and OS) and page-speed metrics for a sample of visits. No form data, location, search text, cookies or IP address is included'
     },
+    newsText:
+      'The News page asks only this site, which collects the events from public US agencies. Nothing about you reaches them until you open a link.',
     hostingLogs: 'The hosting provider that serves this site may keep standard access logs.',
     messagesTitle: 'Messages you send',
     messagesContent:
@@ -121,7 +189,7 @@ export const enPages = {
       units: 'your temperature, wind and precipitation units',
       places: 'your favorite and recently viewed cities',
       queryCache:
-        'the last forecasts and air-quality data you viewed (up to 24 hours), so they open instantly and offline'
+        'the last forecasts, air-quality data and news you viewed (up to 24 hours), so they open instantly and offline'
     },
     clearStorage: "You can remove all of it by clearing this site's data in your browser settings."
   }

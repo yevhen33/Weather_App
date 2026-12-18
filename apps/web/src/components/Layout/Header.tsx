@@ -11,6 +11,7 @@ import { Wordmark } from '../Wordmark/Wordmark';
 
 const NAV_ITEMS = [
   { to: '/', key: 'home' },
+  { to: '/news', key: 'news' },
   { to: '/about', key: 'about' },
   { to: '/contacts', key: 'contacts' }
 ] as const;
@@ -38,12 +39,12 @@ export function Header(): ReactElement {
         isSearchPage && 'max-md:hidden'
       )}>
       <div className="mx-auto flex h-14 max-w-308 items-center justify-between gap-4 px-4 text-sm md:h-16">
-        <div className="flex items-center gap-8 lg:gap-12">
+        <div className="flex items-center gap-6 lg:gap-12">
           <Link to="/" className={classNames('rounded-sm', FOCUS_RING)}>
             <Wordmark />
           </Link>
           <nav aria-label={t.layout.mainNav} className="max-md:hidden">
-            <ul className="flex gap-6 lg:gap-8">
+            <ul className="flex gap-4 lg:gap-8">
               {NAV_ITEMS.map(item => (
                 <li key={item.to}>
                   <NavLink

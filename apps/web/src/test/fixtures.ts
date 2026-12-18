@@ -1,3 +1,4 @@
+import type { NewsResponse } from '../lib/newsSchema';
 import type { AirQualityResponse, ForecastResponse, GeocodingResult, Place } from '../api/types';
 
 /** The fixtures' "now": 2026-12-15 21:10 in Kyiv, just after `current.time`. */
@@ -124,5 +125,55 @@ export function makeAirQualityResponse(
       european_aqi: [34, 35],
       us_aqi: [61, 62]
     }
+  };
+}
+
+/** An answer of /api/news with one event of each type, the strongest first. */
+export function makeNewsResponse(overrides: Partial<NewsResponse> = {}): NewsResponse {
+  return {
+    updatedAt: '2026-12-15T19:00:00.000Z',
+    events: [
+      {
+        type: 'storm',
+        id: 'EONET_26869',
+        isMajor: true,
+        time: '2026-12-15T12:00:00Z',
+        latitude: -17.5,
+        longitude: 62.3,
+        url: 'https://worldview.earthdata.nasa.gov/?t=2026-12-15&e=EONET_26869,2026-12-15',
+        name: 'Bertrand',
+        maxWind: 66.9
+      },
+      {
+        type: 'earthquake',
+        id: 'us7000u61t',
+        isMajor: false,
+        time: '2026-12-13T21:13:20.947Z',
+        latitude: 35.844,
+        longitude: 105.37,
+        url: 'https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61t',
+        magnitude: 6.5,
+        place: '74 km ENE of Dingxi, China'
+      },
+      {
+        type: 'volcano',
+        id: 'EONET_27010',
+        isMajor: false,
+        time: '2026-12-08T00:00:00Z',
+        latitude: 2.781,
+        longitude: 125.407,
+        url: 'https://volcano.si.edu/volcano.cfm?vn=267020',
+        name: 'Karangtang',
+        place: 'Indonesia'
+      }
+    ],
+    enso: {
+      phase: 'elNino',
+      stage: 'active',
+      issued: '2026-12-10',
+      url: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml'
+    },
+    unavailable: [],
+    ...overrides
   };
 }

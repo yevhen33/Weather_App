@@ -43,7 +43,7 @@ export const ru: Messages = {
     skipToContent: 'Перейти к содержимому',
     mainNav: 'Основная навигация',
     footerNav: 'Навигация внизу страницы',
-    nav: { home: 'Главная', about: 'О проекте', contacts: 'Контакты' },
+    nav: { home: 'Главная', news: 'Новости', about: 'О проекте', contacts: 'Контакты' },
     copyright: (year: number) => `Skyhood © ${year}`,
     privacy: 'Конфиденциальность',
     weatherDataBy: 'Данные о погоде:'

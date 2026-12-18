@@ -1,5 +1,7 @@
 import * as z from 'zod/mini';
 
+export { newsResponseSchema } from '../lib/newsSchema';
+
 /*
  * Runtime schemas for the raw Open-Meteo / BigDataCloud responses (only the fields we request).
  * The raw types in ./types are inferred from these, so the TS types and the runtime checks can't drift.

@@ -62,6 +62,7 @@ describe('prerendered static pages', () => {
     const pages = staticPages(indexHtml, 'https://weather.example');
     expect(pages.map(page => page.fileName)).toEqual([
       'search.html',
+      'news.html',
       'about.html',
       'contacts.html',
       'privacy.html'
