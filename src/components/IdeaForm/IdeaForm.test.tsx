@@ -1,12 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IdeaForm } from './IdeaForm';
-import { readSubmissions } from '../../lib/submissions';
+import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('IdeaForm', () => {
   it('keeps submit focusable and explains what is missing on submit', async () => {
-    render(<IdeaForm />);
-    const submit = screen.getByRole('button', { name: 'Save' });
+    const fetchMock = mockFetch({});
+    renderWithProviders(<IdeaForm />);
+    const submit = screen.getByRole('button', { name: 'Send' });
     expect(submit).toBeEnabled();
 
     await userEvent.click(submit);
@@ -18,36 +21,33 @@ describe('IdeaForm', () => {
       'Please enter at least 5 characters'
     );
     expect(name).toHaveFocus();
-    expect(readSubmissions('ideas')).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('allows spaces while typing and saves trimmed values', async () => {
-    render(<IdeaForm />);
+  it('allows spaces while typing and sends trimmed values', async () => {
+    const fetchMock = mockFetch({ '/api/contact': () => jsonResponse({ ok: true }) });
+    renderWithProviders(<IdeaForm />);
 
     await userEvent.type(screen.getByLabelText(/full name/i), ' Ann Lee ');
     await userEvent.type(screen.getByLabelText(/your idea/i), 'Add hourly forecast');
     expect(screen.getByLabelText(/full name/i)).toHaveValue(' Ann Lee ');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
-    expect(await screen.findByText(/your idea is saved in this browser/i)).toBeInTheDocument();
-    expect(readSubmissions('ideas')[0]?.values).toEqual({
+    expect(await screen.findByText(/your idea has been sent/i)).toBeInTheDocument();
+    const init = (fetchMock.mock.calls as unknown as [string, RequestInit][])[0]?.[1];
+    expect(JSON.parse(String(init?.body))).toEqual({
+      kind: 'idea',
       name: 'Ann Lee',
-      idea: 'Add hourly forecast'
+      idea: 'Add hourly forecast',
+      website: ''
     });
     expect(screen.getByLabelText(/full name/i)).toHaveValue('');
   });
-});
 
-describe('IdeaForm honesty', () => {
-  it('says up front that ideas stay in this browser and links to GitHub issues', () => {
-    render(<IdeaForm />);
-    expect(
-      screen.getByText(/saved only in your browser, and nothing is sent/i)
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'open an issue on GitHub' })).toHaveAttribute(
-      'href',
-      'https://github.com/yevhen33/Weather_App/issues/new'
-    );
+  it('says up front that ideas are emailed and links to the privacy page', () => {
+    renderWithProviders(<IdeaForm />);
+    expect(screen.getByText(/sent to the author by email/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'privacy page' })).toHaveAttribute('href', '/privacy');
   });
 });

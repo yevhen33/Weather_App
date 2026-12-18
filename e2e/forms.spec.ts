@@ -1,8 +1,8 @@
 import { expect, test } from './mocks';
 
-test('feedback form validates, then saves a valid message', async ({ page }) => {
+test('feedback form validates, then sends a valid message', async ({ page }) => {
   await page.goto('/contacts');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send' }).click();
 
   await expect(page.getByText('Please enter at least 2 characters')).toBeVisible();
   await expect(page.getByText('You need to accept the privacy policy')).toBeVisible();
@@ -13,9 +13,22 @@ test('feedback form validates, then saves a valid message', async ({ page }) => 
   await page.getByLabel(/How would you rate/).selectOption('good');
   await page.getByLabel(/Your message/).fill('Great app, thanks a lot!');
   await page.getByRole('checkbox', { name: /privacy policy/ }).check();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send' }).click();
 
   await expect(page.getByRole('status').filter({ hasText: 'Thank you!' })).toBeVisible();
+});
+
+test('feedback form keeps the text when sending fails', async ({ page }) => {
+  await page.route('**/api/contact', route => route.fulfill({ status: 502, body: '{}' }));
+  await page.goto('/contacts');
+  await page.getByLabel(/Full name/).fill('Olena Kovalenko');
+  await page.getByLabel(/Email/).fill('olena@example.com');
+  await page.getByLabel(/How would you rate/).selectOption('good');
+  await page.getByRole('checkbox', { name: /privacy policy/ }).check();
+  await page.getByRole('button', { name: 'Send' }).click();
+
+  await expect(page.getByText(/Could not send your message/)).toBeVisible();
+  await expect(page.getByLabel(/Full name/)).toHaveValue('Olena Kovalenko');
 });
 
 test('unknown routes show the 404 page', async ({ page }) => {

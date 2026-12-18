@@ -55,6 +55,9 @@ async function mockApis(page: Page): Promise<string[]> {
     )
   );
 
+  // `vite preview` doesn't run functions.
+  await page.route('**/api/contact', route => route.fulfill(json({ ok: true })));
+
   return unexpected;
 }
 

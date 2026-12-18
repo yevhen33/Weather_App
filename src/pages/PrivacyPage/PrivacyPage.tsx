@@ -1,10 +1,5 @@
 import type { ReactElement } from 'react';
-import {
-  MAX_SUBMISSIONS_PER_KEY,
-  SUBMISSION_MAX_AGE_DAYS,
-  SUBMISSIONS_STORAGE_PREFIX
-} from '../../lib/submissions';
-import { SavedSubmissions } from '../../components/SavedSubmissions/SavedSubmissions';
+import { Link } from 'react-router';
 import { COORDINATE_PRECISION } from '../../lib/geolocation';
 import { THEME_STORAGE_KEY } from '../../store/themeStore';
 import { UNITS_STORAGE_KEY } from '../../store/unitsStore';
@@ -40,9 +35,7 @@ const STORED_KEYS: { key: string; purpose: keyof Messages['privacy']['stored'] }
   { key: LANGUAGE_STORAGE_KEY, purpose: 'language' },
   { key: UNITS_STORAGE_KEY, purpose: 'units' },
   { key: PLACES_STORAGE_KEY, purpose: 'places' },
-  { key: QUERY_CACHE_STORAGE_KEY, purpose: 'queryCache' },
-  { key: `${SUBMISSIONS_STORAGE_PREFIX}feedback`, purpose: 'feedback' },
-  { key: `${SUBMISSIONS_STORAGE_PREFIX}ideas`, purpose: 'ideas' }
+  { key: QUERY_CACHE_STORAGE_KEY, purpose: 'queryCache' }
 ];
 
 export default function PrivacyPage(): ReactElement {
@@ -76,6 +69,24 @@ export default function PrivacyPage(): ReactElement {
         <p>{text.hostingLogs}</p>
       </section>
 
+      <section className="privacy__section card" aria-labelledby="privacy-messages">
+        <h2 id="privacy-messages">{text.messagesTitle}</h2>
+        <p>{text.messagesContent}</p>
+        <p>
+          {text.messagesDeliveryBefore}
+          <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">
+            Resend
+            <span className="visually-hidden">{t.common.opensInNewTab}</span>
+          </a>
+          {text.messagesDeliveryAfter}
+        </p>
+        <p>
+          {text.messagesDeletionBefore}
+          <Link to="/contacts">{text.messagesDeletionLink}</Link>
+          {text.messagesDeletionAfter}
+        </p>
+      </section>
+
       <section className="privacy__section card" aria-labelledby="privacy-storage">
         <h2 id="privacy-storage">{text.storageTitle}</h2>
         <p>
@@ -90,8 +101,7 @@ export default function PrivacyPage(): ReactElement {
             </li>
           ))}
         </ul>
-        <p>{text.retention(MAX_SUBMISSIONS_PER_KEY, SUBMISSION_MAX_AGE_DAYS)}</p>
-        <SavedSubmissions />
+        <p>{text.clearStorage}</p>
       </section>
     </div>
   );

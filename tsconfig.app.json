@@ -26,5 +26,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "api/**/*.test.ts"]
+  "include": ["src"]
 }

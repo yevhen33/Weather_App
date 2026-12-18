@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
 import vercelConfig from './vercel.json' with { type: 'json' };
+import { devApiPlugin } from './scripts/dev-api.ts';
 import {
   absoluteHeadTags,
   resolveSiteUrl,
@@ -79,6 +80,7 @@ export default defineConfig({
     react(),
     svgr(),
     seoPlugin(),
+    devApiPlugin(),
     // `npm run analyze` writes an interactive treemap of the bundle to dist/stats.html.
     process.env.ANALYZE
       ? visualizer({

@@ -1,0 +1,9 @@
+{
+  // Vercel Functions and their tests: Node types, kept out of the browser code.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.api.tsbuildinfo",
+    "types": ["node", "vite/client", "vitest/globals"]
+  },
+  "include": ["api"]
+}
