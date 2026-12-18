@@ -1,5 +1,5 @@
 import type * as z from 'zod/mini';
-import { apiErrorBodySchema } from './schemas';
+import type * as Schemas from './schemas';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -24,12 +24,19 @@ export class InvalidResponseError extends Error {
   }
 }
 
+/**
+ * Requests `url` and validates the answer. The schemas and zod are a chunk of their own, loaded
+ * alongside the request: the first screen doesn't need them, and the data doesn't wait for them.
+ */
 export async function fetchJson<T>(
   url: string,
-  schema: z.ZodMiniType<T>,
+  pickSchema: (schemas: typeof Schemas) => z.ZodMiniType<T>,
   signal?: AbortSignal
 ): Promise<T> {
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+  const [response, schemas] = await Promise.all([
+    fetch(url, { signal, headers: { Accept: 'application/json' } }),
+    import('./schemas')
+  ]);
 
   if (!response.ok) {
     throw new HttpError(response.status, `Request failed with status ${response.status}`);
@@ -42,12 +49,12 @@ export async function fetchJson<T>(
     throw new InvalidResponseError(url, 'Response body is not valid JSON', { cause: error });
   }
 
-  const apiError = apiErrorBodySchema.safeParse(body);
+  const apiError = schemas.apiErrorBodySchema.safeParse(body);
   if (apiError.success) {
     throw new InvalidResponseError(url, apiError.data.reason ?? 'API reported an error');
   }
 
-  const parsed = schema.safeParse(body);
+  const parsed = pickSchema(schemas).safeParse(body);
   if (!parsed.success) {
     throw new InvalidResponseError(url, parsed.error.message, { cause: parsed.error });
   }

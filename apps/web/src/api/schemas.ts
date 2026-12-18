@@ -3,7 +3,7 @@ import * as z from 'zod/mini';
 /*
  * Runtime schemas for the raw Open-Meteo / BigDataCloud responses (only the fields we request).
  * The raw types in ./types are inferred from these, so the TS types and the runtime checks can't drift.
- * zod/mini keeps this out of the way of the initial bundle size (it tree-shakes per validator).
+ * fetchJson loads this file on demand: import only types from it, or zod returns to the initial JS.
  */
 
 const nullableNumber = z.nullable(z.number());

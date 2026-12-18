@@ -1,14 +1,6 @@
 import { buildUrl, fetchJson } from './http';
 import type { TemperatureUnit, Units } from '../store/unitsStore';
 import { DEFAULT_LANGUAGE, type Language } from '../i18n/languages';
-import {
-  airQualityResponseSchema,
-  cityTemperaturesResponseSchema,
-  forecastResponseSchema,
-  geocodingResultSchema,
-  geocodingSearchResponseSchema,
-  reverseGeocodeResponseSchema
-} from './schemas';
 import type {
   AirQuality,
   AirQualityResponse,
@@ -99,7 +91,7 @@ export async function searchPlaces(
 
   const data = await fetchJson(
     buildUrl(GEOCODING_SEARCH_URL, { name, count: 10, language, format: 'json' }),
-    geocodingSearchResponseSchema,
+    schemas => schemas.geocodingSearchResponseSchema,
     signal
   );
   return (data.results ?? []).map(toPlace);
@@ -112,7 +104,7 @@ export async function getPlaceById(
 ): Promise<Place> {
   const data = await fetchJson(
     buildUrl(GEOCODING_GET_URL, { id, language }),
-    geocodingResultSchema,
+    schemas => schemas.geocodingResultSchema,
     signal
   );
   return toPlace(data);
@@ -126,7 +118,7 @@ export async function reverseGeocode(
 ): Promise<Place> {
   const data = await fetchJson(
     buildUrl(REVERSE_GEOCODE_URL, { latitude, longitude, localityLanguage: language }),
-    reverseGeocodeResponseSchema,
+    schemas => schemas.reverseGeocodeResponseSchema,
     signal
   );
   return {
@@ -245,7 +237,7 @@ export async function getForecast(
       wind_speed_unit: units.windSpeed,
       precipitation_unit: units.precipitation
     }),
-    forecastResponseSchema,
+    schemas => schemas.forecastResponseSchema,
     signal
   );
   return toForecast(data);
@@ -264,7 +256,7 @@ export async function getCurrentTemperatures(
       current: 'temperature_2m',
       temperature_unit: unit
     }),
-    cityTemperaturesResponseSchema,
+    schemas => schemas.cityTemperaturesResponseSchema,
     signal
   );
   return (Array.isArray(data) ? data : [data]).map(city => city.current.temperature_2m);
@@ -330,7 +322,7 @@ export async function getAirQuality(
       forecast_days: 2,
       timezone: 'auto'
     }),
-    airQualityResponseSchema,
+    schemas => schemas.airQualityResponseSchema,
     signal
   );
   return toAirQuality(data);
