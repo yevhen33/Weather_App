@@ -6,7 +6,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useT } from '../../i18n';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
-import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
+import { OfflineNotice } from '../OfflineNotice/OfflineNotice';
 import { toUserMessage } from '../../lib/errorMessages';
 import { useRouteAnnouncerStore } from '../../store/routeAnnouncerStore';
 import { Footer } from './Footer';
@@ -18,6 +18,8 @@ export function Layout(): ReactElement {
   const t = useT();
   const location = useLocation();
   const isSearchPage = location.pathname === '/search';
+  // The weather screen shows the notice itself: on phones its sky starts right under the header.
+  const isWeatherPage = location.pathname === '/' || /^\/search\/./.test(location.pathname);
   const mainRef = useRef<HTMLElement>(null);
   const previousPathRef = useRef(location.pathname);
   const announcement = useRouteAnnouncerStore(state => state.message);
@@ -33,14 +35,13 @@ export function Layout(): ReactElement {
   }, [location.pathname, isSearchPage]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="group/layout flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only z-30 rounded-full bg-primary px-6 py-3 font-sans text-sm font-medium text-on-primary focus:not-sr-only focus:absolute focus:top-2 focus:left-2">
         {t.layout.skipToContent}
       </a>
       <Header />
-      <OfflineBanner />
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -51,6 +52,7 @@ export function Layout(): ReactElement {
         // While a page loads, the footer waits below the screen, so the content doesn't push it away.
         className="mx-auto w-full max-w-308 flex-1 px-4 outline-none focus-visible:shadow-none has-[.spinner]:min-h-dvh"
         tabIndex={-1}>
+        {!isWeatherPage && <OfflineNotice className="pt-4" />}
         <QueryErrorResetBoundary>
           {({ reset }) => (
             <ErrorBoundary
@@ -62,7 +64,9 @@ export function Layout(): ReactElement {
                 })
               }
               fallbackRender={({ error, resetErrorBoundary }) => (
-                <ErrorState message={toUserMessage(error, t)} onRetry={resetErrorBoundary} />
+                <div className="py-4 md:py-6">
+                  <ErrorState message={toUserMessage(error, t)} onRetry={resetErrorBoundary} />
+                </div>
               )}>
               <Suspense fallback={<Spinner />}>
                 <Outlet />

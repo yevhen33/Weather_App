@@ -1,0 +1,148 @@
+import type { ReactElement, ReactNode } from 'react';
+import { Button } from '@skyhood/ui';
+import type { Forecast, Place } from '../../api/types';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { getAdvice } from '../../lib/advice';
+import { formatTime, formatTimeAgo, localDateTimeInTimeZone } from '../../lib/format';
+import { remainingDays, upcomingHours } from '../../lib/hourly';
+import { describeOutlook, precipitationOutlook } from '../../lib/precipitation';
+import { skyTime } from '../../lib/sky';
+import { useUnits } from '../../store/unitsStore';
+import { useT } from '../../i18n';
+import { AirCard } from './AirCard';
+import { DaysCard } from './DaysCard';
+import { DetailsCard } from './DetailsCard';
+import { HoursCard } from './HoursCard';
+import { NowPanel } from './NowPanel';
+import { SunCard } from './SunCard';
+import { WeatherTop } from './WeatherTop';
+
+interface FreshnessProps {
+  measuredAt: string;
+  /** When the data was fetched (ms since epoch). */
+  updatedAt: number;
+  now: Date;
+  isRefreshing: boolean;
+  /** The last background refresh failed; the data shown is older than it should be. */
+  refreshFailed: boolean;
+  onRefresh: () => void;
+}
+
+function Freshness({
+  measuredAt,
+  updatedAt,
+  now,
+  isRefreshing,
+  refreshFailed,
+  onRefresh
+}: FreshnessProps): ReactElement {
+  const t = useT();
+  const isOnline = useOnlineStatus();
+  const ago = formatTimeAgo(updatedAt, now.getTime(), t);
+  let freshness = t.current.updated(ago);
+  if (!isOnline) freshness = t.current.offline(ago);
+  else if (isRefreshing) freshness = t.current.updating;
+  else if (refreshFailed) freshness = t.current.refreshFailed(ago);
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-1 font-sans text-sm text-text-muted lg:order-6 lg:col-span-2">
+      <p>
+        {t.current.conditionsAsOf(formatTime(measuredAt))} · {freshness}
+      </p>
+      <Button
+        variant="text"
+        className="max-md:-ml-3"
+        aria-disabled={isRefreshing || undefined}
+        onClick={() => {
+          if (!isRefreshing) onRefresh();
+        }}>
+        {t.current.refresh}
+      </Button>
+    </div>
+  );
+}
+
+interface LoadedWeatherProps {
+  place: Place;
+  forecast: Forecast;
+  now: Date;
+  notice?: ReactNode;
+  /** When the data was fetched (ms since epoch). */
+  updatedAt: number;
+  isRefreshing: boolean;
+  refreshFailed: boolean;
+  onRefresh: () => void;
+}
+
+/**
+ * The weather screen with data. A separate chunk with everything only it needs: it loads together
+ * with the forecast, while the skeleton is on screen.
+ */
+export default function LoadedWeather({
+  place,
+  forecast,
+  now,
+  notice,
+  updatedAt,
+  isRefreshing,
+  refreshFailed,
+  onRefresh
+}: LoadedWeatherProps): ReactElement {
+  const t = useT();
+  const units = useUnits();
+  const { current, timezone } = forecast;
+
+  // "Now" comes from the clock, not the fetch: cached data can be hours old. A clock behind
+  // the data (wrong device time) falls back to the forecast's own current time.
+  const clockNow = localDateTimeInTimeZone(now, timezone);
+  const localNow = clockNow !== null && clockNow > current.time ? clockNow : current.time;
+  const today = localNow.slice(0, 10);
+  const days = remainingDays(forecast.daily, today);
+  const hours = upcomingHours(forecast.hourly, localNow);
+  const outlook = precipitationOutlook(current.weatherCode, hours, days);
+  const isDryNow = outlook.type === 'dry' || outlook.type === 'dryUntil';
+
+  return (
+    // The wrappers exist for the sky and the sheet on phones; on desktop all cards share one grid.
+    <div className="md:grid md:grid-cols-1 md:gap-6 md:pt-6 md:pb-16 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="max-md:relative max-md:isolate max-md:-mx-4 max-md:px-4 max-md:pt-4 max-md:pb-4 md:contents">
+        <WeatherTop activeId={place.id} notice={notice} className="lg:order-first lg:col-span-2" />
+        <NowPanel
+          place={place}
+          current={current}
+          localNow={localNow}
+          time={skyTime(localNow, days[0]?.sunrise ?? '', days[0]?.sunset ?? '', current.isDay)}
+          outlook={describeOutlook(outlook, today, t)}
+          advice={getAdvice(current, hours, units)}
+        />
+      </div>
+      <div className="max-md:relative max-md:-mx-4 max-md:grid max-md:grid-cols-1 max-md:gap-4 max-md:rounded-t-lg max-md:bg-bg max-md:px-4 max-md:pt-4 max-md:pb-8 md:contents">
+        <HoursCard
+          hours={hours}
+          currentTemperature={current.temperature}
+          note={isDryNow ? t.outlook.dryHours : describeOutlook(outlook, today, t)}
+          className="lg:order-3 lg:col-span-2"
+        />
+        <DaysCard
+          days={days}
+          hourly={forecast.hourly}
+          today={today}
+          className="lg:order-4 lg:self-start"
+        />
+        <div className="grid gap-4 md:gap-6 lg:order-5 lg:self-start">
+          <AirCard place={place} />
+          {days[0] && <SunCard day={days[0]} localNow={localNow} />}
+        </div>
+        <DetailsCard current={current} className="lg:order-2" />
+        <Freshness
+          measuredAt={current.time}
+          updatedAt={updatedAt}
+          now={now}
+          isRefreshing={isRefreshing}
+          refreshFailed={refreshFailed}
+          onRefresh={onRefresh}
+        />
+      </div>
+    </div>
+  );
+}

@@ -1,107 +1,79 @@
-import { lazy, Suspense, type ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { buttonClassName } from '@skyhood/ui';
 import type { Place } from '../../api/types';
+import { lazyModules } from '../../app/routeModules';
 import { useForecast } from '../../hooks/queries';
-import { CurrentWeatherCard } from '../CurrentWeatherCard/CurrentWeatherCard';
-import { DailyForecastList } from '../DailyForecastList/DailyForecastList';
-import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
-import { AirQualityCard } from '../AirQualityCard/AirQualityCard';
-import { hoursForDate, remainingDays, upcomingHours, UPCOMING_HOURS } from '../../lib/hourly';
-import { localDateTimeInTimeZone } from '../../lib/format';
 import { useNow } from '../../hooks/useNow';
-import { Spinner } from '../Spinner/Spinner';
-import { ErrorState } from '../ErrorState/ErrorState';
 import { toUserMessage } from '../../lib/errorMessages';
-import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useT } from '../../i18n';
-import './WeatherView.scss';
+import { ErrorState } from '../ErrorState/ErrorState';
+import { WeatherSkeleton } from './WeatherSkeleton';
+import { WeatherTop } from './WeatherTop';
 
-// Only the city page shows it, so Home doesn't download it.
-const DayDetailsCard = lazy(() =>
-  import('../DayDetailsCard/DayDetailsCard').then(module => ({ default: module.DayDetailsCard }))
-);
+const LoadedWeather = lazy(lazyModules.loadedWeather);
+
+export const FORECAST_DAYS = 14;
+
+/** The space around every state of the weather screen. */
+export const WEATHER_PAGE = 'grid grid-cols-1 gap-4 pt-4 pb-12 md:gap-6 md:pt-6 md:pb-16';
 
 interface WeatherViewProps {
   place: Place;
-  days: number;
-  /** Detailed cards for each day instead of the compact list. */
-  detailed?: boolean;
+  /** A message about this page, above the favorite cities. */
+  notice?: ReactNode;
 }
 
-export function WeatherView({ place, days, detailed = false }: WeatherViewProps): ReactElement {
+/** The weather of a place: the whole screen below the header. */
+export function WeatherView({ place, notice }: WeatherViewProps): ReactElement {
   const t = useT();
   const { data, isPending, isError, error, refetch, isFetching, fetchStatus, dataUpdatedAt } =
-    useForecast(place, days);
-  const isOnline = useOnlineStatus();
+    useForecast(place, FORECAST_DAYS);
   // Re-check every minute so "now" moves on while the page stays open.
   const now = useNow(60_000);
 
-  if (isPending) {
-    // Offline, React Query pauses the request instead of failing it.
-    if (fetchStatus === 'paused') {
-      return <ErrorState title={t.common.offlineTitle} message={t.forecast.offline} />;
-    }
-    return <Spinner label={t.forecast.loading} />;
-  }
-  // A failed background refresh keeps the last good data on screen; only a first-load
-  // failure replaces it with an error.
-  if (isError && data === undefined) {
+  const frame = (content: ReactElement) => (
+    <div className={WEATHER_PAGE}>
+      <WeatherTop activeId={place.id} notice={notice} />
+      {content}
+    </div>
+  );
+  const skeleton = frame(<WeatherSkeleton label={t.forecast.loading} />);
+
+  if (data) {
     return (
+      <Suspense fallback={skeleton}>
+        <LoadedWeather
+          place={place}
+          forecast={data}
+          now={now}
+          notice={notice}
+          updatedAt={dataUpdatedAt}
+          isRefreshing={isFetching}
+          // A failed refresh keeps the last good data on screen.
+          refreshFailed={isError}
+          onRefresh={() => void refetch()}
+        />
+      </Suspense>
+    );
+  }
+  if (isPending && fetchStatus === 'paused') {
+    // Offline, React Query pauses the request instead of failing it.
+    return frame(<ErrorState title={t.common.offlineTitle} message={t.forecast.offline} />);
+  }
+  if (isError) {
+    return frame(
       <ErrorState
         title={t.forecast.loadFailed}
         message={toUserMessage(error, t)}
         onRetry={() => void refetch()}
+        action={
+          <Link to="/search" className={buttonClassName('secondary')}>
+            {t.forecast.otherCity}
+          </Link>
+        }
       />
     );
   }
-
-  // "Now" comes from the clock, not the fetch: cached data can be hours old. A clock behind
-  // the data (wrong device time) falls back to the forecast's own current time.
-  const clockNow = localDateTimeInTimeZone(now, data.timezone);
-  const localNow = clockNow !== null && clockNow > data.current.time ? clockNow : data.current.time;
-  const today = localNow.slice(0, 10);
-  const daily = remainingDays(data.daily, today);
-
-  return (
-    <div className="weather-view">
-      <CurrentWeatherCard
-        place={place}
-        current={data.current}
-        timezone={data.timezone}
-        updatedAt={dataUpdatedAt}
-        isRefreshing={isFetching}
-        refreshFailed={isError}
-        isOffline={!isOnline}
-        onRefresh={() => {
-          if (!isFetching) void refetch();
-        }}
-      />
-      <HourlyForecast
-        hours={upcomingHours(data.hourly, localNow)}
-        title={t.hourly.upcomingTitle(UPCOMING_HOURS)}
-        startsNow
-      />
-      <AirQualityCard place={place} />
-      {detailed ? (
-        <section aria-labelledby="details-title">
-          <h2 id="details-title" className="section-title">
-            {t.daily.detailedTitle(daily.length)}
-          </h2>
-          <div className="weather-view__details">
-            <Suspense fallback={<Spinner />}>
-              {daily.map(day => (
-                <DayDetailsCard
-                  key={day.date}
-                  day={day}
-                  today={today}
-                  hours={hoursForDate(data.hourly, day.date)}
-                />
-              ))}
-            </Suspense>
-          </div>
-        </section>
-      ) : (
-        <DailyForecastList days={daily} today={today} />
-      )}
-    </div>
-  );
+  return skeleton;
 }

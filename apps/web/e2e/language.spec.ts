@@ -16,8 +16,8 @@ test.describe('in a Russian browser', () => {
     await page.goto('/search/703448');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page.getByRole('heading', { name: 'Погода: Киев', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Подробный прогноз на 7 дней' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Погода: Киев', level: 1 })).toBeAttached();
+    await expect(page.getByRole('heading', { name: '7 дней' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Настройки: °C · RU/ })).toBeVisible();
   });
 });

@@ -7,6 +7,12 @@ const TEMPERATURE_UNIT_NAMES: Record<TemperatureUnit, string> = {
   fahrenheit: 'Fahrenheit'
 };
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "a", "a and b", "a, b and c" */
+const joinAnd = (items: string[]) =>
+  [items.slice(0, -1).join(', '), ...items.slice(-1)].filter(Boolean).join(' and ');
+
 export const en = {
   locale: 'en-US',
 
@@ -67,7 +73,6 @@ export const en = {
 
   time: {
     today: 'Today',
-    tomorrow: 'Tomorrow',
     justNow: 'just now',
     minutesAgo: (minutes: number) => `${minutes} min ago`,
     hoursAgo: (hours: number) => `${hours} h ago`
@@ -166,77 +171,120 @@ export const en = {
 
   pressureTrend: { steady: 'steady', rising: 'rising', falling: 'falling' },
 
+  outlook: {
+    kinds: { rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm' },
+    until: (kind: string, time: string) => `${kind} until ${time}`,
+    allDay: (kind: string) => `${kind} for the next 24 hours`,
+    starts: (kind: string, time: string) => `${kind} from ${time}`,
+    dryToday: 'No rain or snow today',
+    /** `weekday`: 0 is Sunday. */
+    dryUntil: (weekday: number) => `No rain or snow until ${WEEKDAYS[weekday] ?? ''}`,
+    dryWeek: 'No rain or snow all week',
+    dryHours: 'No precipitation'
+  },
+
+  advice: {
+    title: 'Advice',
+    clothing: {
+      freezing: 'Dress very warmly',
+      cold: 'Wear a warm coat',
+      cool: 'Wear a jacket',
+      mild: 'Take a light sweater',
+      warm: 'Dress lightly',
+      hot: 'Dress lightly and drink water'
+    },
+    hints: {
+      storm: 'Thunderstorm today, stay inside if you can',
+      ice: 'Freezing rain, watch your step',
+      wind: 'Strong wind, be careful outside',
+      umbrella: 'Take an umbrella',
+      snow: 'Expect snow today',
+      uv: 'High UV, use sunscreen',
+      sunnyCold: 'Sunny but cold',
+      sunny: 'Sunny, no umbrella needed',
+      noUmbrella: "You won't need an umbrella today"
+    }
+  },
+
   current: {
     yourLocation: 'Your location',
-    localTime: (clock: string, timezone: string) => `Local time ${clock} · ${timezone}`,
+    localTime: 'local time',
     conditionsAsOf: (time: string) => `Conditions as of ${time}`,
     updated: (ago: string) => `updated ${ago}`,
     offline: (ago: string) => `offline, last checked ${ago}`,
     updating: 'updating…',
     refreshFailed: (ago: string) => `couldn't update, last checked ${ago}`,
     refresh: 'Refresh',
-    feelsLike: 'Feels like',
+    details: 'Details',
+    feelsLike: (temperature: string) => `Feels like ${temperature}`,
     wind: 'Wind',
-    gusts: 'Gusts',
+    gusts: (speed: string) => `gusts ${speed}`,
     humidity: 'Humidity',
-    precipitation: 'Precipitation',
-    uvIndex: 'UV index',
+    dewPoint: (temperature: string) => `dew point ${temperature}`,
     pressure: 'Pressure',
     visibility: 'Visibility',
-    cloudCover: 'Cloud cover',
-    dewPoint: 'Dew point'
+    cloudCover: (percent: string) => `cloud cover ${percent}`,
+    uvIndex: 'UV index'
   },
 
   hourly: {
-    upcomingTitle: (hours: number) => `Next ${hours} hours`,
-    dayTitle: (day: string) => `Hourly forecast, ${day}`,
+    title: (hours: number) => `${hours} hours`,
     scrollHint: (title: string) => `${title}, scroll horizontally for more hours`,
-    now: 'Now',
-    precipitationChance: (percent: string) => `${percent} chance of precipitation`
+    now: 'Now'
   },
 
   daily: {
-    title: (days: number) => `${days}-day forecast`,
-    detailedTitle: (days: number) => `${days}-day detailed forecast`,
+    title: (days: number) => `${days} days`,
+    showDays: (days: number) => `Show ${days} days`,
     high: (temperature: string) => `High ${temperature},`,
     low: (temperature: string) => `low ${temperature}`,
-    precipitationProbability: 'Precipitation probability',
-    maxWind: 'Maximum wind speed',
+    precipitationChance: (percent: string) => `${percent} chance of precipitation`,
+    hours: 'Every 3 hours',
+    dry: (label: string) => `${label}, no precipitation`,
+    parts: {
+      night: 'at night',
+      morning: 'in the morning',
+      afternoon: 'in the afternoon',
+      evening: 'in the evening'
+    },
+    wet: (kind: string, ...parts: string[]) => `${kind} ${joinAnd(parts)}`,
+    wetAllDay: (kind: string) => `${kind} all day`,
+    dryByEvening: (text: string) => `${text}, dry by the evening`,
+    nightLow: (label: string, temperature: string) => `${label}, ${temperature} at night`,
+    feelsLike: 'Feels like',
+    range: (low: string, high: string) => `${low} to ${high}`,
+    humidity: 'Humidity',
+    precipitation: 'Precipitation',
+    wind: 'Wind',
+    gusts: 'Gusts',
+    upTo: (value: string) => `up to ${value}`,
+    uvIndex: 'UV index',
     sunrise: 'Sunrise',
     sunset: 'Sunset'
   },
 
-  dayDetails: {
-    highLow: (high: string, low: string) => `High ${high}, low ${low}`,
-    feelsLike: 'Feels like',
-    humidity: 'Humidity',
-    precipitationChance: 'Precip. chance',
-    precipitation: 'Precipitation',
-    maxWind: 'Max wind',
-    windGusts: 'Wind gusts',
-    sunrise: 'Sunrise',
-    sunset: 'Sunset',
-    daylight: 'Daylight',
-    uvIndex: 'UV index',
-    showHourly: 'Show hourly forecast',
-    hideHourly: 'Hide hourly forecast'
-  },
-
   airQuality: {
-    title: 'Air quality',
+    title: 'Air',
     loading: 'Loading air quality…',
     unavailable: 'Air quality data is unavailable right now.',
-    usScale: 'US AQI (EPA)',
-    europeanScale: 'European AQI',
+    usScale: 'US index',
+    europeanScale: 'European index',
     ozone: 'Ozone',
     pollen: 'Pollen',
-    noPollen: 'No significant pollen right now.'
+    noPollen: 'None now'
+  },
+
+  sun: {
+    title: 'Sun',
+    sunrise: 'Sunrise',
+    sunset: 'Sunset'
   },
 
   forecast: {
     loading: 'Loading forecast…',
     offline: "The forecast will load as soon as you're back online.",
-    loadFailed: 'Could not load the forecast'
+    loadFailed: 'Could not load the forecast',
+    otherCity: 'Find another city'
   },
 
   errors: {
@@ -249,19 +297,18 @@ export const en = {
   },
 
   geolocation: {
-    denied: 'Location access was denied.',
-    unavailable: 'Your location could not be determined.',
-    timeout: 'Getting your location took too long.',
-    unsupported: 'Geolocation is not supported by this browser.'
+    denied: 'Location access was denied',
+    unavailable: 'Your location could not be determined',
+    timeout: 'Getting your location took too long',
+    unsupported: 'Geolocation is not supported by this browser'
   },
 
   home: {
     meta: page(STATIC_PAGES['/']),
     heading: 'Weather for your location',
     detecting: 'Detecting your location…',
-    fallback: (reason: string, city: string) => `${reason} Showing weather for ${city}.`,
-    searchForCity: 'Search for your city',
-    useMyLocation: 'Use my location'
+    fallback: (city: string) => `Showing weather for ${city}.`,
+    searchForCity: 'Find your city'
   },
 
   search: {
@@ -283,7 +330,7 @@ export const en = {
 
   city: {
     metaTitle: 'City forecast',
-    metaDescription: 'Current weather, hourly and 7-day forecast for any city in the world.',
+    metaDescription: 'Current weather, hourly and 14-day forecast for any city in the world.',
     weatherIn: (city: string) => `Weather in ${city}`,
     placeDescription: (days: number, place: string) =>
       `${days}-day forecast for ${place}: current conditions, hourly forecast, air quality and pollen.`,
@@ -311,8 +358,10 @@ export const en = {
     favorite: 'Favorite'
   },
 
-  offlineBanner:
-    "You're offline. Showing the last loaded data; it will update when you're back online.",
+  offlineNotice: {
+    title: "You're offline",
+    text: "Showing the last loaded data. It will update when you're back online."
+  },
 
   updatePrompt: {
     text: 'A new version of the app is available.',

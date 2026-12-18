@@ -9,7 +9,7 @@ function parseIsoDate(isoDate: string): Date {
   return new Date(`${isoDate}T00:00:00Z`);
 }
 
-function addDays(isoDate: string, days: number): string {
+export function addDays(isoDate: string, days: number): string {
   const date = parseIsoDate(isoDate);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
@@ -19,22 +19,25 @@ function capitalize(value: string): string {
   return value.charAt(0).toLocaleUpperCase() + value.slice(1);
 }
 
-/** "Today", "Tomorrow" or the weekday, relative to `today`: the place's current local date. */
+/** "Today" or a short weekday with the day of the month ("Sat, 19"). */
 export function formatDayLabel(isoDate: string, today: string, t: Messages = en): string {
   if (isoDate === today) return t.time.today;
-  if (isoDate === addDays(today, 1)) return t.time.tomorrow;
+  const date = parseIsoDate(isoDate);
+  const weekday = date.toLocaleDateString(t.locale, { weekday: 'short', timeZone: 'UTC' });
   // Some locales (Russian) write weekdays in lower case; this is a standalone label.
-  return capitalize(
-    parseIsoDate(isoDate).toLocaleDateString(t.locale, { weekday: 'short', timeZone: 'UTC' })
-  );
+  return `${capitalize(weekday)}, ${date.getUTCDate()}`;
 }
 
-export function formatShortDate(isoDate: string, t: Messages = en): string {
-  return parseIsoDate(isoDate).toLocaleDateString(t.locale, {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC'
-  });
+/** "Wednesday, December 23" */
+export function formatLongDate(isoDate: string, t: Messages = en): string {
+  return capitalize(
+    parseIsoDate(isoDate).toLocaleDateString(t.locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC'
+    })
+  );
 }
 
 // Times already come in the place's local time ("2026-12-15T07:51"), so no Date conversion.
@@ -65,21 +68,6 @@ export function localDateTimeInTimeZone(date: Date, timeZone: string): string | 
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find(item => item.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
-}
-
-/** Wall-clock time ("19:03") at `date` in an IANA time zone, or null if the zone is unknown. */
-export function formatClockInTimeZone(date: Date, timeZone: string): string | null {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      timeZone
-    }).format(date);
-  } catch (error) {
-    if (error instanceof RangeError) return null;
-    throw error;
-  }
 }
 
 /** "just now", "5 min ago", "2 h ago" for a past timestamp. */

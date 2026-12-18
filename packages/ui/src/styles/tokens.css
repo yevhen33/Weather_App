@@ -28,6 +28,8 @@
   --sky-danger: light-dark(#b42318, #ff8a80);
   --sky-track: light-dark(#e9eaee, #232e4b);
   --sky-scrim: rgb(8 15 46 / 55%);
+  /* Tints pictures of the sky, so white text on them stays readable. */
+  --sky-navy: #0e1a42;
 
   --sky-shadow-popover: 0 16px 40px rgb(10 26 77 / 16%);
 }

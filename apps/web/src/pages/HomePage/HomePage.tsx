@@ -1,48 +1,78 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
-import { useCurrentPlace, useRedetectLocation } from '../../hooks/queries';
+import { Button, buttonClassName } from '@skyhood/ui';
+import { useCurrentPlace, useRedetectLocation, type CurrentPlace } from '../../hooks/queries';
 import { useOnLocationAllowed } from '../../hooks/useOnLocationAllowed';
-import { WeatherView } from '../../components/WeatherView/WeatherView';
-import { Spinner } from '../../components/Spinner/Spinner';
-import { Button } from '../../components/Button/Button';
-import { FavoriteChips } from '../../components/SavedPlaces/FavoriteChips';
-import './HomePage.scss';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { Notice } from '../../components/Notice/Notice';
+import { WeatherSkeleton } from '../../components/WeatherView/WeatherSkeleton';
+import { WeatherTop } from '../../components/WeatherView/WeatherTop';
+import { WEATHER_PAGE, WeatherView } from '../../components/WeatherView/WeatherView';
 import { useT } from '../../i18n';
 
-export const HOME_FORECAST_DAYS = 14;
+interface LocationNoticeProps {
+  reason: NonNullable<CurrentPlace['fallbackReason']>;
+  city: string;
+  onRetry: () => void;
+}
+
+function LocationNotice({ reason, city, onRetry }: LocationNoticeProps): ReactElement {
+  const t = useT();
+  // Asking again only helps when the browser tried: a denied permission is picked up on its own.
+  const canRetry = reason === 'timeout' || reason === 'unavailable';
+  return (
+    <div role="status">
+      <Notice
+        icon="location"
+        title={t.geolocation[reason]}
+        text={t.home.fallback(city)}
+        action={
+          <div className="flex flex-wrap gap-2">
+            {canRetry && (
+              <Button variant="secondary" onClick={onRetry}>
+                {t.common.tryAgain}
+              </Button>
+            )}
+            <Link to="/search" className={buttonClassName('secondary')}>
+              {t.home.searchForCity}
+            </Link>
+          </div>
+        }
+      />
+    </div>
+  );
+}
 
 export default function HomePage(): ReactElement {
   const t = useT();
   usePageMeta(t.home.meta.title, t.home.meta.description);
-  const { data, isPending } = useCurrentPlace();
+  const { data } = useCurrentPlace();
   const redetectLocation = useRedetectLocation();
-  const isFallback = data?.fallbackReason !== undefined;
 
-  useOnLocationAllowed(isFallback, () => void redetectLocation());
+  useOnLocationAllowed(data?.fallbackReason !== undefined, () => void redetectLocation());
 
   return (
-    <div className="page">
-      <h1 className="visually-hidden">{t.home.heading}</h1>
-      <FavoriteChips activeId={data?.place.id} />
-      {isPending || !data ? (
-        <Spinner label={t.home.detecting} />
+    <>
+      <h1 className="sr-only">{t.home.heading}</h1>
+      {data ? (
+        <WeatherView
+          place={data.place}
+          notice={
+            data.fallbackReason && (
+              <LocationNotice
+                reason={data.fallbackReason}
+                city={data.place.name}
+                onRetry={() => void redetectLocation()}
+              />
+            )
+          }
+        />
       ) : (
-        <>
-          {data.fallbackReason && (
-            <div className="home__notice">
-              <p role="status">
-                {t.home.fallback(t.geolocation[data.fallbackReason], data.place.name)}{' '}
-                <Link to="/search">{t.home.searchForCity}</Link>
-              </p>
-              <Button variant="secondary" onClick={() => void redetectLocation()}>
-                {t.home.useMyLocation}
-              </Button>
-            </div>
-          )}
-          <WeatherView place={data.place} days={HOME_FORECAST_DAYS} />
-        </>
+        <div className={WEATHER_PAGE}>
+          <WeatherTop />
+          <WeatherSkeleton label={t.home.detecting} />
+        </div>
       )}
-    </div>
+    </>
   );
 }

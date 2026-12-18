@@ -14,7 +14,7 @@ test('search by keyboard, open the city, then reload the deep link', async ({ pa
   await expect(page).toHaveTitle('Weather in Kyiv · Skyhood');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /^7-day forecast for Kyiv, Ukraine/
+    /^14-day forecast for Kyiv, Ukraine/
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/search\/703448$/);
 
@@ -25,7 +25,7 @@ test('search by keyboard, open the city, then reload the deep link', async ({ pa
 test('search from the header, then change favorites and undo', async ({ page }) => {
   await page.goto('/search/703448');
   await page.getByRole('button', { name: 'Favorite' }).click();
-  await expect(page.getByRole('navigation', { name: 'Favorite cities' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Favorite cities' })).toContainText('Kyiv');
 
   const search = page.getByRole('combobox');
   await search.click();
@@ -50,8 +50,37 @@ test('search from the header, then change favorites and undo', async ({ page }) 
   );
 });
 
+test('days open in place with the keyboard', async ({ page }) => {
+  await page.goto('/search/703448');
+  const day = page.getByTestId('daily-item').nth(1);
+  await day.getByRole('button').press('Enter');
+  await expect(day.getByText('Humidity')).toBeVisible();
+  await day.getByRole('button').first().press('Enter');
+  await expect(day.getByText('Humidity')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show 14 days' }).click();
+  await expect(page.getByTestId('daily-item')).toHaveCount(14);
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 800 } });
+
+  test('a day opens as a sheet over the sky screen', async ({ page }) => {
+    await page.goto('/search/703448');
+    // The picture is there, and nothing is wider than the screen.
+    await expect
+      .poll(() =>
+        page.locator('[data-sky] img').evaluate((img: HTMLImageElement) => img.naturalWidth)
+      )
+      .toBe(640);
+    const row = page.getByTestId('daily-item').nth(1).getByRole('button');
+    await row.click();
+    const sheet = page.getByRole('dialog', { name: 'Wednesday, December 16' });
+    await expect(sheet.getByText('Humidity')).toBeVisible();
+    expect(await sheet.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(row).toBeFocused();
+  });
 
   test('search takes the whole screen and Cancel goes back', async ({ page }) => {
     await page.goto('/about');
@@ -84,8 +113,8 @@ test('an unknown city id shows a not-found state', async ({ page }) => {
 
 // Russian labels are longer, so the narrow layouts are checked in both languages.
 const LOCALES = [
-  { locale: 'en-US', heading: 'Weather in Kyiv', airQuality: 'Air quality' },
-  { locale: 'ru-RU', heading: 'Погода: Kyiv', airQuality: 'Качество воздуха' }
+  { locale: 'en-US', heading: 'Weather in Kyiv', airQuality: 'Air' },
+  { locale: 'ru-RU', heading: 'Погода: Kyiv', airQuality: 'Воздух' }
 ];
 
 for (const width of [320, 375])
@@ -96,7 +125,7 @@ for (const width of [320, 375])
       test('the city page never scrolls horizontally', async ({ page }) => {
         await page.goto('/search/703448');
         await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-        await expect(page.getByRole('region', { name: airQuality })).toBeVisible();
+        await expect(page.getByRole('region', { name: airQuality, exact: true })).toBeVisible();
 
         // Elements sticking out of the viewport, ignoring content of horizontal scrollers
         // (the hourly forecast scrolls on purpose): this is the failure message when it breaks.

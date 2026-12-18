@@ -1,17 +1,16 @@
 import { useEffect, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
+import { buttonClassName } from '@skyhood/ui';
 import { usePlace } from '../../hooks/queries';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { usePlacesStore } from '../../store/placesStore';
-import { FavoriteButton } from '../../components/FavoriteButton/FavoriteButton';
-import { WeatherView } from '../../components/WeatherView/WeatherView';
-import { Spinner } from '../../components/Spinner/Spinner';
+import { WeatherSkeleton } from '../../components/WeatherView/WeatherSkeleton';
+import { WeatherTop } from '../../components/WeatherView/WeatherTop';
+import { FORECAST_DAYS, WEATHER_PAGE, WeatherView } from '../../components/WeatherView/WeatherView';
 import { ErrorState } from '../../components/ErrorState/ErrorState';
 import { HttpError, InvalidResponseError } from '../../api/http';
 import { toUserMessage } from '../../lib/errorMessages';
 import { useT } from '../../i18n';
-
-export const CITY_FORECAST_DAYS = 7;
 
 function parseId(raw: string | undefined): number | undefined {
   if (!raw || !/^\d+$/.test(raw)) return undefined;
@@ -34,7 +33,7 @@ export default function CityPage(): ReactElement {
   } else if (place) {
     const placeName = [place.name, place.country].filter(Boolean).join(', ');
     pageTitle = text.weatherIn(place.name);
-    description = text.placeDescription(CITY_FORECAST_DAYS, placeName);
+    description = text.placeDescription(FORECAST_DAYS, placeName);
   }
   usePageMeta(pageTitle, description);
 
@@ -43,38 +42,39 @@ export default function CityPage(): ReactElement {
     if (place?.id !== undefined) addRecent({ ...place, id: place.id });
   }, [place, addRecent]);
 
+  const searchLink = (
+    <Link to="/search" className={buttonClassName('secondary')}>
+      {text.backToSearch}
+    </Link>
+  );
+
+  let content = <WeatherSkeleton label={text.loading} />;
   if (id === undefined) {
-    return (
-      <div className="page">
-        <ErrorState title={text.unknown} message={text.invalidLink} />
-        <p className="text-center">
-          <Link to="/search">{text.backToSearch}</Link>
-        </p>
-      </div>
+    content = <ErrorState title={text.unknown} message={text.invalidLink} action={searchLink} />;
+  } else if (isPending && fetchStatus === 'paused') {
+    content = <ErrorState title={t.common.offlineTitle} message={text.offline} />;
+  } else if (isError) {
+    content = (
+      <ErrorState
+        title={isNotFound ? text.notFound : text.loadFailed}
+        message={isNotFound ? text.notFoundMessage : toUserMessage(error, t)}
+        onRetry={isNotFound ? undefined : () => void refetch()}
+        action={searchLink}
+      />
     );
   }
 
   return (
-    <div className="page">
-      <h1 className="page__title">{place ? text.weatherIn(place.name) : text.heading}</h1>
-      {place?.id !== undefined && (
-        <div className="text-center">
-          <FavoriteButton place={{ ...place, id: place.id }} />
+    <>
+      <h1 className="sr-only">{place ? text.weatherIn(place.name) : text.heading}</h1>
+      {place ? (
+        <WeatherView place={place} />
+      ) : (
+        <div className={WEATHER_PAGE}>
+          <WeatherTop activeId={id} />
+          {content}
         </div>
       )}
-      {isPending && fetchStatus === 'paused' ? (
-        <ErrorState title={t.common.offlineTitle} message={text.offline} />
-      ) : isPending ? (
-        <Spinner label={text.loading} />
-      ) : isError ? (
-        <ErrorState
-          title={isNotFound ? text.notFound : text.loadFailed}
-          message={isNotFound ? text.notFoundMessage : toUserMessage(error, t)}
-          onRetry={() => void refetch()}
-        />
-      ) : (
-        <WeatherView place={place} days={CITY_FORECAST_DAYS} detailed />
-      )}
-    </div>
+    </>
   );
 }

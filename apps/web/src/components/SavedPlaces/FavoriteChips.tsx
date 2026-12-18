@@ -22,7 +22,7 @@ export function FavoriteChips({ activeId }: FavoriteChipsProps): ReactElement | 
     <nav
       aria-label={t.places.favoriteCities}
       // Room for the focus rings, which the scroll container would cut off.
-      className="-mx-4 -my-1 overflow-x-auto px-4 py-1 font-sans [scrollbar-width:none]">
+      className="-mx-4 -my-1 overflow-x-auto px-4 py-1 font-sans [scrollbar-width:none] max-md:group-has-data-sky/layout:on-sky">
       <ul className="flex gap-2">
         {favorites.map(place => {
           const isActive = place.id === activeId;

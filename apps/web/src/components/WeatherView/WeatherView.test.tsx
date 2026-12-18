@@ -3,53 +3,82 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { WeatherView } from './WeatherView';
 import { FORECAST_REFRESH_MS } from '../../hooks/queries';
-import { callsTo, jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
+import { callsTo, jsonResponse, mockFetch, renderWithProviders, stubPhone } from '../../test/utils';
 import { kyivPlace, makeForecastResponse } from '../../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
 
+const stat = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
+
 describe('WeatherView', () => {
-  it('renders current conditions and a compact daily list', async () => {
+  it('renders current conditions, the sky, an outlook and advice', async () => {
     mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-    renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+    const { container } = renderWithProviders(<WeatherView place={kyivPlace} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent(/loading forecast/i);
+    expect(screen.getByText('Loading forecast…')).toBeInTheDocument();
 
-    expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
-    expect(screen.getByText('Kyiv City, Ukraine')).toBeInTheDocument();
-    expect(screen.getByTestId('current-temp')).toHaveTextContent('-2°C');
-    expect(screen.getByText('Overcast')).toBeInTheDocument();
-    expect(screen.getByText(/1\.8 m\/s WNW/)).toBeInTheDocument();
-
-    const days = screen.getAllByTestId('daily-item');
-    expect(days).toHaveLength(3);
-    expect(within(days[0] as HTMLElement).getByText('Today')).toBeInTheDocument();
-    expect(within(days[1] as HTMLElement).getByText('Tomorrow')).toBeInTheDocument();
-    expect(within(days[2] as HTMLElement).getByText('Thu')).toBeInTheDocument();
-    expect(
-      within(days[0] as HTMLElement).getByRole('img', { name: 'Slight snowfall' })
-    ).toBeInTheDocument();
-    // Each condition is announced once (by the icon), and temperatures say which is which.
-    expect(within(days[0] as HTMLElement).queryByText('Slight snowfall')).not.toBeInTheDocument();
-    expect(
-      within(days[0] as HTMLElement).getByText(/^High .* degrees Celsius,$/)
-    ).toBeInTheDocument();
-    expect(
-      within(days[0] as HTMLElement).getByText(/^low .* degrees Celsius$/)
-    ).toBeInTheDocument();
+    const now = await screen.findByRole('region', { name: 'Kyiv' });
+    expect(now).toHaveTextContent('Ukraine, local time 21:');
+    // "Kyiv City" would only repeat the name.
+    expect(now).not.toHaveTextContent('Kyiv City');
+    expect(screen.getByTestId('current-temp')).toHaveTextContent('-2°');
+    expect(within(now).getByText('Overcast')).toBeInTheDocument();
+    expect(within(now).getByText('Feels like -5°')).toBeInTheDocument();
+    // The fixture's chance of rain reaches 50% at 13:00.
+    expect(within(now).getByText(/^Rain from 2[1-3]:00$/)).toBeInTheDocument();
+    expect(within(now).getByText('Wear a warm coat')).toBeInTheDocument();
+    expect(within(now).getByText('Take an umbrella')).toBeInTheDocument();
+    expect(container.querySelector('[data-sky]')).toHaveAttribute('data-sky', 'cloudy night');
   });
 
-  it('renders detailed day cards', async () => {
-    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(2)) });
-    renderWithProviders(<WeatherView place={kyivPlace} days={2} detailed />);
+  it('lists days and opens one in place', async () => {
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(14)) });
+    renderWithProviders(<WeatherView place={kyivPlace} />);
 
-    expect(
-      await screen.findByRole('heading', { name: '2-day detailed forecast' })
-    ).toBeInTheDocument();
-    const today = await screen.findByRole('article', { name: 'Today' });
-    expect(within(today).getByText('Wind gusts')).toBeInTheDocument();
-    expect(within(today).getByText('6.1 m/s')).toBeInTheDocument();
-    expect(within(today).getByText('07:51')).toBeInTheDocument();
+    const days = await screen.findAllByTestId('daily-item');
+    expect(days).toHaveLength(7);
+    expect(days[0]).toHaveTextContent('Today');
+    expect(days[2]).toHaveTextContent('Thu, 17');
+    expect(days[2]).toHaveTextContent('Slight snowfall');
+    expect(days[2]).toHaveTextContent('High 0 degrees Celsius, low minus 4 degrees Celsius');
+
+    const row = within(days[2] as HTMLElement).getByRole('button');
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(days[2]).toHaveTextContent('Rain in the afternoon and in the evening');
+    expect(within(days[2] as HTMLElement).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(days[2] as HTMLElement).getByText('up to 6.1 m/s')).toBeInTheDocument();
+    expect(within(days[2] as HTMLElement).getByText('-8° to -3°')).toBeInTheDocument();
+    await userEvent.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show 14 days' }));
+    expect(screen.getAllByTestId('daily-item')).toHaveLength(14);
+    expect(screen.getByRole('heading', { name: '14 days' })).toBeInTheDocument();
+  });
+
+  it('opens a day in a sheet on phones', async () => {
+    stubPhone();
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
+    renderWithProviders(<WeatherView place={kyivPlace} />);
+
+    const [, second] = await screen.findAllByTestId('daily-item');
+    await userEvent.click(within(second as HTMLElement).getByRole('button'));
+
+    const sheet = screen.getByRole('dialog', { name: 'Wednesday, December 16' });
+    expect(sheet).toHaveTextContent('Slight snowfall, -4° at night');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('shows daylight, sunrise and sunset', async () => {
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(1)) });
+    renderWithProviders(<WeatherView place={kyivPlace} />);
+    const sun = await screen.findByRole('region', { name: 'Sun' });
+    expect(sun).toHaveTextContent('8 h 3 min');
+    expect(sun).toHaveTextContent('07:51');
+    expect(sun).toHaveTextContent('15:54');
   });
 
   it('shows an error with a working retry button', async () => {
@@ -60,7 +89,7 @@ describe('WeatherView', () => {
         return calls === 1 ? jsonResponse({}, 503) : jsonResponse(makeForecastResponse(1));
       }
     });
-    renderWithProviders(<WeatherView place={kyivPlace} days={1} />);
+    renderWithProviders(<WeatherView place={kyivPlace} />);
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(/could not load the forecast/i);
@@ -77,11 +106,11 @@ describe('WeatherView', () => {
     raw.current.wind_speed_10m = null;
     raw.current.wind_direction_10m = null;
     mockFetch({ 'v1/forecast': () => jsonResponse(raw) });
-    renderWithProviders(<WeatherView place={kyivPlace} days={1} />);
+    renderWithProviders(<WeatherView place={kyivPlace} />);
 
     expect(await screen.findByTestId('current-temp')).toHaveTextContent('—');
-    expect(screen.getByText('Wind').closest('div')).toHaveTextContent('Wind—');
-    expect(screen.queryByText('0°C')).not.toBeInTheDocument();
+    expect(stat('Wind')).toHaveTextContent('—gusts 4');
+    expect(screen.queryByText('Advice')).toBeInTheDocument();
   });
 
   describe('freshness', () => {
@@ -93,14 +122,14 @@ describe('WeatherView', () => {
     it('shows a live local clock for the place and when the data was checked', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-12-16T17:03:00Z') });
       mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
 
-      expect(await screen.findByText('Local time 19:03 · Europe/Kyiv')).toBeInTheDocument();
+      expect(await screen.findByTestId('local-time')).toHaveTextContent('19:03');
       expect(screen.getByText(/conditions as of .* · updated just now/i)).toBeInTheDocument();
 
       await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
 
-      expect(screen.getByText('Local time 19:05 · Europe/Kyiv')).toBeInTheDocument();
+      expect(screen.getByTestId('local-time')).toHaveTextContent('19:05');
       expect(screen.getByText(/updated 2 min ago/i)).toBeInTheDocument();
     });
 
@@ -108,26 +137,24 @@ describe('WeatherView', () => {
       // Fetched 2026-12-15 21:00 in Kyiv (fixtures); reopened at 08:05 the next morning.
       vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T06:05:00Z') });
       mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
 
-      const list = await screen.findByRole('region', { name: /2-day forecast/i });
-      const items = within(list).getAllByTestId('daily-item');
+      const items = await screen.findAllByTestId('daily-item');
       expect(items).toHaveLength(2);
       expect(items[0]).toHaveTextContent('Today');
-      expect(items[0]).toHaveTextContent('Dec 16');
-      expect(items[1]).toHaveTextContent('Tomorrow');
-      expect(within(list).queryByText('Dec 15')).not.toBeInTheDocument();
+      expect(items[1]).toHaveTextContent('Thu, 17');
 
-      const hourly = screen.getByRole('region', { name: /next 24 hours, scroll/i });
+      const hourly = screen.getByRole('region', { name: /24 hours, scroll/i });
       const times = within(hourly)
         .getAllByRole('listitem')
-        .map(item => item.querySelector('.hourly__time')?.textContent);
-      expect(times.slice(0, 3)).toEqual(['Now', '09:00', '10:00']);
+        .map(item => item.lastElementChild?.textContent);
+      expect(times.slice(0, 3)).toEqual(['Now', '10:00', '12:00']);
+      expect(times).toHaveLength(12);
     });
 
     it('refreshes on demand', async () => {
       const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
       await screen.findByRole('heading', { name: 'Kyiv' });
 
       await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
@@ -138,7 +165,7 @@ describe('WeatherView', () => {
     it('refetches periodically while the tab is open', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
       await screen.findByRole('heading', { name: 'Kyiv' });
 
       await act(() => vi.advanceTimersByTimeAsync(FORECAST_REFRESH_MS + 1_000));
@@ -149,7 +176,7 @@ describe('WeatherView', () => {
     it('refetches stale data when the window regains focus', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
       await screen.findByRole('heading', { name: 'Kyiv' });
 
       act(() => focusManager.setFocused(false));
@@ -164,7 +191,7 @@ describe('WeatherView', () => {
       mockFetch({
         'v1/forecast': () => (fail ? jsonResponse({}, 503) : jsonResponse(makeForecastResponse(3)))
       });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
       await screen.findByRole('heading', { name: 'Kyiv' });
 
       fail = true;
@@ -180,7 +207,7 @@ describe('WeatherView', () => {
     it('waits for the connection instead of spinning forever', async () => {
       const fetchMock = mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
       act(() => onlineManager.setOnline(false));
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
 
       expect(await screen.findByRole('alert')).toHaveTextContent(/you're offline/i);
       expect(fetchMock).not.toHaveBeenCalled();
@@ -192,7 +219,7 @@ describe('WeatherView', () => {
 
     it('keeps the loaded forecast and says it is offline', async () => {
       mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-      renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+      renderWithProviders(<WeatherView place={kyivPlace} />);
       await screen.findByRole('heading', { name: 'Kyiv' });
 
       act(() => onlineManager.setOnline(false));
@@ -203,27 +230,18 @@ describe('WeatherView', () => {
   });
 });
 
-describe('WeatherView extra conditions', () => {
+describe('details', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('shows pressure with its trend, UV level, visibility, cloud cover and dew point', async () => {
+  it('shows wind, humidity, pressure, visibility and UV with their notes', async () => {
     mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-    renderWithProviders(<WeatherView place={kyivPlace} days={3} />);
+    renderWithProviders(<WeatherView place={kyivPlace} />);
     await screen.findByRole('heading', { name: 'Kyiv' });
 
-    const stat = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
+    expect(stat('Wind')).toHaveTextContent('1.8 m/sWNW, gusts 4');
+    expect(stat('Humidity')).toHaveTextContent('94%dew point -3°');
     expect(stat('Pressure')).toHaveTextContent('1019 hPafalling');
-    expect(stat('UV index')).toHaveTextContent('0Low');
-    expect(stat('Visibility')).toHaveTextContent('12.4 km');
-    expect(stat('Cloud cover')).toHaveTextContent('96%');
-    expect(stat('Dew point')).toHaveTextContent('-3°');
-    expect(stat('Gusts')).toHaveTextContent('4.2 m/s');
-  });
-
-  it('shows daylight duration in the detailed view', async () => {
-    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(3)) });
-    renderWithProviders(<WeatherView place={kyivPlace} days={3} detailed />);
-    await screen.findByRole('heading', { name: 'Kyiv' });
-    expect(screen.getAllByText('8 h 3 min').length).toBeGreaterThan(0);
+    expect(stat('Visibility')).toHaveTextContent('12.4 kmcloud cover 96%');
+    expect(stat('UV index')).toHaveTextContent('0low');
   });
 });

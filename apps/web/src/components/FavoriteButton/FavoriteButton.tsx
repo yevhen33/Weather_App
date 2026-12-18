@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
+import { buttonClassName, classNames } from '@skyhood/ui';
 import { useIsFavorite, usePlacesStore, type SavedPlace } from '../../store/placesStore';
 import { Icon } from '../Icon/Icon';
 import { useT } from '../../i18n';
-import './FavoriteButton.scss';
 
 interface FavoriteButtonProps {
   place: SavedPlace;
@@ -17,11 +17,18 @@ export function FavoriteButton({ place }: FavoriteButtonProps): ReactElement {
   return (
     <button
       type="button"
-      className="favorite-button"
+      className={buttonClassName(
+        'secondary',
+        'shrink-0 border-border bg-sunken max-md:size-11 max-md:px-0 md:px-4'
+      )}
       aria-pressed={isFavorite}
       onClick={() => toggleFavorite(place)}>
-      <Icon name="star" size={18} className="favorite-button__icon" />
-      {t.places.favorite}
+      <Icon
+        name="star"
+        size={18}
+        className={classNames('shrink-0', isFavorite && 'fill-current')}
+      />
+      <span className="max-md:sr-only">{t.places.favorite}</span>
     </button>
   );
 }

@@ -127,6 +127,6 @@ describe('city preview rewrite (vercel.json)', () => {
     const rewrites = vercelConfig.rewrites;
     const fallback = rewrites.findIndex(item => item.destination === '/index.html');
     expect(rewrites.indexOf(rewrite as (typeof rewrites)[number])).toBeLessThan(fallback);
-    expect(rewrites[fallback]?.source).toBe('/((?!assets/|api/).*)');
+    expect(rewrites[fallback]?.source).toBe('/((?!assets/|sky/|api/).*)');
   });
 });

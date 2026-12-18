@@ -12,6 +12,19 @@ const TEMPERATURE_UNIT_NAMES: Record<TemperatureUnit, string> = {
   fahrenheit: 'Фаренгейту'
 };
 
+const WEEKDAYS_GENITIVE = [
+  'воскресенья',
+  'понедельника',
+  'вторника',
+  'среды',
+  'четверга',
+  'пятницы',
+  'субботы'
+];
+
+const joinAnd = (items: string[]) =>
+  [items.slice(0, -1).join(', '), ...items.slice(-1)].filter(Boolean).join(' и ');
+
 export const ru: Messages = {
   locale: LOCALE,
 
@@ -72,7 +85,6 @@ export const ru: Messages = {
 
   time: {
     today: 'Сегодня',
-    tomorrow: 'Завтра',
     justNow: 'только что',
     minutesAgo: (minutes: number) => `${minutes} мин назад`,
     hoursAgo: (hours: number) => `${hours} ч назад`
@@ -170,80 +182,117 @@ export const ru: Messages = {
     ragweed: 'Амброзия'
   },
 
-  pressureTrend: { steady: 'стабильно', rising: 'растёт', falling: 'падает' },
+  pressureTrend: { steady: 'не меняется', rising: 'растёт', falling: 'падает' },
+
+  outlook: {
+    kinds: { rain: 'Дождь', snow: 'Снег', storm: 'Гроза' },
+    until: (kind: string, time: string) => `${kind} до ${time}`,
+    allDay: (kind: string) => `${kind} ближайшие сутки`,
+    starts: (kind: string, time: string) => `${kind} с ${time}`,
+    dryToday: 'Сегодня без осадков',
+    dryUntil: (weekday: number) => `Осадков не ждём до ${WEEKDAYS_GENITIVE[weekday] ?? ''}`,
+    dryWeek: 'Осадков не ждём всю неделю',
+    dryHours: 'Без осадков'
+  },
+
+  advice: {
+    title: 'Совет',
+    clothing: {
+      freezing: 'Оденьтесь очень тепло',
+      cold: 'Наденьте тёплую куртку',
+      cool: 'Наденьте куртку',
+      mild: 'Возьмите лёгкую кофту',
+      warm: 'Можно одеться легко',
+      hot: 'Оденьтесь легко и пейте воду'
+    },
+    hints: {
+      storm: 'Сегодня гроза, лучше побыть дома',
+      ice: 'Ледяной дождь, на улице скользко',
+      wind: 'Сильный ветер, осторожнее на улице',
+      umbrella: 'Возьмите зонт',
+      snow: 'Сегодня ждём снег',
+      uv: 'Сильное солнце, нужен крем от загара',
+      sunnyCold: 'Солнечно, но холодно',
+      sunny: 'Солнечно, зонт не понадобится',
+      noUmbrella: 'Зонт сегодня не понадобится'
+    }
+  },
 
   current: {
     yourLocation: 'Ваше местоположение',
-    localTime: (clock: string, timezone: string) => `Местное время ${clock} · ${timezone}`,
+    localTime: 'местное время',
     conditionsAsOf: (time: string) => `Данные на ${time}`,
     updated: (ago: string) => `обновлено ${ago}`,
     offline: (ago: string) => `офлайн, последняя проверка ${ago}`,
     updating: 'обновление…',
     refreshFailed: (ago: string) => `не удалось обновить, последняя проверка ${ago}`,
     refresh: 'Обновить',
-    feelsLike: 'Ощущается как',
+    details: 'Подробности',
+    feelsLike: (temperature: string) => `Ощущается как ${temperature}`,
     wind: 'Ветер',
-    gusts: 'Порывы',
+    gusts: (speed: string) => `порывы ${speed}`,
     humidity: 'Влажность',
-    precipitation: 'Осадки',
-    uvIndex: 'УФ-индекс',
+    dewPoint: (temperature: string) => `точка росы ${temperature}`,
     pressure: 'Давление',
     visibility: 'Видимость',
-    cloudCover: 'Облачность',
-    dewPoint: 'Точка росы'
+    cloudCover: (percent: string) => `облачность ${percent}`,
+    uvIndex: 'УФ-индекс'
   },
 
   hourly: {
-    upcomingTitle: (hours: number) =>
-      `Ближайшие ${hours} ${plural(LOCALE, hours, { one: 'час', few: 'часа', other: 'часов' })}`,
-    dayTitle: (day: string) => `Почасовой прогноз, ${day}`,
+    title: (hours: number) =>
+      `${hours} ${plural(LOCALE, hours, { one: 'час', few: 'часа', other: 'часов' })}`,
     scrollHint: (title: string) => `${title}, прокрутите по горизонтали, чтобы увидеть больше`,
-    now: 'Сейчас',
-    precipitationChance: (percent: string) => `вероятность осадков ${percent}`
+    now: 'Сейчас'
   },
 
   daily: {
-    title: (count: number) => `Прогноз на ${days(count)}`,
-    detailedTitle: (count: number) => `Подробный прогноз на ${days(count)}`,
+    title: days,
+    showDays: (count: number) => `Показать ${days(count)}`,
     high: (temperature: string) => `Днём до ${temperature},`,
     low: (temperature: string) => `ночью до ${temperature}`,
-    precipitationProbability: 'Вероятность осадков',
-    maxWind: 'Максимальная скорость ветра',
+    precipitationChance: (percent: string) => `вероятность осадков ${percent}`,
+    hours: 'Каждые 3 часа',
+    dry: (label: string) => `${label}, без осадков`,
+    parts: { night: 'ночью', morning: 'утром', afternoon: 'днём', evening: 'вечером' },
+    wet: (kind: string, ...parts: string[]) => `${kind} ${joinAnd(parts)}`,
+    wetAllDay: (kind: string) => `${kind} весь день`,
+    dryByEvening: (text: string) => `${text}, к вечеру сухо`,
+    nightLow: (label: string, temperature: string) => `${label}, ночью ${temperature}`,
+    feelsLike: 'Ощущается',
+    range: (low: string, high: string) => `от ${low} до ${high}`,
+    humidity: 'Влажность',
+    precipitation: 'Осадки',
+    wind: 'Ветер',
+    gusts: 'Порывы',
+    upTo: (value: string) => `до ${value}`,
+    uvIndex: 'УФ-индекс',
     sunrise: 'Восход',
     sunset: 'Закат'
   },
 
-  dayDetails: {
-    highLow: (high: string, low: string) => `Днём до ${high}, ночью до ${low}`,
-    feelsLike: 'Ощущается как',
-    humidity: 'Влажность',
-    precipitationChance: 'Вероятность осадков',
-    precipitation: 'Осадки',
-    maxWind: 'Макс. ветер',
-    windGusts: 'Порывы ветра',
-    sunrise: 'Восход',
-    sunset: 'Закат',
-    daylight: 'Световой день',
-    uvIndex: 'УФ-индекс',
-    showHourly: 'Показать почасовой прогноз',
-    hideHourly: 'Скрыть почасовой прогноз'
-  },
-
   airQuality: {
-    title: 'Качество воздуха',
+    title: 'Воздух',
     loading: 'Загрузка данных о качестве воздуха…',
     unavailable: 'Данные о качестве воздуха сейчас недоступны.',
-    usScale: 'AQI США (EPA)',
-    europeanScale: 'Европейский AQI',
+    usScale: 'Индекс США',
+    europeanScale: 'Европейский индекс',
     ozone: 'Озон',
     pollen: 'Пыльца',
-    noPollen: 'Сейчас пыльцы почти нет.'
+    noPollen: 'Сейчас нет'
+  },
+
+  sun: {
+    title: 'Солнце',
+    sunrise: 'Восход',
+    sunset: 'Закат'
   },
 
   forecast: {
     loading: 'Загрузка прогноза…',
     offline: 'Прогноз загрузится, как только появится подключение к интернету.',
-    loadFailed: 'Не удалось загрузить прогноз'
+    loadFailed: 'Не удалось загрузить прогноз',
+    otherCity: 'Найти другой город'
   },
 
   errors: {
@@ -257,10 +306,10 @@ export const ru: Messages = {
   },
 
   geolocation: {
-    denied: 'Доступ к местоположению запрещён.',
-    unavailable: 'Не удалось определить ваше местоположение.',
-    timeout: 'Определение местоположения заняло слишком много времени.',
-    unsupported: 'Этот браузер не поддерживает геолокацию.'
+    denied: 'Доступ к местоположению запрещён',
+    unavailable: 'Не удалось определить ваше местоположение',
+    timeout: 'Определение местоположения заняло слишком много времени',
+    unsupported: 'Этот браузер не поддерживает геолокацию'
   },
 
   home: {
@@ -271,16 +320,15 @@ export const ru: Messages = {
     },
     heading: 'Погода в вашем местоположении',
     detecting: 'Определяем ваше местоположение…',
-    fallback: (reason: string, city: string) => `${reason} Показываем погоду для города ${city}.`,
-    searchForCity: 'Найти свой город',
-    useMyLocation: 'Определить моё местоположение'
+    fallback: (city: string) => `Показываем погоду для города ${city}.`,
+    searchForCity: 'Найти свой город'
   },
 
   search: {
     meta: {
       title: 'Поиск городов',
       description:
-        'Найдите любой город мира и посмотрите текущую погоду, почасовой прогноз и прогноз на 7 дней.'
+        'Найдите любой город мира и посмотрите текущую погоду, почасовой прогноз и прогноз на 14 дней.'
     },
     title: 'Погода в любом городе мира',
     inputLabel: 'Поиск города',
@@ -300,7 +348,7 @@ export const ru: Messages = {
   city: {
     metaTitle: 'Прогноз для города',
     metaDescription:
-      'Текущая погода, почасовой прогноз и прогноз на 7 дней для любого города мира.',
+      'Текущая погода, почасовой прогноз и прогноз на 14 дней для любого города мира.',
     weatherIn: (city: string) => `Погода: ${city}`,
     placeDescription: (count: number, place: string) =>
       `Прогноз на ${days(count)} для ${place}: текущая погода, почасовой прогноз, качество воздуха и пыльца.`,
@@ -325,11 +373,13 @@ export const ru: Messages = {
     moveUp: (city: string) => `Переместить ${city} выше`,
     moveDown: (city: string) => `Переместить ${city} ниже`,
     remove: (city: string) => `Удалить ${city} из избранного`,
-    favorite: 'В избранное'
+    favorite: 'Избранное'
   },
 
-  offlineBanner:
-    'Нет подключения к интернету. Показаны последние загруженные данные; они обновятся, когда связь восстановится.',
+  offlineNotice: {
+    title: 'Нет подключения к интернету',
+    text: 'Показаны последние загруженные данные. Они обновятся, когда связь восстановится.'
+  },
 
   updatePrompt: {
     text: 'Доступна новая версия приложения.',

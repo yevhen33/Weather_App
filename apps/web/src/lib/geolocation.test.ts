@@ -29,7 +29,7 @@ describe('getCurrentCoordinates', () => {
     );
     const error = await getCurrentCoordinates().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GeolocationUnavailableError);
-    expect(error).toMatchObject({ reason: 'denied', message: 'Location access was denied.' });
+    expect(error).toMatchObject({ reason: 'denied', message: 'Location access was denied' });
   });
 
   it('rejects when geolocation is not supported', async () => {

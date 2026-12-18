@@ -1,6 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import HomePage, { HOME_FORECAST_DAYS } from './HomePage';
+import HomePage from './HomePage';
+import { FORECAST_DAYS } from '../../components/WeatherView/WeatherView';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { makeForecastResponse } from '../../test/fixtures';
 import { useLanguageStore } from '../../store/languageStore';
@@ -19,15 +20,13 @@ describe('HomePage', () => {
     const fetchMock = mockFetch({
       'reverse-geocode-client': () =>
         jsonResponse({ city: 'Lviv', principalSubdivision: 'Lviv Oblast', countryName: 'Ukraine' }),
-      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+      'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS))
     });
 
     renderWithProviders(<HomePage />);
 
     expect(await screen.findByRole('heading', { name: 'Lviv' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: `${HOME_FORECAST_DAYS}-day forecast` })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Show 14 days' })).toBeInTheDocument();
     const forecastUrl = new URL(String(fetchMock.mock.calls.at(-1)?.[0]));
     expect(forecastUrl.searchParams.get('latitude')).toBe('49.84');
   });
@@ -36,17 +35,15 @@ describe('HomePage', () => {
     stubGeolocation((_success, failure) =>
       failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
     );
-    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS)) });
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS)) });
 
     renderWithProviders(<HomePage />);
 
-    expect(await screen.findByText(/location access was denied/i)).toHaveTextContent(
-      'Showing weather for Kyiv'
-    );
-    expect(screen.getByRole('link', { name: /search for your city/i })).toHaveAttribute(
-      'href',
-      '/search'
-    );
+    const notice = (await screen.findByText('Location access was denied')).closest('[role=status]');
+    expect(notice).toHaveTextContent('Showing weather for Kyiv.');
+    // Asking again can't help until the browser allows it.
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Find your city' })).toHaveAttribute('href', '/search');
     expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
   });
 
@@ -55,17 +52,16 @@ describe('HomePage', () => {
     stubGeolocation((_success, failure) =>
       failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
     );
-    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS)) });
+    mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS)) });
 
     renderWithProviders(<HomePage />);
 
-    expect(await screen.findByText(/доступ к местоположению запрещён/i)).toHaveTextContent(
-      'Показываем погоду для города Киев.'
+    const notice = (await screen.findByText('Доступ к местоположению запрещён')).closest(
+      '[role=status]'
     );
+    expect(notice).toHaveTextContent('Показываем погоду для города Киев.');
     expect(await screen.findByRole('heading', { name: 'Киев' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: `Прогноз на ${HOME_FORECAST_DAYS} дней` })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '7 дней' })).toBeInTheDocument();
   });
 
   it('asks for the city name again in the new language after a switch', async () => {
@@ -75,7 +71,7 @@ describe('HomePage', () => {
     const fetchMock = mockFetch({
       'localityLanguage=ru': () => jsonResponse({ city: 'Львов', countryName: 'Украина' }),
       'reverse-geocode-client': () => jsonResponse({ city: 'Lviv', countryName: 'Ukraine' }),
-      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+      'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS))
     });
 
     renderWithProviders(<HomePage />);
@@ -97,7 +93,7 @@ describe('HomePage', () => {
     );
     mockFetch({
       'reverse-geocode-client': () => jsonResponse({}, 500),
-      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+      'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS))
     });
 
     renderWithProviders(<HomePage />);
@@ -110,18 +106,18 @@ describe('HomePage', () => {
     stubGeolocation((success, failure) =>
       allowed
         ? success({ coords: { latitude: 49.84, longitude: 24.03 } } as GeolocationPosition)
-        : failure?.({ code: 1, message: 'denied' } as GeolocationPositionError)
+        : failure?.({ code: 3, message: 'timeout' } as GeolocationPositionError)
     );
     mockFetch({
       'reverse-geocode-client': () => jsonResponse({ city: 'Lviv', countryName: 'Ukraine' }),
-      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+      'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS))
     });
 
     renderWithProviders(<HomePage />);
     expect(await screen.findByRole('heading', { name: 'Kyiv' })).toBeInTheDocument();
 
     allowed = true;
-    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('heading', { name: 'Lviv' })).toBeInTheDocument();
     expect(screen.queryByText(/showing weather for/i)).not.toBeInTheDocument();
@@ -141,7 +137,7 @@ describe('HomePage', () => {
     });
     mockFetch({
       'reverse-geocode-client': () => jsonResponse({ city: 'Lviv', countryName: 'Ukraine' }),
-      'v1/forecast': () => jsonResponse(makeForecastResponse(HOME_FORECAST_DAYS))
+      'v1/forecast': () => jsonResponse(makeForecastResponse(FORECAST_DAYS))
     });
 
     renderWithProviders(<HomePage />);
