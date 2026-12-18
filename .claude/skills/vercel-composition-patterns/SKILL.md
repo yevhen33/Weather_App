@@ -14,6 +14,8 @@ metadata:
 
 # React Composition Patterns
 
+> **In this project:** the stack, design tokens, checks and choice of skills are in the root `CLAUDE.md`. Where this skill differs, `CLAUDE.md` wins.
+
 Composition patterns for building flexible, maintainable React components. Avoid
 boolean prop proliferation by using compound components, lifting state, and
 composing internals. These patterns make codebases easier for both humans and AI

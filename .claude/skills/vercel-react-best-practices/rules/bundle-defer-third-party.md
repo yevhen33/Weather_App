@@ -1,49 +1,28 @@
 ---
 title: Defer Non-Critical Third-Party Libraries
 impact: MEDIUM
-impactDescription: loads after hydration
+impactDescription: keeps monitoring out of the initial bundle
 tags: bundle, third-party, analytics, defer
 ---
 
 ## Defer Non-Critical Third-Party Libraries
 
-Analytics, logging, and error tracking don't block user interaction. Load them after hydration.
+Analytics, logging, and error tracking don't block user interaction. Load them in the background with a dynamic import.
 
-**Incorrect (blocks initial bundle):**
+**Incorrect (in the initial bundle):**
 
-```tsx
-import { Analytics } from '@vercel/analytics/react'
+```ts
+import * as Sentry from '@sentry/react'
 
-export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  )
-}
+Sentry.init({ dsn })
 ```
 
-**Correct (loads after hydration):**
+**Correct (separate chunk, the app works without it):**
 
-```tsx
-import dynamic from 'next/dynamic'
-
-const Analytics = dynamic(
-  () => import('@vercel/analytics/react').then(m => m.Analytics),
-  { ssr: false }
-)
-
-export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  )
-}
+```ts
+void import('./sentry')
+  .then(module => module.start(dsn))
+  .catch((error: unknown) => console.warn('Error reporting is unavailable', error))
 ```
+
+In this project: `src/lib/monitoring/index.ts`.

@@ -2,73 +2,55 @@
 title: Deduplicate Global Event Listeners
 impact: LOW
 impactDescription: single listener for N components
-tags: client, swr, event-listeners, subscription
+tags: client, event-listeners, subscription, useSyncExternalStore
 ---
 
 ## Deduplicate Global Event Listeners
 
-Use `useSWRSubscription()` to share global event listeners across component instances.
+When many component instances need the same global event, share one listener instead of adding one per instance.
 
 **Incorrect (N instances = N listeners):**
 
 ```tsx
-function useKeyboardShortcut(key: string, callback: () => void) {
+function useOnline() {
+  const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.metaKey && e.key === key) {
-        callback()
-      }
+    const update = () => setOnline(navigator.onLine)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
     }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [key, callback])
+  }, [])
+  return online
 }
 ```
 
-When using the `useKeyboardShortcut` hook multiple times, each instance will register a new listener.
-
-**Correct (N instances = 1 listener):**
+**Correct (one listener, kept only while someone subscribes):**
 
 ```tsx
-import useSWRSubscription from 'swr/subscription'
+const callbacks = new Set<() => void>()
+const notify = () => callbacks.forEach(callback => callback())
 
-// Module-level Map to track callbacks per key
-const keyCallbacks = new Map<string, Set<() => void>>()
-
-function useKeyboardShortcut(key: string, callback: () => void) {
-  // Register this callback in the Map
-  useEffect(() => {
-    if (!keyCallbacks.has(key)) {
-      keyCallbacks.set(key, new Set())
+function subscribe(callback: () => void) {
+  if (callbacks.size === 0) {
+    window.addEventListener('online', notify)
+    window.addEventListener('offline', notify)
+  }
+  callbacks.add(callback)
+  return () => {
+    callbacks.delete(callback)
+    if (callbacks.size === 0) {
+      window.removeEventListener('online', notify)
+      window.removeEventListener('offline', notify)
     }
-    keyCallbacks.get(key)!.add(callback)
-
-    return () => {
-      const set = keyCallbacks.get(key)
-      if (set) {
-        set.delete(callback)
-        if (set.size === 0) {
-          keyCallbacks.delete(key)
-        }
-      }
-    }
-  }, [key, callback])
-
-  useSWRSubscription('global-keydown', () => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.metaKey && keyCallbacks.has(e.key)) {
-        keyCallbacks.get(e.key)!.forEach(cb => cb())
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  })
+  }
 }
 
-function Profile() {
-  // Multiple shortcuts will share the same listener
-  useKeyboardShortcut('p', () => { /* ... */ }) 
-  useKeyboardShortcut('k', () => { /* ... */ })
-  // ...
+function useOnline() {
+  return useSyncExternalStore(subscribe, () => navigator.onLine)
 }
 ```
+
+With only one or two instances, the simple version is fine.
