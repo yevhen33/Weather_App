@@ -15,9 +15,9 @@ Deployments go through Git: the repository is connected to a Vercel project, pul
 
 ## First setup
 
-The project may not be connected yet. Check `.vercel/project.json` and `.vercel/repo.json`, and `vercel whoami` if the CLI is installed.
+The project may not be connected yet. Check `.vercel/project.json` and `.vercel/repo.json` in the root, and `vercel whoami` if the CLI is installed.
 
-The simplest way needs no CLI: the user imports `yevhen33/skyhood` at vercel.com/new. Give them the list of variables to enter:
+The simplest way needs no CLI: the user imports `yevhen33/skyhood` at vercel.com/new. They set **Root Directory** to `apps/web` and enter these variables:
 
 | Variable | Needed for |
 | --- | --- |

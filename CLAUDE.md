@@ -4,6 +4,13 @@ Weather SPA: forecasts, air quality, city search, contact forms. Runs on free pl
 
 This file wins over any skill in `.claude/skills/` and over general advice in them.
 
+## Structure
+
+- `apps/web`: the weather app. Paths such as `src/…`, `api/…`, `e2e/…`, `scripts/…`, `public/…` and `vercel.json` here and in the skills are relative to it
+- `packages/ui` (shared design system) and `apps/admin` (admin panel) come later: #81, #75
+- The root holds the shared tooling: ESLint, Prettier, Git hooks, CI, the single `package-lock.json`, and `.env.example` / `.env.local` for all apps
+- Run commands from the root. Add a dependency with `npm install <package> -w @skyhood/web`
+
 ## Stack
 
 - React 19, TypeScript 6 (strict), Vite 8, React Router 8. A client-rendered SPA: no Next.js, SSR or Server Components

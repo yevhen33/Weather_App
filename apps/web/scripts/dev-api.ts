@@ -22,7 +22,10 @@ export function devApiPlugin(): Plugin {
     name: 'skyhood-dev-api',
     apply: 'serve',
     configureServer(server) {
-      const env = loadEnv(server.config.mode, server.config.root, ['RESEND_', 'CONTACT_']);
+      const env = loadEnv(server.config.mode, server.config.envDir || server.config.root, [
+        'RESEND_',
+        'CONTACT_'
+      ]);
       for (const [key, value] of Object.entries(env)) process.env[key] ??= value;
 
       server.middlewares.use('/api/contact', (req, res, next) => {
