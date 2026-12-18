@@ -140,6 +140,12 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
+            // Too many to precache: each is kept once it was shown.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/sky/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'sky', cacheableResponse: { statuses: [200] } }
+          },
+          {
             // NetworkFirst, not StaleWhileRevalidate: a "Refresh" must never be answered
             // from cache while online. The cache is only the offline fallback.
             urlPattern: ({ url, request }) =>

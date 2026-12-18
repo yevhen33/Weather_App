@@ -1,111 +1,73 @@
 import type { ReactElement } from 'react';
+import { classNames } from '@skyhood/ui';
+import { precipitationKind } from '../../lib/precipitation';
 import { describeWeatherCode, type WeatherIconKind } from '../../lib/weatherCode';
 import { useT } from '../../i18n';
-import './WeatherIcon.scss';
+
+const CLOUD = 'M7 19h10.5a4.5 4.5 0 0 0 .6-9A6 6 0 0 0 6.6 9.2 5 5 0 0 0 7 19Z';
+/** The same cloud, higher and a little smaller, with room for what falls from it. */
+const HIGH_CLOUD = 'M7 15h10.5a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.4 6.3 4.37 4.37 0 0 0 7 15Z';
+const SUN =
+  'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4';
+const MOON = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z';
+/** A low cloud with the sun or the moon behind its right side. */
+const LOW_CLOUD = 'M6.5 20h9a3.8 3.8 0 0 0 .5-7.57A5.2 5.2 0 0 0 6.2 11.7 4.2 4.2 0 0 0 6.5 20Z';
+const SUN_BEHIND =
+  'M12.7 6.2a3.6 3.6 0 1 1 6.1 3.7M16 1.5v1.2M22.5 8h-1.2M20.6 3.4l-.9.9M11.4 3.4l.9.9';
+const MOON_BEHIND = 'M13 5.7A5.2 5.2 0 0 1 16.3 2a4.3 4.3 0 0 0 5.5 5.7 5.2 5.2 0 0 1-2.6 3.1';
+
+const PATHS: Record<WeatherIconKind, string> = {
+  clear: SUN,
+  'partly-cloudy': `${LOW_CLOUD}${SUN_BEHIND}`,
+  cloudy: CLOUD,
+  fog: `${HIGH_CLOUD}M6 18.5h12M9 21.5h6`,
+  drizzle: `${HIGH_CLOUD}M10 18l-1 3M15 18l-1 3`,
+  rain: `${HIGH_CLOUD}M9 18l-1 3M13 18l-1 3M17 18l-1 3`,
+  snow: `${HIGH_CLOUD}M8 18.3v.1M12.5 18.3v.1M17 18.3v.1M10.2 21.3v.1M14.8 21.3v.1`,
+  thunderstorm: `${HIGH_CLOUD}M13 16.5l-2.5 3h3.5l-2.5 3`
+};
+
+function pathFor(kind: WeatherIconKind, isDay: boolean): string {
+  if (isDay) return PATHS[kind];
+  if (kind === 'clear') return MOON;
+  return kind === 'partly-cloudy' ? `${LOW_CLOUD}${MOON_BEHIND}` : PATHS[kind];
+}
 
 interface WeatherIconProps {
   code: number | null;
   isDay?: boolean;
   size?: number;
+  /** The condition is written next to the icon. */
+  decorative?: boolean;
 }
 
-const Sun = () => (
-  <g className="weather-icon__sun">
-    <circle cx="24" cy="24" r="8" />
-    <path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M11.3 36.7l3.5-3.5M33.2 14.8l3.5-3.5" />
-  </g>
-);
-
-const Moon = () => (
-  <path className="weather-icon__moon" d="M34 28a12 12 0 1 1-14-16 10 10 0 0 0 14 16Z" />
-);
-
-const Cloud = ({ dy = 0 }: { dy?: number }) => (
-  <path
-    className="weather-icon__cloud"
-    transform={`translate(0 ${dy})`}
-    d="M14 34h21a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-2 16Z"
-  />
-);
-
-const SmallCelestial = ({ isDay }: { isDay: boolean }) => (
-  <g transform="translate(-6 -8) scale(0.8)">{isDay ? <Sun /> : <Moon />}</g>
-);
-
-const Drops = ({ heavy = false }: { heavy?: boolean }) => (
-  <path
-    className="weather-icon__rain"
-    d={heavy ? 'M16 38l-2 5M24 38l-2 5M32 38l-2 5' : 'M18 38l-1.5 4M28 38l-1.5 4'}
-  />
-);
-
-function renderKind(kind: WeatherIconKind, isDay: boolean): ReactElement {
-  switch (kind) {
-    case 'clear':
-      return isDay ? <Sun /> : <Moon />;
-    case 'partly-cloudy':
-      return (
-        <>
-          <SmallCelestial isDay={isDay} />
-          <Cloud dy={4} />
-        </>
-      );
-    case 'cloudy':
-      return <Cloud />;
-    case 'fog':
-      return (
-        <>
-          <Cloud dy={-4} />
-          <path className="weather-icon__cloud" d="M10 38h28M14 43h20" />
-        </>
-      );
-    case 'drizzle':
-      return (
-        <>
-          <Cloud dy={-4} />
-          <Drops />
-        </>
-      );
-    case 'rain':
-      return (
-        <>
-          <Cloud dy={-4} />
-          <Drops heavy />
-        </>
-      );
-    case 'snow':
-      return (
-        <>
-          <Cloud dy={-4} />
-          <path
-            className="weather-icon__snow"
-            d="M17 40h.01M24 42h.01M31 40h.01M20.5 45h.01M27.5 45h.01"
-          />
-        </>
-      );
-    case 'thunderstorm':
-      return (
-        <>
-          <Cloud dy={-4} />
-          <path className="weather-icon__bolt" d="M25 32l-5 7h6l-4 7" />
-        </>
-      );
-  }
-}
-
-export function WeatherIcon({ code, isDay = true, size = 64 }: WeatherIconProps): ReactElement {
+export function WeatherIcon({
+  code,
+  isDay = true,
+  size = 22,
+  decorative = false
+}: WeatherIconProps): ReactElement {
   const { icon, label } = describeWeatherCode(code, useT());
   return (
     <svg
-      className="weather-icon"
+      className={classNames(
+        'shrink-0',
+        precipitationKind(code) ? 'text-accent' : 'text-text-secondary'
+      )}
       width={size}
       height={size}
-      viewBox="0 0 48 48"
-      role="img"
-      aria-label={label}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : label}
+      aria-hidden={decorative || undefined}
       data-icon={icon}
       focusable="false">
-      {renderKind(icon, isDay)}
+      <path d={pathFor(icon, isDay)} />
     </svg>
   );
 }

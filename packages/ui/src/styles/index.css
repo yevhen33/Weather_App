@@ -30,6 +30,7 @@
   --color-danger: var(--sky-danger);
   --color-track: var(--sky-track);
   --color-scrim: var(--sky-scrim);
+  --color-navy: var(--sky-navy);
 
   --shadow-popover: var(--sky-shadow-popover);
 
@@ -72,4 +73,24 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * For text and controls on a picture of the sky: white and glass in both themes. Redefines the
+ * tokens, so the components inside need no variants.
+ */
+@utility on-sky {
+  --sky-text: #ffffff;
+  --sky-text-secondary: #ffffff;
+  --sky-text-muted: rgb(255 255 255 / 88%);
+  --sky-card: rgb(14 26 66 / 46%);
+  --sky-sunken: rgb(14 26 66 / 66%);
+  --sky-border: rgb(255 255 255 / 20%);
+  --sky-border-strong: rgb(255 255 255 / 50%);
+  --sky-primary: #f1f3f8;
+  --sky-on-primary: #0a1020;
+  --sky-accent: #ffffff;
+  --sky-sun: #ffc22e;
+  --sky-moon: #ffffff;
+  --sky-moon-disc: #7fa0ff;
 }

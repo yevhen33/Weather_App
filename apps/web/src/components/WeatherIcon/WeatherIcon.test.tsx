@@ -20,10 +20,14 @@ describe('WeatherIcon', () => {
 
   it('draws a moon instead of a sun at night', () => {
     const { container, rerender } = render(<WeatherIcon code={0} isDay />);
-    expect(container.querySelector('.weather-icon__sun')).toBeInTheDocument();
-
+    const shape = () => container.querySelector('path')?.getAttribute('d');
+    const sun = shape();
     rerender(<WeatherIcon code={0} isDay={false} />);
-    expect(container.querySelector('.weather-icon__moon')).toBeInTheDocument();
-    expect(container.querySelector('.weather-icon__sun')).not.toBeInTheDocument();
+    expect(shape()).not.toBe(sun);
+  });
+
+  it('is hidden from screen readers next to a written condition', () => {
+    render(<WeatherIcon code={0} decorative />);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 });

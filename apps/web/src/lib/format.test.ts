@@ -3,10 +3,9 @@ import {
   formatNumber,
   formatPercent,
   formatPlaceSubtitle,
-  formatShortDate,
+  formatLongDate,
   formatTemperature,
   describeTemperature,
-  formatClockInTimeZone,
   localDateTimeInTimeZone,
   formatTime,
   formatTimeAgo,
@@ -14,23 +13,21 @@ import {
 } from './format';
 
 describe('formatDayLabel', () => {
-  it('labels the first two days as Today and Tomorrow', () => {
+  it('labels the current date of the place as Today, wherever it is in the list', () => {
     expect(formatDayLabel('2026-12-15', '2026-12-15')).toBe('Today');
-    expect(formatDayLabel('2026-12-16', '2026-12-15')).toBe('Tomorrow');
-    // Relative to the place's date, not the position in the list.
     expect(formatDayLabel('2026-12-16', '2026-12-16')).toBe('Today');
-    expect(formatDayLabel('2027-01-01', '2026-12-31')).toBe('Tomorrow');
   });
 
-  it('uses the short weekday for later days, independent of the viewer time zone', () => {
+  it('uses the weekday and the day otherwise, independent of the viewer time zone', () => {
     // 2026-12-17 is a Thursday.
-    expect(formatDayLabel('2026-12-17', '2026-12-15')).toBe('Thu');
+    expect(formatDayLabel('2026-12-17', '2026-12-15')).toBe('Thu, 17');
+    expect(formatDayLabel('2027-01-01', '2026-12-31')).toBe('Fri, 1');
   });
 });
 
-describe('formatShortDate', () => {
+describe('formatLongDate', () => {
   it('formats a plain ISO date', () => {
-    expect(formatShortDate('2026-12-15')).toBe('Dec 15');
+    expect(formatLongDate('2026-12-15')).toBe('Tuesday, December 15');
   });
 });
 
@@ -93,20 +90,6 @@ describe('formatPlaceSubtitle', () => {
     );
     expect(formatPlaceSubtitle({ country: 'Ukraine' })).toBe('Ukraine');
     expect(formatPlaceSubtitle({})).toBe('');
-  });
-});
-
-describe('formatClockInTimeZone', () => {
-  const instant = new Date('2026-12-16T17:03:00Z');
-
-  it('shows the wall-clock time in the given zone', () => {
-    expect(formatClockInTimeZone(instant, 'Europe/Kyiv')).toBe('19:03');
-    expect(formatClockInTimeZone(instant, 'America/New_York')).toBe('12:03');
-    expect(formatClockInTimeZone(instant, 'GMT')).toBe('17:03');
-  });
-
-  it('returns null for an unknown zone', () => {
-    expect(formatClockInTimeZone(instant, 'Mars/Olympus')).toBeNull();
   });
 });
 

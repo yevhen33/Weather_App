@@ -32,7 +32,9 @@ export function Header(): ReactElement {
   return (
     <header
       className={classNames(
-        'border-b border-border font-sans text-text',
+        'relative z-10 border-b border-border font-sans text-text',
+        // Over the sky of the weather screen.
+        'max-md:group-has-data-sky/layout:border-transparent max-md:group-has-data-sky/layout:on-sky',
         isSearchPage && 'max-md:hidden'
       )}>
       <div className="mx-auto flex h-14 max-w-308 items-center justify-between gap-4 px-4 text-sm md:h-16">

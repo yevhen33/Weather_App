@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import {
   Button,
+  Card,
   Dialog,
   IconButton,
   Popover,
@@ -54,6 +55,9 @@ function ThemePanel({ theme }: ThemePanelProps): ReactElement {
           { value: 'mph', label: 'mph' }
         ]}
       />
+      <Card title="Air" note="European index">
+        <p>Any content fits here.</p>
+      </Card>
       <TextField label="Name" required />
       <TextField label="Email" type="email" defaultValue="anna@" error="Enter a valid email" />
       <TextField label="City" defaultValue="Lviv" disabled />

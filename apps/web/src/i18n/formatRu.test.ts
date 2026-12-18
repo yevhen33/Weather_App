@@ -3,7 +3,7 @@ import {
   describeTemperature,
   formatDayLabel,
   formatNumber,
-  formatShortDate,
+  formatLongDate,
   formatTimeAgo,
   windDirectionLabel
 } from '../lib/format';
@@ -17,10 +17,9 @@ import { METRIC_UNITS } from '../api/openMeteo';
 describe('Russian formatting', () => {
   it('labels days and dates in Russian', () => {
     expect(formatDayLabel('2026-12-15', '2026-12-15', ru)).toBe('Сегодня');
-    expect(formatDayLabel('2026-12-16', '2026-12-15', ru)).toBe('Завтра');
     // 2026-12-17 is a Thursday; the label is capitalised.
-    expect(formatDayLabel('2026-12-17', '2026-12-15', ru)).toBe('Чт');
-    expect(formatShortDate('2026-12-15', ru)).toMatch(/^15 дек/);
+    expect(formatDayLabel('2026-12-17', '2026-12-15', ru)).toBe('Чт, 17');
+    expect(formatLongDate('2026-12-23', ru)).toBe('Среда, 23 декабря');
   });
 
   it('uses a decimal comma and Russian units', () => {
@@ -58,5 +57,14 @@ describe('Russian formatting', () => {
     expect(describeWeatherCode(63, ru)).toEqual({ label: 'Дождь', icon: 'rain' });
     expect(describeWeatherCode(1234, ru).label).toBe('Нет данных');
     expect(toUserMessage(new HttpError(503, 'x'), ru)).toMatch(/временно недоступен/);
+  });
+
+  it('joins the parts of a day and names the weekday in the right case', () => {
+    expect(ru.daily.wet('Дождь', 'утром')).toBe('Дождь утром');
+    expect(ru.daily.wet('Дождь', 'утром', 'днём')).toBe('Дождь утром и днём');
+    expect(ru.daily.wet('Дождь', 'ночью', 'утром', 'днём')).toBe('Дождь ночью, утром и днём');
+    expect(ru.outlook.dryUntil(3)).toBe('Осадков не ждём до среды');
+    expect(ru.daily.title(1)).toBe('1 день');
+    expect(ru.daily.title(14)).toBe('14 дней');
   });
 });

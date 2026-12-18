@@ -26,11 +26,12 @@ export const routeModules = {
   notFound: () => withPageMessages(import('../pages/NotFoundPage/NotFoundPage'))
 } as const;
 
-/** Parts of the header that only show up after a click. */
+/** Parts of a page that show up after a click or once their data is there. */
 export const lazyModules = {
   searchPanel: () => import('../components/SearchBox/SearchPanel'),
   settingsPanel: () => import('../components/SettingsMenu/SettingsPanel'),
-  settingsSheet: () => import('../components/SettingsMenu/SettingsSheet')
+  settingsSheet: () => import('../components/SettingsMenu/SettingsSheet'),
+  loadedWeather: () => import('../components/WeatherView/LoadedWeather')
 } as const;
 
 const PATH_MODULES: Record<string, keyof typeof routeModules> = {
@@ -40,7 +41,7 @@ const PATH_MODULES: Record<string, keyof typeof routeModules> = {
   '/privacy': 'privacy'
 };
 
-function prefetch(name: string, load: () => Promise<unknown>): void {
+export function prefetch(name: string, load: () => Promise<unknown>): void {
   load().catch((error: unknown) => {
     // A failed prefetch is harmless: navigating retries the import and the error boundary reports it.
     console.warn(`Prefetching ${name} failed`, error);

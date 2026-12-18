@@ -8,8 +8,8 @@ test.describe('Home', () => {
       await page.goto('/');
       await expect(page.getByRole('heading', { name: 'Lviv', level: 2 })).toBeVisible();
       await expect(page.getByText('Location access was denied')).toHaveCount(0);
-      await expect(page.getByTestId('current-temp')).toContainText('°C');
-      await expect(page.getByRole('region', { name: 'Air quality' })).toContainText('Fair');
+      await expect(page.getByTestId('current-temp')).toContainText('-2°');
+      await expect(page.getByRole('region', { name: 'Air', exact: true })).toContainText('Fair');
     });
   });
 

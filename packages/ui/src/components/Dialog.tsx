@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type SyntheticEvent
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from './Button.tsx';
 
 interface DialogProps {
@@ -51,7 +52,8 @@ export function Dialog({ open, onClose, title, closeLabel, children }: DialogPro
     if (event.target === event.currentTarget) onClose();
   };
 
-  return (
+  // Next to the app, so it doesn't inherit the colors of the place it was opened from.
+  return createPortal(
     // Escape is the keyboard way to do what a click on the backdrop does.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
@@ -62,7 +64,7 @@ export function Dialog({ open, onClose, title, closeLabel, children }: DialogPro
       onClick={handleClick}
       className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-lg border-0 bg-card p-0 font-sans text-text transition duration-300 backdrop:bg-scrim motion-reduce:transition-none sm:inset-0 sm:m-auto sm:h-fit sm:max-w-120 sm:rounded-lg starting:open:translate-y-8 starting:open:opacity-0">
       {open && (
-        <div className="grid gap-4 p-6">
+        <div className="grid grid-cols-1 gap-4 p-6">
           <div className="flex items-center justify-between gap-4">
             <h2 id={titleId} className="font-sans text-lg font-medium">
               {title}
@@ -74,6 +76,7 @@ export function Dialog({ open, onClose, title, closeLabel, children }: DialogPro
           {children}
         </div>
       )}
-    </dialog>
+    </dialog>,
+    document.body
   );
 }

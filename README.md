@@ -1,7 +1,7 @@
 # Skyhood
 
-Current weather and a 14-day forecast for your location, plus a detailed 7-day forecast for any
-city in the world. No API key needed.
+Current weather and a 14-day forecast for your location or any city in the world, with advice on what
+to wear. No API key needed.
 
 ## Quick start
 
@@ -73,9 +73,9 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 
 ## Features
 
-1. **Home**: weather where you are (browser geolocation). If you deny location access, it falls back to Kyiv and tells you why.
+1. **Home**: weather where you are (browser geolocation): now, the next 24 hours, 14 days with details of each, air quality and pollen, sunrise and sunset. One line says when rain or snow starts or ends, another what to wear and take along. The sky behind it follows the weather and the time of day. If you deny location access, it falls back to Kyiv and tells you why.
 2. **Search**: city autocomplete from the 2nd character, with keyboard navigation (↑/↓/Enter/Esc). A panel under the header field on desktop, a full screen on phones (`/search`). Favorite and recent cities show their current temperatures; favorites can be reordered and removed, with Undo.
-3. **City page** (`/search/:id`): a detailed 7-day forecast.
+3. **City page** (`/search/:id`): the same screen for a city, which can be added to favorites.
 4. **About** and **Contacts**: forms with validation, emailed to the site owner by the `api/contact.ts` function. Nothing is stored.
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
 6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the choice in the header's settings is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render. Texts of the About, Contacts, Privacy and 404 pages (`en.pages.ts`, `ru.pages.ts`) load with those pages.
@@ -96,7 +96,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 apps/web/       The weather app
   api/          Vercel Functions
   e2e/          Playwright tests
-  public/       Icons and static files
+  public/       Icons, sky pictures (scripts/generate-sky.mjs) and static files
   scripts/      Bundle budget, Lighthouse summary, API in dev
   src/          See below
 packages/ui/    Design tokens, Tailwind theme and shared components

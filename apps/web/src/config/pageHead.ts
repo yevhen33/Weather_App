@@ -21,7 +21,7 @@ export const STATIC_PAGES = {
   '/search': {
     title: 'Search cities',
     description:
-      'Find any city in the world and see its current weather, hourly and 7-day forecast.'
+      'Find any city in the world and see its current weather, hourly and 14-day forecast.'
   },
   '/about': {
     title: 'About',

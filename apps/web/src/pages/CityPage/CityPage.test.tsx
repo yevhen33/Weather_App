@@ -1,15 +1,17 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import CityPage from './CityPage';
+import { usePlacesStore } from '../../store/placesStore';
 import { jsonResponse, mockFetch, renderWithProviders } from '../../test/utils';
 import { kyivResult, makeForecastResponse } from '../../test/fixtures';
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('CityPage', () => {
-  it('loads the city by id and shows a detailed forecast', async () => {
+  it('loads the city by id and shows its weather', async () => {
     mockFetch({
       'v1/get?id=703448': () => jsonResponse(kyivResult),
-      'v1/forecast': () => jsonResponse(makeForecastResponse(7))
+      'v1/forecast': () => jsonResponse(makeForecastResponse(14))
     });
 
     renderWithProviders(<CityPage />, { route: '/search/703448', path: '/search/:id' });
@@ -17,8 +19,25 @@ describe('CityPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Weather in Kyiv' })
     ).toBeInTheDocument();
-    expect(await screen.findAllByRole('article')).toHaveLength(7);
+    expect(await screen.findAllByTestId('daily-item')).toHaveLength(7);
+    expect(usePlacesStore.getState().recents.map(place => place.name)).toEqual(['Kyiv']);
     await waitFor(() => expect(document.title).toBe('Weather in Kyiv · Skyhood'));
+  });
+
+  it('adds the city to favorites and takes it out again', async () => {
+    mockFetch({
+      'v1/get?id=703448': () => jsonResponse(kyivResult),
+      'v1/forecast': () => jsonResponse(makeForecastResponse(14))
+    });
+    renderWithProviders(<CityPage />, { route: '/search/703448', path: '/search/:id' });
+
+    const button = await screen.findByRole('button', { name: 'Favorite' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(usePlacesStore.getState().favorites).toHaveLength(1);
+    await userEvent.click(button);
+    expect(usePlacesStore.getState().favorites).toHaveLength(0);
   });
 
   it('rejects ids that are not numbers without calling the API', () => {
