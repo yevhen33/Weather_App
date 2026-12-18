@@ -26,6 +26,13 @@ export const routeModules = {
   notFound: () => withPageMessages(import('../pages/NotFoundPage/NotFoundPage'))
 } as const;
 
+/** Parts of the header that only show up after a click. */
+export const lazyModules = {
+  searchPanel: () => import('../components/SearchBox/SearchPanel'),
+  settingsPanel: () => import('../components/SettingsMenu/SettingsPanel'),
+  settingsSheet: () => import('../components/SettingsMenu/SettingsSheet')
+} as const;
+
 const PATH_MODULES: Record<string, keyof typeof routeModules> = {
   '/search': 'search',
   '/about': 'about',
@@ -33,24 +40,27 @@ const PATH_MODULES: Record<string, keyof typeof routeModules> = {
   '/privacy': 'privacy'
 };
 
-function prefetch(name: keyof typeof routeModules): void {
-  routeModules[name]().catch((error: unknown) => {
+function prefetch(name: string, load: () => Promise<unknown>): void {
+  load().catch((error: unknown) => {
     // A failed prefetch is harmless: navigating retries the import and the error boundary reports it.
-    console.warn(`Prefetching the ${name} route failed`, error);
+    console.warn(`Prefetching ${name} failed`, error);
   });
 }
 
 /** Warm the chunk for a nav link on hover/focus, before the click. */
 export function prefetchRoute(path: string): void {
   const name = PATH_MODULES[path];
-  if (name) prefetch(name);
+  if (name) prefetch(name, routeModules[name]);
 }
 
-/** Search → City is the main flow: fetch both once the browser is idle after the first render. */
+/** Search → City is the main flow: fetch it once the browser is idle after the first render. */
 export function prefetchLikelyRoutes(): void {
   const run = () => {
-    prefetch('search');
-    prefetch('city');
+    prefetch('search', routeModules.search);
+    prefetch('city', routeModules.city);
+    prefetch('search panel', lazyModules.searchPanel);
+    // Brings the panel along.
+    prefetch('settings', lazyModules.settingsSheet);
   };
   if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 5000 });
   else setTimeout(run, 2000);

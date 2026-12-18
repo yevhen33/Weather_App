@@ -74,11 +74,11 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 ## Features
 
 1. **Home**: weather where you are (browser geolocation). If you deny location access, it falls back to Kyiv and tells you why.
-2. **Search**: city autocomplete from the 2nd character, with keyboard navigation (↑/↓/Enter/Esc).
+2. **Search**: city autocomplete from the 2nd character, with keyboard navigation (↑/↓/Enter/Esc). A panel under the header field on desktop, a full screen on phones (`/search`). Favorite and recent cities show their current temperatures; favorites can be reordered and removed, with Undo.
 3. **City page** (`/search/:id`): a detailed 7-day forecast.
 4. **About** and **Contacts**: forms with validation, emailed to the site owner by the `api/contact.ts` function. Nothing is stored.
 5. **Light / dark / system theme**: remembered in `localStorage` and applied before first paint, with no flash.
-6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the EN / RU switch in the header is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render. Texts of the About, Contacts, Privacy and 404 pages (`en.pages.ts`, `ru.pages.ts`) load with those pages.
+6. **English and Russian**: the first visit follows the browser language (Russian for `ru`, English otherwise); the choice in the header's settings is remembered in `localStorage` (`skyhood:language`). Dates, numbers, units, weather descriptions and city names (Open-Meteo and BigDataCloud are asked for the same language) all follow it. English ships in the main bundle; the Russian dictionary is a separate chunk loaded before the first render. Texts of the About, Contacts, Privacy and 404 pages (`en.pages.ts`, `ru.pages.ts`) load with those pages.
 7. **Installable and offline-ready (PWA)**: a service worker (`vite-plugin-pwa`) precaches the app shell; API responses are cached network-first as an offline fallback. The last forecasts are persisted (`skyhood:query-cache`, 24 h, reset on every new build), so they open instantly and offline. A toast offers to reload when a new version is deployed. The service worker only runs in production builds (`npm run build && npm run preview`).
 
 ## Tech stack
@@ -86,7 +86,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 - React 19, TypeScript 6, Vite 8
 - React Router 8, TanStack Query 5 (server state), Zustand 5 (theme, language, units, places)
 - React Hook Form + Zod (forms)
-- Self-hosted `Prosto One` font (`@fontsource`), no third-party font CDN
+- Self-hosted `Onest` font (`@fontsource-variable`), no third-party font CDN
 - Tailwind CSS 4 with Skyhood design tokens in `packages/ui`; screens that haven't moved yet use Sass ([#81](https://github.com/yevhen33/skyhood/issues/81))
 - Vitest + Testing Library
 

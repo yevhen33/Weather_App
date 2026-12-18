@@ -1,0 +1,178 @@
+import { useRef, type ReactElement, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Button, classNames, FOCUS_RING, IconButton } from '@skyhood/ui';
+import { useCityTemperatures } from '../../hooks/queries';
+import { useT } from '../../i18n';
+import { formatPlaceSubtitle, formatTemperature } from '../../lib/format';
+import { usePlacesStore, type SavedPlace } from '../../store/placesStore';
+import { Icon, type IconName } from '../Icon/Icon';
+
+interface PlaceTextProps {
+  place: Pick<SavedPlace, 'name' | 'region' | 'country'>;
+}
+
+export function PlaceText({ place }: PlaceTextProps): ReactElement {
+  return (
+    <span className="grid min-w-0 flex-1 text-left">
+      <span className="truncate text-base">{place.name}</span>
+      <span className="truncate text-xs text-text-muted">{formatPlaceSubtitle(place)}</span>
+    </span>
+  );
+}
+
+interface CityListProps {
+  title: string;
+  places: SavedPlace[];
+  icon: IconName;
+  iconClassName: string;
+  action: ReactNode;
+  onSelect: () => void;
+}
+
+function CityList({
+  title,
+  places,
+  icon,
+  iconClassName,
+  action,
+  onSelect
+}: CityListProps): ReactElement {
+  const temperatures = useCityTemperatures(places);
+  return (
+    <section aria-label={title}>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-sm font-medium text-text-muted">{title}</h2>
+        {action}
+      </div>
+      <ul>
+        {places.map(place => {
+          const temperature = temperatures.get(place.id);
+          return (
+            <li key={place.id}>
+              <Link
+                to={`/search/${place.id}`}
+                onClick={onSelect}
+                className={classNames(
+                  '-mx-2 flex min-h-14 items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-sunken',
+                  FOCUS_RING
+                )}>
+                <Icon name={icon} size={20} className={classNames('shrink-0', iconClassName)} />
+                <PlaceText place={place} />
+                {temperature !== undefined && (
+                  <span className="text-base font-medium">{formatTemperature(temperature)}</span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+interface FavoritesEditorProps {
+  onDone: () => void;
+}
+
+/** Reorder or remove favorites. A removed one can be put back from the toast. */
+export function FavoritesEditor({ onDone }: FavoritesEditorProps): ReactElement {
+  const t = useT();
+  const favorites = usePlacesStore(state => state.favorites);
+  const moveFavorite = usePlacesStore(state => state.moveFavorite);
+  const removeFavorite = usePlacesStore(state => state.removeFavorite);
+  const doneRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <section aria-label={t.places.favoriteCities}>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-lg font-medium">{t.places.favoriteCities}</h2>
+        <Button ref={doneRef} variant="text" className="-mr-3" onClick={onDone}>
+          {t.common.done}
+        </Button>
+      </div>
+      <ul>
+        {favorites.map((place, index) => {
+          const isFirst = index === 0;
+          const isLast = index === favorites.length - 1;
+          return (
+            <li key={place.id} className="flex min-h-14 items-center">
+              <PlaceText place={place} />
+              {/* aria-disabled keeps the focus when a city reaches the end of the list. */}
+              <IconButton
+                label={t.places.moveUp(place.name)}
+                aria-disabled={isFirst || undefined}
+                onClick={() => moveFavorite(place.id, -1)}>
+                <Icon name="chevron-up" size={20} />
+              </IconButton>
+              <IconButton
+                label={t.places.moveDown(place.name)}
+                aria-disabled={isLast || undefined}
+                onClick={() => moveFavorite(place.id, 1)}>
+                <Icon name="chevron-down" size={20} />
+              </IconButton>
+              <IconButton
+                label={t.places.remove(place.name)}
+                className="text-danger"
+                onClick={() => {
+                  removeFavorite(place.id);
+                  // The button is about to disappear together with the focus on it.
+                  if (favorites.length === 1) onDone();
+                  else doneRef.current?.focus();
+                }}>
+                <Icon name="close" size={20} />
+              </IconButton>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+interface SavedCitiesProps {
+  onEdit: () => void;
+  onSelect: () => void;
+}
+
+/** Favorites and recently viewed cities, shown before anything is typed. */
+export function SavedCities({ onEdit, onSelect }: SavedCitiesProps): ReactElement {
+  const t = useT();
+  const favorites = usePlacesStore(state => state.favorites);
+  const recents = usePlacesStore(state => state.recents);
+  const clearRecents = usePlacesStore(state => state.clearRecents);
+  // A favorite is already in the list above.
+  const otherRecents = recents.filter(recent => !favorites.some(({ id }) => id === recent.id));
+
+  return (
+    <>
+      {favorites.length > 0 && (
+        <CityList
+          title={t.places.favoriteCities}
+          places={favorites}
+          icon="star"
+          iconClassName="fill-current text-sun"
+          onSelect={onSelect}
+          action={
+            <Button variant="text" className="-mr-3" onClick={onEdit}>
+              {t.places.edit}
+            </Button>
+          }
+        />
+      )}
+      {otherRecents.length > 0 && (
+        <CityList
+          title={t.places.recent}
+          places={otherRecents}
+          icon="search"
+          iconClassName="text-text-secondary"
+          onSelect={onSelect}
+          action={
+            <Button variant="text" className="-mr-3" onClick={clearRecents}>
+              {t.places.clear}
+            </Button>
+          }
+        />
+      )}
+    </>
+  );
+}

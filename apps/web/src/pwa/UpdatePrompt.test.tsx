@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { UpdatePrompt } from './UpdatePrompt';
+import UpdatePrompt from './UpdatePrompt';
 import { useServiceWorkerUpdate } from './useServiceWorkerUpdate';
 
 vi.mock('./useServiceWorkerUpdate', () => ({ useServiceWorkerUpdate: vi.fn() }));

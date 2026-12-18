@@ -21,7 +21,6 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource/prosto-one": "^5.3.1",
     "@hookform/resolvers": "^7.0.20",
     "@sentry/react": "^11.27.0",
     "@skyhood/ui": "*",

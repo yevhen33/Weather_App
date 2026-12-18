@@ -1,9 +1,8 @@
-import type { ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement } from 'react';
 import type { Place } from '../../api/types';
 import { useForecast } from '../../hooks/queries';
 import { CurrentWeatherCard } from '../CurrentWeatherCard/CurrentWeatherCard';
 import { DailyForecastList } from '../DailyForecastList/DailyForecastList';
-import { DayDetailsCard } from '../DayDetailsCard/DayDetailsCard';
 import { HourlyForecast } from '../HourlyForecast/HourlyForecast';
 import { AirQualityCard } from '../AirQualityCard/AirQualityCard';
 import { hoursForDate, remainingDays, upcomingHours, UPCOMING_HOURS } from '../../lib/hourly';
@@ -15,6 +14,11 @@ import { toUserMessage } from '../../lib/errorMessages';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useT } from '../../i18n';
 import './WeatherView.scss';
+
+// Only the city page shows it, so Home doesn't download it.
+const DayDetailsCard = lazy(() =>
+  import('../DayDetailsCard/DayDetailsCard').then(module => ({ default: module.DayDetailsCard }))
+);
 
 interface WeatherViewProps {
   place: Place;
@@ -83,14 +87,16 @@ export function WeatherView({ place, days, detailed = false }: WeatherViewProps)
             {t.daily.detailedTitle(daily.length)}
           </h2>
           <div className="weather-view__details">
-            {daily.map(day => (
-              <DayDetailsCard
-                key={day.date}
-                day={day}
-                today={today}
-                hours={hoursForDate(data.hourly, day.date)}
-              />
-            ))}
+            <Suspense fallback={<Spinner />}>
+              {daily.map(day => (
+                <DayDetailsCard
+                  key={day.date}
+                  day={day}
+                  today={today}
+                  hours={hoursForDate(data.hourly, day.date)}
+                />
+              ))}
+            </Suspense>
           </div>
         </section>
       ) : (

@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import './UpdatePrompt.scss';
 
 /** "Update available" toast shown when a new service worker is waiting to take over. */
-export function UpdatePrompt(): ReactElement | null {
+export default function UpdatePrompt(): ReactElement | null {
   const { updateAvailable, applyUpdate, dismiss } = useServiceWorkerUpdate();
   const t = useT();
   if (!updateAvailable) return null;

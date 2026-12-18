@@ -1,35 +1,23 @@
-import { Suspense, useEffect, useRef, type ReactElement } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { APP_NAME } from '../../config/pageHead';
-import { prefetchRoute } from '../../app/routeModules';
+import { lazy, Suspense, useEffect, useRef, type ReactElement } from 'react';
+import { Outlet, useLocation } from 'react-router';
 import { reportError } from '../../lib/monitoring';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
-import { ThemeSwitcher } from '../ThemeSwitcher/ThemeSwitcher';
-import { LanguageSwitcher } from '../LanguageSwitcher/LanguageSwitcher';
 import { useT } from '../../i18n';
-import { UnitsMenu } from '../UnitsMenu/UnitsMenu';
 import { Spinner } from '../Spinner/Spinner';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { OfflineBanner } from '../OfflineBanner/OfflineBanner';
 import { toUserMessage } from '../../lib/errorMessages';
 import { useRouteAnnouncerStore } from '../../store/routeAnnouncerStore';
-import './Layout.scss';
+import { Footer } from './Footer';
+import { Header } from './Header';
 
-const NAV_ITEMS = [
-  { to: '/', key: 'home' },
-  { to: '/search', key: 'search' },
-  { to: '/about', key: 'about' },
-  { to: '/contacts', key: 'contacts' }
-] as const;
-
-function navLinkClass({ isActive }: { isActive: boolean }): string {
-  return isActive ? 'site-nav__link site-nav__link--active' : 'site-nav__link';
-}
+const UndoToast = lazy(() => import('../UndoToast/UndoToast'));
 
 export function Layout(): ReactElement {
   const t = useT();
   const location = useLocation();
+  const isSearchPage = location.pathname === '/search';
   const mainRef = useRef<HTMLElement>(null);
   const previousPathRef = useRef(location.pathname);
   const announcement = useRouteAnnouncerStore(state => state.message);
@@ -39,48 +27,29 @@ export function Layout(): ReactElement {
   useEffect(() => {
     if (previousPathRef.current === location.pathname) return;
     previousPathRef.current = location.pathname;
+    // The search page focuses its own field.
+    if (isSearchPage) return;
     mainRef.current?.focus();
-  }, [location.pathname]);
+  }, [location.pathname, isSearchPage]);
 
   return (
-    <>
-      <a className="skip-link" href="#main">
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only z-30 rounded-full bg-primary px-6 py-3 font-sans text-sm font-medium text-on-primary focus:not-sr-only focus:absolute focus:top-2 focus:left-2">
         {t.layout.skipToContent}
       </a>
-      <header className="site-header">
-        <div className="container site-header__inner">
-          <Link to="/" className="site-header__logo text-gradient">
-            {APP_NAME}
-          </Link>
-          <nav className="site-nav" aria-label={t.layout.mainNav}>
-            <ul className="site-nav__list">
-              {NAV_ITEMS.map(item => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    className={navLinkClass}
-                    end={item.to === '/'}
-                    onPointerEnter={() => prefetchRoute(item.to)}
-                    onFocus={() => prefetchRoute(item.to)}>
-                    {t.layout.nav[item.key]}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="site-header__actions">
-            <UnitsMenu />
-            <LanguageSwitcher />
-            <ThemeSwitcher />
-          </div>
-        </div>
-      </header>
+      <Header />
       <OfflineBanner />
 
-      <p className="visually-hidden" aria-live="polite" aria-atomic="true">
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>
-      <main id="main" ref={mainRef} className="container site-main" tabIndex={-1}>
+      <main
+        id="main"
+        ref={mainRef}
+        className="mx-auto w-full max-w-308 flex-1 px-4 outline-none focus-visible:shadow-none"
+        tabIndex={-1}>
         <QueryErrorResetBoundary>
           {({ reset }) => (
             <ErrorBoundary
@@ -102,20 +71,10 @@ export function Layout(): ReactElement {
         </QueryErrorResetBoundary>
       </main>
 
-      <footer className="site-footer">
-        <div className="container site-footer__inner">
-          <span>
-            {t.layout.copyright(new Date().getFullYear())} ·{' '}
-            <Link to="/privacy">{t.layout.privacy}</Link>
-          </span>
-          <span>
-            {t.layout.weatherDataBy}{' '}
-            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-              Open-Meteo.com
-            </a>
-          </span>
-        </div>
-      </footer>
-    </>
+      <Footer className={isSearchPage ? 'max-md:hidden' : undefined} />
+      <Suspense fallback={null}>
+        <UndoToast />
+      </Suspense>
+    </div>
   );
 }

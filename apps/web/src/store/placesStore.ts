@@ -12,8 +12,12 @@ export type SavedPlace = Place & { id: number };
 interface PlacesState {
   favorites: SavedPlace[];
   recents: SavedPlace[];
+  /** The favorite removed last and where it was, so that it can be put back. */
+  lastRemoved: { place: SavedPlace; index: number } | null;
   toggleFavorite: (place: SavedPlace) => void;
   removeFavorite: (id: number) => void;
+  undoRemove: () => void;
+  dismissRemoved: () => void;
   moveFavorite: (id: number, direction: -1 | 1) => void;
   addRecent: (place: SavedPlace) => void;
   clearRecents: () => void;
@@ -59,6 +63,7 @@ export const usePlacesStore = create<PlacesState>()(
     set => ({
       favorites: [],
       recents: [],
+      lastRemoved: null,
       toggleFavorite: place =>
         set(state =>
           state.favorites.some(favorite => favorite.id === place.id)
@@ -66,7 +71,27 @@ export const usePlacesStore = create<PlacesState>()(
             : { favorites: [...state.favorites, toSavedPlace(place)].slice(-MAX_FAVORITE_PLACES) }
         ),
       removeFavorite: id =>
-        set(state => ({ favorites: state.favorites.filter(favorite => favorite.id !== id) })),
+        set(state => {
+          const index = state.favorites.findIndex(favorite => favorite.id === id);
+          const place = state.favorites[index];
+          if (!place) return state;
+          return {
+            favorites: state.favorites.filter(favorite => favorite.id !== id),
+            lastRemoved: { place, index }
+          };
+        }),
+      undoRemove: () =>
+        set(({ favorites, lastRemoved }) => {
+          if (!lastRemoved) return {};
+          const { place, index } = lastRemoved;
+          // It may have been added again from the city page in the meantime.
+          if (favorites.some(favorite => favorite.id === place.id)) return { lastRemoved: null };
+          return {
+            favorites: [...favorites.slice(0, index), place, ...favorites.slice(index)],
+            lastRemoved: null
+          };
+        }),
+      dismissRemoved: () => set({ lastRemoved: null }),
       moveFavorite: (id, direction) =>
         set(state => {
           const from = state.favorites.findIndex(favorite => favorite.id === id);

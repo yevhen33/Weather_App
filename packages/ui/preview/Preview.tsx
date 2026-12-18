@@ -1,5 +1,13 @@
 import { useState, type ReactElement } from 'react';
-import { Button, Dialog, Popover, TextArea, TextField } from '../src/index.ts';
+import {
+  Button,
+  Dialog,
+  IconButton,
+  Popover,
+  SegmentedControl,
+  TextArea,
+  TextField
+} from '../src/index.ts';
 
 const THEMES = ['light', 'dark'] as const;
 
@@ -9,6 +17,7 @@ interface ThemePanelProps {
 
 function ThemePanel({ theme }: ThemePanelProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
+  const [unit, setUnit] = useState<'ms' | 'kmh' | 'mph'>('kmh');
   return (
     <section
       data-theme={theme}
@@ -29,6 +38,22 @@ function ThemePanel({ theme }: ThemePanelProps): ReactElement {
           Done
         </Button>
       </div>
+      <div className="flex gap-2">
+        <IconButton label="Add">+</IconButton>
+        <IconButton label="Add" aria-disabled>
+          +
+        </IconButton>
+      </div>
+      <SegmentedControl
+        legend="Wind speed"
+        value={unit}
+        onChange={setUnit}
+        options={[
+          { value: 'ms', label: 'm/s' },
+          { value: 'kmh', label: 'km/h' },
+          { value: 'mph', label: 'mph' }
+        ]}
+      />
       <TextField label="Name" required />
       <TextField label="Email" type="email" defaultValue="anna@" error="Enter a valid email" />
       <TextField label="City" defaultValue="Lviv" disabled />
