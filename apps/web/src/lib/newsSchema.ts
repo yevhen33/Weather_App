@@ -1,0 +1,63 @@
+// The contract of /api/news, shared by the function and the News page.
+import * as z from 'zod/mini';
+
+const eventFields = {
+  id: z.string(),
+  /** Severe enough to come first and stay longer. */
+  isMajor: z.boolean(),
+  /** ISO time: of the earthquake, the last known position of a storm, the start of an eruption. */
+  time: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  /** The event on the site of its source. */
+  url: z.string().check(z.startsWith('https://'))
+};
+
+export const newsEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    ...eventFields,
+    type: z.literal('earthquake'),
+    magnitude: z.number(),
+    /** In English, as the source gives it. */
+    place: z.string()
+  }),
+  z.object({
+    ...eventFields,
+    type: z.literal('storm'),
+    name: z.string(),
+    /** The strongest wind so far, m/s. */
+    maxWind: z.number()
+  }),
+  z.object({
+    ...eventFields,
+    type: z.literal('volcano'),
+    name: z.string(),
+    /** The country, in English. */
+    place: z.optional(z.string())
+  })
+]);
+
+export const ensoSchema = z.object({
+  phase: z.enum(['elNino', 'laNina', 'neutral']),
+  /** Watch: expected within months. Active: here now. Null in the neutral phase. */
+  stage: z.nullable(z.enum(['watch', 'active'])),
+  /** Date of the monthly report, YYYY-MM-DD. */
+  issued: z.string(),
+  url: z.string().check(z.startsWith('https://'))
+});
+
+export const NEWS_SOURCES = ['earthquakes', 'stormsAndVolcanoes', 'enso'] as const;
+
+export const newsResponseSchema = z.object({
+  updatedAt: z.string(),
+  /** Major events first, then the newest. */
+  events: z.array(newsEventSchema),
+  enso: z.nullable(ensoSchema),
+  /** Sources that didn't answer: their events are missing from the list. */
+  unavailable: z.array(z.enum(NEWS_SOURCES))
+});
+
+export type NewsEvent = z.infer<typeof newsEventSchema>;
+export type Enso = z.infer<typeof ensoSchema>;
+export type NewsSource = (typeof NEWS_SOURCES)[number];
+export type NewsResponse = z.infer<typeof newsResponseSchema>;
