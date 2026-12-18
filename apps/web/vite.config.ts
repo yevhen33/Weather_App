@@ -72,6 +72,8 @@ function seoPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // .env files live in the repository root, shared by all apps.
+  envDir: '../..',
   define: {
     // Busts the persisted React Query cache whenever a new build ships (data shapes may change).
     __BUILD_ID__: JSON.stringify(BUILD_ID)

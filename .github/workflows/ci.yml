@@ -40,7 +40,7 @@ jobs:
       - name: Lint and format check
         run: npm run lint && npm run format:check
 
-      # Fails when coverage drops below the thresholds in vite.config.ts.
+      # Fails when coverage drops below the thresholds in apps/web/vite.config.ts.
       - name: Tests with coverage
         run: npm run test:coverage
 
@@ -81,8 +81,8 @@ jobs:
         with:
           name: playwright-report
           path: |
-            playwright-report/
-            test-results/
+            apps/web/playwright-report/
+            apps/web/test-results/
           retention-days: 14
 
   lighthouse:
@@ -104,13 +104,13 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Budgets live in lighthouserc.json. Reports are kept as a workflow artifact
+      # Budgets live in apps/web/lighthouserc.json. Reports are kept as a workflow artifact
       # (not uploaded to public storage).
       - name: Run Lighthouse CI
         id: lighthouse
         uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # v13
         with:
-          configPath: ./lighthouserc.json
+          configPath: ./apps/web/lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: false
 
@@ -118,4 +118,4 @@ jobs:
         if: always() && steps.lighthouse.outputs.manifest
         env:
           MANIFEST: ${{ steps.lighthouse.outputs.manifest }}
-        run: node scripts/lighthouse-summary.mjs
+        run: node apps/web/scripts/lighthouse-summary.mjs

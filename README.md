@@ -14,10 +14,12 @@ npm run dev        # http://localhost:8008
 
 ## Scripts
 
+The repository uses npm workspaces: the app is in `apps/web`, the shared tooling in the root. Run these from the root; paths in this file such as `src/`, `api/`, `e2e/` and `vercel.json` are relative to `apps/web`.
+
 | Command                       | What it does                                            |
 | ----------------------------- | ------------------------------------------------------- |
 | `npm run dev`                 | Dev server with HMR                                     |
-| `npm run build`               | Type-check and build to `dist/`                         |
+| `npm run build`               | Type-check and build to `apps/web/dist/`                |
 | `npm run preview`             | Serve the production build                              |
 | `npm test`                    | Run unit and component tests (Vitest)                   |
 | `npm run test:coverage`       | Tests with coverage; fails below 90/85/90/90 %          |
@@ -54,7 +56,7 @@ To stay within the budget, new pages and large features are lazy routes and brin
 
 ## Deployment
 
-The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel.json`:
+The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/web/vercel.json`. In the Vercel project, set **Root Directory** to `apps/web`:
 
 - **SPA fallback:** every path except `/assets/*` is rewritten to `index.html`, so deep links like `/search/703448` survive a reload.
 - **Security headers:** a strict Content-Security-Policy (`script-src 'self'`, only the weather APIs in `connect-src`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, HSTS.
@@ -62,7 +64,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 
 - **SEO:** set `SITE_URL` (e.g. `https://weather.example`) for production builds. On Vercel it falls back to the project's production domain. It is needed for the absolute `og:image` / `og:url` tags, `sitemap.xml` and the `Sitemap:` line in `robots.txt`; without it the build warns and leaves them out. Each page sets its own title, meta description and canonical URL at runtime. Link-preview bots don't run JS, so they see the static Open Graph tags from `index.html` and `public/og-image.png`.
 
-- **Contact forms:** `api/contact.ts` sends submissions by email through [Resend](https://resend.com). Set `RESEND_API_KEY` and `CONTACT_EMAIL_TO` (server-only; never prefix them with `VITE_`). Without a verified domain, `CONTACT_EMAIL_TO` must be the address of your Resend account; with one, set `CONTACT_EMAIL_FROM` too. Unset, the forms show an error. `npm run dev` serves the function locally with the values from `.env.local`; `npm run preview` doesn't. The function checks the origin, size and fields and has a honeypot, but doesn't limit how often it's called: add a rate limit for `/api/contact` in the Vercel project's Firewall (the Hobby plan includes one such rule).
+- **Contact forms:** `api/contact.ts` sends submissions by email through [Resend](https://resend.com). Set `RESEND_API_KEY` and `CONTACT_EMAIL_TO` (server-only; never prefix them with `VITE_`). Without a verified domain, `CONTACT_EMAIL_TO` must be the address of your Resend account; with one, set `CONTACT_EMAIL_FROM` too. Unset, the forms show an error. `npm run dev` serves the function locally with the values from `.env.local` in the repository root; `npm run preview` doesn't. The function checks the origin, size and fields and has a honeypot, but doesn't limit how often it's called: add a rate limit for `/api/contact` in the Vercel project's Firewall (the Hobby plan includes one such rule).
 
 - **Error reporting (optional):** set `VITE_SENTRY_DSN` to send uncaught errors, error-boundary crashes and unexpected query errors (e.g. an API that changed shape) to Sentry, plus Web Vitals for a sample of visits (`VITE_SENTRY_TRACES_SAMPLE_RATE`, default 0.1). Unset, Sentry isn't even downloaded. Events are scrubbed in the browser: no user or IP, cookies, headers or query strings (which hold coordinates and search text), and no console breadcrumbs. Also enable _Prevent storing of IP addresses_ in the Sentry project. With `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` set at build time, hidden source maps are uploaded and then deleted from `dist/`, so they are never served. The privacy page lists Sentry only in builds where it's enabled. See `.env.example`.
 
@@ -88,6 +90,15 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `vercel
 - Vitest + Testing Library
 
 ## Project structure
+
+```
+apps/web/       The weather app
+  api/          Vercel Functions
+  e2e/          Playwright tests
+  public/       Icons and static files
+  scripts/      Bundle budget, Lighthouse summary, API in dev
+  src/          See below
+```
 
 ```
 src/
