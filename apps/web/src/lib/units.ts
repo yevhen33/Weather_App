@@ -8,6 +8,21 @@ export const TEMPERATURE_SYMBOLS: Record<TemperatureUnit, string> = {
   fahrenheit: 'F'
 };
 
+const METRES_PER_SECOND: Record<Units['windSpeed'], number> = {
+  ms: 1,
+  kmh: 1 / 3.6,
+  mph: 0.44704
+};
+
+// Forecasts come in the units on screen; the rules of the advice are in metric ones.
+export function toMetresPerSecond(value: number, unit: Units['windSpeed']): number {
+  return value * METRES_PER_SECOND[unit];
+}
+
+export function toCelsius(value: number, unit: TemperatureUnit): number {
+  return unit === 'fahrenheit' ? ((value - 32) * 5) / 9 : value;
+}
+
 const MISSING = '—';
 
 export function formatWindSpeed(value: number | null, units: Units, t: Messages = en): string {

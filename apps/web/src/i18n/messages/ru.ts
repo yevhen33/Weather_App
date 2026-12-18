@@ -218,6 +218,16 @@ export const ru: Messages = {
     }
   },
 
+  outside: {
+    today: (time: string) => `Лучшее время для прогулки: ${time}`,
+    tomorrow: (time: string) => `Лучше погулять завтра: ${time}`,
+    now: (until: string) => `Лучшее время для прогулки: сейчас, до ${until}`,
+    none: {
+      today: 'Сегодня не лучший день для прогулки',
+      tomorrow: 'Завтра не лучший день для прогулки'
+    }
+  },
+
   current: {
     yourLocation: 'Ваше местоположение',
     localTime: 'местное время',
@@ -279,7 +289,13 @@ export const ru: Messages = {
     europeanScale: 'Европейский индекс',
     ozone: 'Озон',
     pollen: 'Пыльца',
-    noPollen: 'Сейчас нет'
+    noPollen: 'Сейчас нет',
+    advice: {
+      fine: 'Можно гулять и заниматься спортом',
+      sensitive: 'При астме и аллергии берегите себя',
+      less: 'Сократите занятия спортом на улице',
+      stayIn: 'Лучше побыть дома и закрыть окна'
+    }
   },
 
   sun: {

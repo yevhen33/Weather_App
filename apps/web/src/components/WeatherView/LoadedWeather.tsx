@@ -1,10 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button } from '@skyhood/ui';
 import type { Forecast, Place } from '../../api/types';
+import { useAirQuality } from '../../hooks/queries';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { getAdvice } from '../../lib/advice';
 import { formatTime, formatTimeAgo, localDateTimeInTimeZone } from '../../lib/format';
 import { remainingDays, upcomingHours } from '../../lib/hourly';
+import { aqiScaleFor } from '../../lib/indices';
+import { bestTimeOutside, describeBestTime } from '../../lib/outside';
 import { describeOutlook, precipitationOutlook } from '../../lib/precipitation';
 import { skyTime } from '../../lib/sky';
 import { useUnits } from '../../store/unitsStore';
@@ -100,6 +103,19 @@ export default function LoadedWeather({
   const days = remainingDays(forecast.daily, today);
   const hours = upcomingHours(forecast.hourly, localNow);
   const outlook = precipitationOutlook(current.weatherCode, hours, days);
+  // The air can rule out an hour, so the advice waits for it, but not forever.
+  const air = useAirQuality(place);
+  const bestTime =
+    air.data || !air.isFetching
+      ? bestTimeOutside({
+          current,
+          hourly: forecast.hourly,
+          air: air.data,
+          scale: aqiScaleFor(units),
+          units,
+          localNow
+        })
+      : null;
   const isDryNow = outlook.type === 'dry' || outlook.type === 'dryUntil';
 
   return (
@@ -121,6 +137,7 @@ export default function LoadedWeather({
           hours={hours}
           currentTemperature={current.temperature}
           note={isDryNow ? t.outlook.dryHours : describeOutlook(outlook, today, t)}
+          advice={bestTime && describeBestTime(bestTime, t)}
           className="lg:order-3 lg:col-span-2"
         />
         <DaysCard

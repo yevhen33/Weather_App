@@ -1,4 +1,11 @@
-import { aqiLevel, describePressureTrend, formatDuration, pollenLevel, uvLevel } from './indices';
+import {
+  airAdvice,
+  aqiLevel,
+  describePressureTrend,
+  formatDuration,
+  pollenLevel,
+  uvLevel
+} from './indices';
 import { formatPressure, formatVisibility } from './units';
 import { METRIC_UNITS } from '../api/openMeteo';
 
@@ -70,5 +77,21 @@ describe('formatting', () => {
   it('formats pressure', () => {
     expect(formatPressure(1018.6)).toBe('1019 hPa');
     expect(formatPressure(null)).toBe('—');
+  });
+});
+
+describe('airAdvice', () => {
+  it.each([
+    [39, 'european', 'fine'],
+    [40, 'european', 'sensitive'],
+    [60, 'european', 'less'],
+    [80, 'european', 'stayIn'],
+    [50, 'us', 'fine'],
+    [51, 'us', 'sensitive'],
+    [150, 'us', 'sensitive'],
+    [151, 'us', 'less'],
+    [201, 'us', 'stayIn']
+  ] as const)('for %d on the %s scale says %s', (value, scale, expected) => {
+    expect(airAdvice(value, scale)).toBe(expected);
   });
 });

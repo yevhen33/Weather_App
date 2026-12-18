@@ -141,6 +141,7 @@ describe('pressureTrend', () => {
     precipitation: 0,
     windSpeed: 0,
     isDay: true,
+    uvIndex: null,
     pressure: i === 1 ? null : 1010 + i
   }));
 
@@ -182,7 +183,11 @@ describe('getAirQuality', () => {
       pm10: 18.9,
       ozone: 41,
       nitrogenDioxide: 22.5,
-      pollen: { birch: 12, grass: 0 }
+      pollen: { birch: 12, grass: 0 },
+      hourly: [
+        { time: '2026-12-16T10:00', europeanAqi: 34, usAqi: 61 },
+        { time: '2026-12-16T11:00', europeanAqi: 35, usAqi: 62 }
+      ]
     });
   });
 

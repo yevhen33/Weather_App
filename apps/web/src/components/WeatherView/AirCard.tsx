@@ -3,7 +3,14 @@ import { Card, classNames } from '@skyhood/ui';
 import type { AirQuality, Place, PollenType } from '../../api/types';
 import { useAirQuality } from '../../hooks/queries';
 import { formatNumber } from '../../lib/format';
-import { aqiLevel, pollenLevel, type AqiScale, type Severity } from '../../lib/indices';
+import {
+  airAdvice,
+  aqiLevel,
+  pollenLevel,
+  aqiScaleFor,
+  type AqiScale,
+  type Severity
+} from '../../lib/indices';
 import { useUnits } from '../../store/unitsStore';
 import { useT, type Messages } from '../../i18n';
 
@@ -62,7 +69,10 @@ function AirData({ air, scale }: AirDataProps): ReactElement {
         )}
       </p>
       {index !== null && level && (
-        <IndexBar value={(index / SCALE_MAX[scale]) * 100} severity={level.severity} />
+        <>
+          <IndexBar value={(index / SCALE_MAX[scale]) * 100} severity={level.severity} />
+          <p className="mt-3 text-sm text-text-secondary">{text.advice[airAdvice(index, scale)]}</p>
+        </>
       )}
       <dl className="mt-4 grid grid-cols-4 gap-2">
         {pollutants(air, t).map(({ label, value }) => (
@@ -115,8 +125,7 @@ export function AirCard({ place }: { place: Place }): ReactElement {
   const t = useT();
   const text = t.airQuality;
   const { data, isPending } = useAirQuality(place);
-  // US visitors know the EPA scale; everyone else gets the European index.
-  const scale: AqiScale = useUnits().temperature === 'fahrenheit' ? 'us' : 'european';
+  const scale = aqiScaleFor(useUnits());
 
   return (
     <Card title={text.title} note={scale === 'us' ? text.usScale : text.europeanScale}>
@@ -124,7 +133,7 @@ export function AirCard({ place }: { place: Place }): ReactElement {
         <AirData air={data} scale={scale} />
       ) : (
         // As tall as the data, so the cards below don't move.
-        <p className="mt-2 min-h-45 text-sm text-text-muted">
+        <p className="mt-2 min-h-53 text-sm text-text-muted">
           {isPending ? text.loading : text.unavailable}
         </p>
       )}

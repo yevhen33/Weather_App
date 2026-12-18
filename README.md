@@ -73,7 +73,7 @@ The app is a static SPA, configured for [Vercel](https://vercel.com/) in `apps/w
 
 ## Features
 
-1. **Home**: weather where you are (browser geolocation): now, the next 24 hours, 14 days with details of each, air quality and pollen, sunrise and sunset. One line says when rain or snow starts or ends, another what to wear and take along. The sky behind it follows the weather and the time of day. If you deny location access, it falls back to Kyiv and tells you why.
+1. **Home**: weather where you are (browser geolocation): now, the next 24 hours, 14 days with details of each, air quality and pollen, sunrise and sunset. One line says when rain or snow starts or ends, another what to wear and take along, a third the best time for a walk. The sky behind it follows the weather and the time of day. If you deny location access, it falls back to Kyiv and tells you why.
 2. **Search**: city autocomplete from the 2nd character, with keyboard navigation (↑/↓/Enter/Esc). A panel under the header field on desktop, a full screen on phones (`/search`). Favorite and recent cities show their current temperatures; favorites can be reordered and removed, with Undo.
 3. **City page** (`/search/:id`): the same screen for a city, which can be added to favorites.
 4. **About** and **Contacts**: forms with validation, emailed to the site owner by the `api/contact.ts` function. Nothing is stored.

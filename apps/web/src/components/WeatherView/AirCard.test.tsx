@@ -19,6 +19,7 @@ describe('AirCard', () => {
     expect(await screen.findByText('34')).toBeInTheDocument();
     expect(within(card()).getByText('Fair')).toBeInTheDocument();
     expect(within(card()).getByText('European index')).toBeInTheDocument();
+    expect(within(card()).getByText('Good for walks and sports outside')).toBeInTheDocument();
     expect(within(card()).getByText('PM2.5').nextElementSibling).toHaveTextContent('12 μg/m³');
 
     const pollen = within(card()).getByRole('heading', { name: 'Pollen' }).parentElement;

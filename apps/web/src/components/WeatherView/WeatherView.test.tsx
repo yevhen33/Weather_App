@@ -72,6 +72,20 @@ describe('WeatherView', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('says when to go out once the air quality is known, or without it', async () => {
+    let answer: (response: Response) => void = () => {};
+    mockFetch({
+      'v1/forecast': () => jsonResponse(makeForecastResponse(3)),
+      'air-quality': () => new Promise<Response>(resolve => (answer = resolve))
+    });
+    renderWithProviders(<WeatherView place={kyivPlace} />);
+    await screen.findByText('Loading air quality…');
+    expect(screen.queryByText(/Best time to go out/)).not.toBeInTheDocument();
+    answer(new Response('nope', { status: 503 }));
+    // It's 21:10, so it's about tomorrow.
+    expect(await screen.findByText(/^Best time tomorrow: /)).toBeInTheDocument();
+  });
+
   it('shows daylight, sunrise and sunset', async () => {
     mockFetch({ 'v1/forecast': () => jsonResponse(makeForecastResponse(1)) });
     renderWithProviders(<WeatherView place={kyivPlace} />);

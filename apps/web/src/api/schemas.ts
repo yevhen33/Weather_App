@@ -82,7 +82,8 @@ export const forecastResponseSchema = z.object({
     weather_code: nullableNumbers,
     wind_speed_10m: nullableNumbers,
     is_day: nullableNumbers,
-    pressure_msl: nullableNumbers
+    pressure_msl: nullableNumbers,
+    uv_index: nullableNumbers
   })
 });
 
@@ -109,6 +110,11 @@ export const airQualityResponseSchema = z.object({
     mugwort_pollen: nullableNumber,
     olive_pollen: nullableNumber,
     ragweed_pollen: nullableNumber
+  }),
+  hourly: z.object({
+    time: z.array(z.string()),
+    european_aqi: nullableNumbers,
+    us_aqi: nullableNumbers
   })
 });
 
